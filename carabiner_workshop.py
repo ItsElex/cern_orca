@@ -10,10 +10,10 @@ import bench
 G = mujoco.mjtGeom
 X, Y = bench.cell.ROTARY_XY + np.array([.100, .045])
 DISK = bench.T + bench.cell.ROTARY_H
-RAIL_HEIGHT = .151
+RAIL_HEIGHT = .176
 BAR = np.array([X, Y, DISK + RAIL_HEIGHT])
 BAR_RADIUS = .004
-RAIL_HALF_LENGTH = .077
+RAIL_HALF_LENGTH = .095
 FRAME_RADIUS = .004
 GATE_RADIUS = .0041
 OPEN = math.radians(32)
@@ -29,38 +29,47 @@ FRAME = np.array([
 
 def add(spec):
   fixture = spec.worldbody.add_body(name='carabiner_rail_mount', pos=BAR)
-  matte = [.18, .24, .30, 1]
-  rail = [.58, .67, .74, 1]
+  # High-quality machined rail stand visuals (group=2) + clean physics colliders (group=3)
+  bench.see(spec, fixture, 'carabiner_stand_base', 'anodised')
+  bench.see(spec, fixture, 'carabiner_rail_bar', 'chrome')
+  for sx in (-.025, .025):
+    for sy in (-(RAIL_HALF_LENGTH + .002), RAIL_HALF_LENGTH + .002):
+      bench.see(spec, fixture, 'm5_head', 'black_oxide', pos=[sx, sy, .007 - RAIL_HEIGHT])
   fixture.add_geom(name='carabiner_rail_base', type=G.mjGEOM_BOX,
-                   pos=[0, 0, .006 - RAIL_HEIGHT], size=[.036, RAIL_HALF_LENGTH + .010, .006], rgba=matte)
+                   pos=[0, 0, .006 - RAIL_HEIGHT], size=[.036, RAIL_HALF_LENGTH + .012, .006], **bench.HID)
   for side in (-1, 1):
     y = side * RAIL_HALF_LENGTH
     half_post = (RAIL_HEIGHT - .011) / 2
+    bench.see(spec, fixture, 'carabiner_stand_post', 'anodised', pos=[0, y, 0])
+    bench.see(spec, fixture, 'carabiner_rail_collar', 'brass', pos=[0, side * (RAIL_HALF_LENGTH - .012), 0])
     fixture.add_geom(name=f'rail_post_{side}', type=G.mjGEOM_BOX,
-                     pos=[0, y, .001 - half_post], size=[.010, .007, half_post], rgba=matte)
+                     pos=[0, y, .001 - half_post], size=[.010, .007, half_post], **bench.HID)
     fixture.add_geom(name=f'rail_stop_{side}', type=G.mjGEOM_CYLINDER,
-                     fromto=[0, side * (RAIL_HALF_LENGTH - .008), 0, 0, y, 0],
-                     size=[.010, 0, 0], rgba=[.9, .62, .12, 1])
+                     fromto=[0, side * (RAIL_HALF_LENGTH - .016), 0, 0, y, 0],
+                     size=[.010, 0, 0], **bench.HID)
   fixture.add_geom(name='carabiner_rail', type=G.mjGEOM_CYLINDER,
                    fromto=[0, -RAIL_HALF_LENGTH, 0, 0, RAIL_HALF_LENGTH, 0], size=[BAR_RADIUS, 0, 0],
-                   rgba=rail, friction=[.4, .005, .0001])
+                   friction=[.35, .005, .0001], **bench.HID)
 
   frame = spec.worldbody.add_body(name='carabiner', pos=BAR - [0, 0, .033])
   frame.add_freejoint(name='carabiner_free')
+  bench.see(spec, frame, 'carabiner_frame', 'orange_anodised')
+  bench.see(spec, frame, 'carabiner_pin', 'dark_steel', pos=HINGE)
   for i, (start, end) in enumerate(zip(FRAME, FRAME[1:])):
     frame.add_geom(name=f'carabiner_spine_{i}', type=G.mjGEOM_CAPSULE,
                    fromto=[*start, *end], size=[FRAME_RADIUS, 0, 0],
-                   rgba=[.93, .26, .045, 1], mass=.031 / (len(FRAME) - 1),
-                   friction=[.62, .005, .0001])
+                   mass=.031 / (len(FRAME) - 1), condim=4, priority=1,
+                   friction=[.75, .005, .0001], **bench.HID)
   gate = frame.add_body(name='carabiner_gate', pos=HINGE)
   limit = math.degrees(OPEN) if spec.compiler.degree else OPEN
   hinge = gate.add_joint(name='carabiner_gate_hinge', type=mujoco.mjtJoint.mjJNT_HINGE,
                          axis=[0, -1, 0], limited=True, range=[0, limit],
                          stiffness=.11, damping=.008, armature=2e-5)
   hinge.solref_limit = [.003, 1.]
+  bench.see(spec, gate, 'carabiner_gate', 'chrome')
   gate.add_geom(name='carabiner_gate_bar', type=G.mjGEOM_CAPSULE,
                 fromto=[0., 0., 0., *(NOSE - HINGE)], size=[GATE_RADIUS, 0, 0],
-                rgba=[.74, .81, .85, 1], mass=.006, friction=[.54, .005, .0001])
+                mass=.006, condim=4, priority=1, friction=[.54, .005, .0001], **bench.HID)
   gate.add_site(name='carabiner_gate_press', pos=.66 * (NOSE - HINGE), size=[.002])
 
 
