@@ -6,9 +6,10 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 HOME = Path.home()
-WORKBENCH = HOME / '.gemini/antigravity/workbench'
-SKILL = HOME / '.claude/plugins/local-robotics/plugins/orca-dexterous/skills/orca-grasp-search/scripts'
-CELL = HERE.parent / 'orca-ur5-screwdriver'  # shared arm, hand, table, rotary table and KUKA
+VENDOR = HERE / 'vendor'
+WORKBENCH = VENDOR / 'workbench' if (VENDOR / 'workbench').exists() else HOME / '.gemini/antigravity/workbench'
+SKILL = VENDOR / 'skill' if (VENDOR / 'skill').exists() else HOME / '.claude/plugins/local-robotics/plugins/orca-dexterous/skills/orca-grasp-search/scripts'
+CELL = VENDOR / 'cell' if (VENDOR / 'cell').exists() else HERE.parent / 'orca-ur5-screwdriver'  # shared arm, hand, table, rotary table and KUKA
 sys.path.append(str(CELL))
 MESH = HERE / 'meshes'
 
