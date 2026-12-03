@@ -1,0 +1,90 @@
+[
+  {
+    "name": "01_screw_task_plate",
+    "path": "01_screw_task_plate.stl",
+    "watertight": true,
+    "volume_cm3": 54.6,
+    "size_mm": [
+      166.0,
+      70.0,
+      92.5
+    ]
+  },
+  {
+    "name": "02_bolt_funnel",
+    "path": "02_bolt_funnel.stl",
+    "watertight": true,
+    "volume_cm3": 14.8,
+    "size_mm": [
+      41.0,
+      40.3,
+      40.6
+    ]
+  },
+  {
+    "name": "03_cut_task_plate_and_stems",
+    "path": "03_cut_task_plate_and_stems.stl",
+    "watertight": true,
+    "volume_cm3": 48.8,
+    "size_mm": [
+      158.0,
+      38.8,
+      116.6
+    ]
+  },
+  {
+    "name": "04_plier_funnel_cup",
+    "path": "04_plier_funnel_cup.stl",
+    "watertight": true,
+    "volume_cm3": 21.1,
+    "size_mm": [
+      50.0,
+      37.0,
+      45.0
+    ]
+  },
+  {
+    "name": "05_wire_y_clamp_head",
+    "path": "05_wire_y_clamp_head.stl",
+    "watertight": true,
+    "volume_cm3": 19.8,
+    "size_mm": [
+      40.0,
+      88.0,
+      32.5
+    ]
+  },
+  {
+    "name": "06_wire_knobs_m4_x2",
+    "path": "06_wire_knobs_m4_x2.stl",
+    "watertight": true,
+    "volume_cm3": 2.9,
+    "size_mm": [
+      36.3,
+      16.3,
+      10.5
+    ]
+  },
+  {
+    "name": "07_tslot_bushings_and_plate_spacer",
+    "path": "07_tslot_bushings_and_plate_spacer.stl",
+    "watertight": true,
+    "volume_cm3": 5.5,
+    "size_mm": [
+      79.5,
+      79.5,
+      3.0
+    ]
+  },
+  {
+    "name": "99_both_task_plates_reference",
+    "path": "99_both_task_plates_reference.stl",
+    "watertight": true,
+    "volume_cm3": 159.6,
+    "size_mm": [
+      377.0,
+      71.1,
+      157.0
+    ]
+  }
+]

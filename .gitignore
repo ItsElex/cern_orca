@@ -1,0 +1,14 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Logs & MuJoCo runtime outputs
+*.log
+MUJOCO_LOG.TXT
+
+# Large rebuildable caches / compiled binaries
+cores.pkl
+light.mjb
+
+# Intermediate grasp search versions
+grips_*_v*.json
