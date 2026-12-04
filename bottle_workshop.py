@@ -151,6 +151,57 @@ class Controller(control.BottleCapController):
       return
     yield from super()._detach_lift_and_replace_cap(base_hold)
 
+  def _set_down_upright(self, p_wide):
+    """Level wrist, center dead-center over stand, seat base flush on puck, then open & retract."""
+    self.wrist_locked = False
+    leveled = dict(p_wide)
+    leveled['hand_pitch'] = +0.06
+    yield from self._seg('Final: Leveling wrist above stand', leveled, 0.25)
+    err_world = np.array([
+        ROTARY_XY[0] - float(self.d.xpos[self.can_bid, 0]),
+        ROTARY_XY[1] - float(self.d.xpos[self.can_bid, 1]),
+        0.0,
+    ])
+    q_inv = np.zeros(4)
+    mujoco.mju_negQuat(q_inv, np.array(bench.yawed(self.yaw)))
+    delta_local = np.zeros(3)
+    mujoco.mju_rotVecQuat(delta_local, err_world, q_inv)
+    centered = dict(leveled)
+    centered['hand_tx'] += float(np.clip(delta_local[0], -0.035, 0.035))
+    centered['hand_ty'] += float(np.clip(delta_local[1], -0.035, 0.035))
+    yield from self._seg('Final: Centering sealed bottle over stand', centered, 0.35)
+
+    # Lower gently until the bottle base is actually seated flush on the stand (z ~= TABLE_Z)!
+    put_down = dict(centered)
+    put_down['hand_tz'] = -0.006
+    yield from self._seg('Final: Setting sealed bottle gently back onto workbench', put_down, 0.70)
+    z_gap = max(0.0, float(self.d.xpos[self.can_bid, 2] - TABLE_Z))
+    put_down2 = dict(put_down)
+    put_down2['hand_tz'] = put_down['hand_tz'] - min(0.028, z_gap + 0.002)
+    yield from self._seg('Final: Seating bottle base flat on stand', put_down2, 0.40)
+
+    open_pip = dict(put_down2)
+    open_pip.update({
+        'orca_right_middle_pip': 0.05,
+        'orca_right_ring_pip': 0.05,
+        'orca_right_pinky_pip': 0.05,
+    })
+    yield from self._seg('Final: Un-curling fingertips off bottle', open_pip, 0.30)
+    open_fingers = dict(open_pip)
+    open_fingers.update({
+        'orca_right_middle_mcp': -0.35, 'orca_right_middle_pip': -0.10,
+        'orca_right_ring_mcp': -0.35, 'orca_right_ring_pip': -0.10,
+        'orca_right_pinky_mcp': -0.35, 'orca_right_pinky_pip': -0.10,
+    })
+    yield from self._seg('Final: Opening palm cleanly off upright bottle', open_fingers, 0.35)
+    rel = dict(open_fingers)
+    rel['hand_ty'] = +0.090
+    rel['hand_tz'] = +0.002
+    rel['hand_pitch'] = 0.0
+    yield from self._seg('Final: Retracting hand clear of sealed bottle', rel, 0.55)
+    yield from self._seg('Settled upright on stand', rel, 0.45)
+    self.on_event('6_done')
+
 
 def reset_workpiece(m, d):
   for name in ('canister_free', 'cap_free', 'cap_slide', 'cap_hinge'):
@@ -175,8 +226,8 @@ def job_commands(cell, data, initial_hand, on_event=None):
       yield phase, i, q0 + u * (q1 - q0), {j: h0[j] + u * (h1[j] - h0[j]) for j in h1}
 
   ready_hand = ctl.hand_targets(ctl.cmd)
-  yield from transition('Opening for the bottle', cell.home, cell.home, initial_hand, ready_hand, .8)
-  arrival_seconds = max(3., 1.5 * np.abs(ctl.arm - cell.home).max() / .7)
+  yield from transition('Opening for the bottle', cell.home, cell.home, initial_hand, ready_hand, .45)
+  arrival_seconds = max(1.8, 1.15 * np.abs(ctl.arm - cell.home).max() / .9)
   yield from transition('Approaching the rotary table', cell.home, ctl.arm, ready_hand,
                         ready_hand, arrival_seconds)
   for i in range(round(90. / dt)):
@@ -197,7 +248,7 @@ def job_commands(cell, data, initial_hand, on_event=None):
   collision = planner.free(cell, scratch, route, finish, 0)
   if collision:
     raise RuntimeError('Bottle return path: ' + collision)
-  return_seconds = max(3., 1.5 * np.abs(ctl.arm - cell.home).max() / .7)
+  return_seconds = max(1.8, 1.15 * np.abs(ctl.arm - cell.home).max() / .9)
   yield from transition('Returning to home', ctl.arm, cell.home, finish, finish, return_seconds)
 
 
