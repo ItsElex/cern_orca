@@ -73,6 +73,85 @@ def revolve(profile: list[tuple[float, float]], n: int = 84) -> Manifold:
   return Manifold.revolve(CrossSection([profile]), n)
 
 
+def iso_internal_thread_cutter(
+    major_d: float,
+    pitch: float,
+    z_bot: float,
+    z_top: float,
+    clearance: float = 0.25,
+    n_seg: int = 48,
+) -> Manifold:
+  """Watertight ISO 68-1 metric internal thread cutter (subtract from solid boss).
+
+  Includes `clearance` radial allowance (default +0.25 mm) for FDM 3D printing so a
+  standard steel metric bolt threads in smoothly by hand without binding.
+  """
+  r_major = major_d / 2.0 + clearance
+  # ISO minor diameter = D - 1.08253 * P
+  r_minor = (major_d - 1.08253 * pitch) / 2.0 + clearance
+  r_core_overlap = max(0.8, r_minor - 0.85)
+
+  # 6-point true 60-deg ISO metric V-thread groove cross-section (r, dz)
+  # Base starts at r_minor (+-0.42*P) and tapers at 60-deg included angle to r_major (+-0.10*P),
+  # with inner overlap tab into core cylinder for clean boolean union.
+  prof = [
+      (r_core_overlap, -0.44 * pitch),
+      (r_minor, -0.42 * pitch),
+      (r_major, -0.10 * pitch),
+      (r_major, +0.10 * pitch),
+      (r_minor, +0.42 * pitch),
+      (r_core_overlap, +0.44 * pitch),
+  ]
+  n_p = len(prof)
+
+  z_start = z_bot - pitch
+  z_end = z_top + pitch
+  n_turns = (z_end - z_start) / pitch
+  n_steps = max(n_seg, int(math.ceil(n_turns * n_seg)))
+
+  verts: list[list[float]] = []
+  faces: list[list[int]] = []
+  for i in range(n_steps + 1):
+    theta = TAU * (i / n_seg)
+    ct, st = math.cos(theta), math.sin(theta)
+    zc = z_start + pitch * (i / n_seg)
+    for r, dz in prof:
+      verts.append([r * ct, r * st, zc + dz])
+
+  # Connect consecutive n_p-vertex rings (consistent half-edge orientation!)
+  for i in range(n_steps):
+    b0 = n_p * i
+    b1 = n_p * (i + 1)
+    for k in range(n_p):
+      kn = (k + 1) % n_p
+      v00, v01 = b0 + k, b0 + kn
+      v10, v11 = b1 + k, b1 + kn
+      faces.append([v00, v01, v11])
+      faces.append([v00, v11, v10])
+
+  # Cap start (fan opposite of ring 0 edges) and end (fan opposite of ring n_steps edges)
+  for k in range(1, n_p - 1):
+    faces.append([0, k + 1, k])
+  e0 = n_p * n_steps
+  for k in range(1, n_p - 1):
+    faces.append([e0, e0 + k, e0 + k + 1])
+
+  v_arr = np.asarray(verts, dtype=np.float64)
+  f_arr = np.asarray(faces, dtype=np.int64)
+  tm_helix = trimesh.Trimesh(vertices=v_arr, faces=f_arr, process=False)
+  if tm_helix.volume < 0:
+    f_arr = f_arr[:, [0, 2, 1]]
+  mesh_mf = mf.Mesh(
+      vert_properties=np.asarray(v_arr, dtype=np.float32),
+      tri_verts=np.asarray(f_arr, dtype=np.uint32),
+  )
+  helix = Manifold(mesh_mf)
+  assert not helix.is_empty(), f'Helix manifold failed: {helix.status()}'
+  core = cyl(r_minor, z_end - z_start, z_start, n=n_seg)
+  chamfer_top = cyl(r_minor, 1.6, z_top - 1.2, n=n_seg, r2=r_major + 1.0)
+  return helix + core + chamfer_top
+
+
 def _tenon_3d(h: float, clearance: float = 0.0) -> Manifold:
   c = clearance
   body = rounded_rect(11.6 + 2 * c, 8.6 + 2 * c, 2.5 + max(0.0, c)).extrude(h)
@@ -89,10 +168,11 @@ def save_obj_metres(name: str, m: Manifold) -> None:
 
 
 def export_stl(name: str, m: Manifold) -> dict:
+  assert m.status() == mf.Error.NoError and not m.is_empty(), f'{name} invalid manifold: {m.status()}'
   md = m.to_mesh()
   verts = np.asarray(md.vert_properties)[:, :3].astype(np.float64)
   faces = np.asarray(md.tri_verts).astype(np.int64)
-  tm = trimesh.Trimesh(vertices=verts, faces=faces, process=True)
+  tm = trimesh.Trimesh(vertices=verts, faces=faces, process=False)
   path = OUT / f'{name}.stl'
   ext = tm.extents
   vol_cm3 = float(tm.volume) / 1000.0
@@ -120,7 +200,7 @@ def export_stl(name: str, m: Manifold) -> dict:
 SCREW_PLATE_ORIGIN_M = ((cfg.RACK_XY[0] + cfg.BOLT_XY[0]) / 2.0, (cfg.RACK_XY[1] + cfg.BOLT_XY[1]) / 2.0)
 
 
-def build_screw_task_plate() -> tuple[Manifold, Manifold, Manifold]:
+def build_screw_task_plate(major_d: float = 8.0, pitch: float = 1.25) -> tuple[Manifold, Manifold, Manifold]:
   ox, oy = SCREW_PLATE_ORIGIN_M
   rx, ry = 1000.0 * (cfg.RACK_XY[0] - ox), 1000.0 * (cfg.RACK_XY[1] - oy)   # (-52.5, +15.0) mm
   bx, by = 1000.0 * (cfg.BOLT_XY[0] - ox), 1000.0 * (cfg.BOLT_XY[1] - oy)   # (+52.5, -15.0) mm
@@ -170,21 +250,17 @@ def build_screw_task_plate() -> tuple[Manifold, Manifold, Manifold]:
       n=84,
   ).translate([rx, ry, 0.0])
 
-  # --- Integrated Hollowed M8 Bolt Pedestal at (bx, by) ---
+  # --- Integrated Threaded Metric Bolt Pedestal at (bx, by) ---
   bolt_boss = (
       cyl(16.5, 3.0, BASE_THICK - 0.5, n=84, r2=15.0)
       + cyl(15.0, H_BOLT - 0.8, 0.5, n=84)
       + cyl(15.0, 0.8, H_BOLT - 0.8, n=84, r2=14.2)
   ).translate([bx, by, 0.0])
-  bolt_hollow = revolve([(0.0, -2.0), (12.0, -2.0), (12.0, 14.0), (0.0, 26.0)], n=64).translate([bx, by, 0.0])
-  bolt_bore = (
-      cyl(4.25, H_BOLT + 6.0, -2.0) + cyl(4.25, 1.2, H_BOLT - 1.1, r2=5.3)
-  ).translate([bx, by, 0.0])
-  nut_z = H_BOLT - 16.0
-  bolt_nut = (
-      hex_prism(13.40, 6.9, z=nut_z, rot_deg=30.0)
-      + Manifold.cube([13.40, 24.0, 6.9], True).translate([0.0, 12.0, nut_z + 3.45])
-  ).translate([bx, by, 0.0])
+  bolt_hollow = revolve([(0.0, -2.0), (11.5, -2.0), (11.5, 14.0), (0.0, 21.5)], n=64).translate([bx, by, 0.0])
+  # Full 24 mm continuous ISO metric internal thread (z = 22..46 mm) + lower clearance relief
+  bolt_thread = iso_internal_thread_cutter(major_d, pitch, z_bot=22.0, z_top=H_BOLT, clearance=0.25, n_seg=48)
+  bolt_lower_clr = cyl(major_d / 2.0 + 0.6, 25.0, -2.0, n=48)
+  bolt_bore = (bolt_thread + bolt_lower_clr).translate([bx, by, 0.0])
 
   ears = Manifold()
   ear_holes = Manifold()
@@ -206,7 +282,7 @@ def build_screw_task_plate() -> tuple[Manifold, Manifold, Manifold]:
       + cyl(3.25, 12.0, -2.0, n=40).translate([72.0, y_slot_main, 0])
   )
 
-  plate1 = (base + rack_outer + bolt_boss + ears) - rack_bore - bolt_hollow - bolt_bore - bolt_nut - ear_holes - m6_holes
+  plate1 = (base + rack_outer + bolt_boss + ears) - rack_bore - bolt_hollow - bolt_bore - ear_holes - m6_holes
 
   # --- Slim 3-Leg Tip Guide Funnel (prints flat upside-down with zero supports) ---
   z_g0 = 15.8
@@ -387,7 +463,8 @@ def main() -> None:
   OUT.mkdir(parents=True, exist_ok=True)
 
   print('Generating Two Independent Task Mini-Plates in:', OUT)
-  plate1, bolt_fun_print, bolt_fun_up = build_screw_task_plate()
+  plate1, bolt_fun_print, bolt_fun_up = build_screw_task_plate(major_d=8.0, pitch=1.25)
+  plate1_m6, _, _ = build_screw_task_plate(major_d=6.0, pitch=1.00)
   plate2, plier_cup, wire_head, knobs, plate2_vis = build_cut_task_plate()
   spacers = build_tslot_keys_and_plate_spacer()
 
@@ -398,6 +475,7 @@ def main() -> None:
 
   manifest = [
       export_stl('01_screw_task_plate', plate1),
+      export_stl('01b_screw_task_plate_m6_threaded', plate1_m6),
       export_stl('02_bolt_funnel', bolt_fun_print),
       export_stl('03_cut_task_plate_and_stems', plate2),
       export_stl('04_plier_funnel_cup', plier_cup),

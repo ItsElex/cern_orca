@@ -3,7 +3,18 @@
     "name": "01_screw_task_plate",
     "path": "01_screw_task_plate.stl",
     "watertight": true,
-    "volume_cm3": 54.6,
+    "volume_cm3": 57.3,
+    "size_mm": [
+      166.0,
+      70.0,
+      92.5
+    ]
+  },
+  {
+    "name": "01b_screw_task_plate_m6_threaded",
+    "path": "01b_screw_task_plate_m6_threaded.stl",
+    "watertight": true,
+    "volume_cm3": 57.9,
     "size_mm": [
       166.0,
       70.0,
@@ -80,7 +91,7 @@
     "name": "99_both_task_plates_reference",
     "path": "99_both_task_plates_reference.stl",
     "watertight": true,
-    "volume_cm3": 159.6,
+    "volume_cm3": 162.4,
     "size_mm": [
       377.0,
       71.1,
