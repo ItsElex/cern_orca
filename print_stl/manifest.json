@@ -36,33 +36,33 @@
     "name": "03_cut_task_plate_and_stems",
     "path": "03_cut_task_plate_and_stems.stl",
     "watertight": true,
-    "volume_cm3": 48.8,
+    "volume_cm3": 53.2,
     "size_mm": [
       158.0,
       38.8,
-      116.6
+      116.5
     ]
   },
   {
     "name": "04_plier_funnel_cup",
     "path": "04_plier_funnel_cup.stl",
     "watertight": true,
-    "volume_cm3": 21.1,
+    "volume_cm3": 23.3,
     "size_mm": [
       50.0,
       37.0,
-      45.0
+      50.5
     ]
   },
   {
     "name": "05_wire_y_clamp_head",
     "path": "05_wire_y_clamp_head.stl",
     "watertight": true,
-    "volume_cm3": 19.8,
+    "volume_cm3": 25.0,
     "size_mm": [
       40.0,
       88.0,
-      32.5
+      38.0
     ]
   },
   {
@@ -91,7 +91,7 @@
     "name": "99_both_task_plates_reference",
     "path": "99_both_task_plates_reference.stl",
     "watertight": true,
-    "volume_cm3": 162.4,
+    "volume_cm3": 173.6,
     "size_mm": [
       377.0,
       71.1,
