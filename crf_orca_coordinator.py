@@ -114,29 +114,50 @@ class CrfUr5Client:
     self.send({'command': 'setProfileVelocity', 'priority': self.priority, 'type': 'joints', 'data': vel})
     self.send({'command': 'setProfileAcceleration', 'priority': self.priority, 'type': 'joints', 'data': acc})
 
-  def move_joints(self, q_rad: list[float], timeout_s: float = 30.0, poll_hz: float = 20.0) -> None:
+  def move_joints(
+      self,
+      q_rad: list[float],
+      timeout_s: float = 30.0,
+      poll_hz: float = 20.0,
+      pos_tol_rad: float = 0.005,
+      settle_timeout_s: float = 3.0,
+  ) -> None:
     if len(q_rad) != 6:
       raise ValueError(f'Expected 6 UR5 joints, got {len(q_rad)}')
-    rep = self.send({
+    # Skip appendPath if arm is already at target (e.g. hand-only grasp/trigger waypoint)
+    q_now = self.get_joint_positions()
+    if max(abs(a - b) for a, b in zip(q_now, q_rad)) < 1e-4:
+      return
+
+    self.send({
         'command': 'appendPath',
         'priority': self.priority,
         'type': 'joints',
         'data': [[float(x) for x in q_rad]],
     })
-    if isinstance(rep, dict) and rep.get('code') not in (None, 200, 'OK'):
-      # Still check status in case CRF returns custom numeric status codes
-      pass
     t0 = time.monotonic()
     dt = 1.0 / poll_hz
-    # Give PathFollower one tick to mark trajectory active
+    # Give PathFollower one 8ms tick to mark trajectory active
     time.sleep(0.05)
     while time.monotonic() - t0 < timeout_s:
       st = self.get_status()
       if not st.get('isTrajectoryRunning', False):
+        break
+      time.sleep(dt)
+    else:
+      self.soft_stop()
+      raise TimeoutError(f'UR5 move timed out after {timeout_s:.1f}s — sent softStop!')
+
+    # PathFollower's isTrajectoryRunning only checks spline clock, not PID tracking error.
+    # Wait until max(|q_act - q_goal|) < pos_tol_rad before closing the ORCA Hand!
+    t_settle = time.monotonic()
+    while time.monotonic() - t_settle < settle_timeout_s:
+      q_act = self.get_joint_positions()
+      err = max(abs(a - b) for a, b in zip(q_act, q_rad))
+      if err <= pos_tol_rad:
         return
       time.sleep(dt)
-    self.soft_stop()
-    raise TimeoutError(f'UR5 move timed out after {timeout_s:.1f}s — sent softStop!')
+    print(f'  [WARN] UR5 settled with residual max error {math.degrees(err):.2f} deg (> {math.degrees(pos_tol_rad):.2f} deg)')
 
   def soft_stop(self) -> None:
     try:
@@ -303,11 +324,13 @@ def main() -> int:
           break
 
       print(f'-> [{i}/{len(wps)}] {nm} (dur={dur:.2f}s)')
-      if orca is not None and 'hand' in w:
-        orca.command_hand_rad(w['hand'])
+      # Move arm first & verify PID position error <= 0.005 rad before closing hand on fixtures
       if ur5 is not None:
         ur5.move_joints(q_arm)
-      else:
+      if orca is not None and 'hand' in w:
+        orca.command_hand_rad(w['hand'])
+        time.sleep(min(1.5, max(0.25, dur)))
+      elif ur5 is None:
         time.sleep(dur)
       if orca is not None:
         print('  ', orca.get_summary())
