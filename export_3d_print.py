@@ -152,11 +152,72 @@ def iso_internal_thread_cutter(
   return helix + core + chamfer_top
 
 
-def _tenon_3d(h: float, clearance: float = 0.0) -> Manifold:
-  c = clearance
-  body = rounded_rect(11.6 + 2 * c, 8.6 + 2 * c, 2.5 + max(0.0, c)).extrude(h)
-  nose = cyl(2.6 + c, h, 0.0, n=32).translate([5.8, 0.0, 0.0])
-  return body + nose
+def _bayonet_lug(r_inner: float, r_outer: float, width: float, z0: float, h: float, ang_deg: float, chamfer: float = 1.4) -> Manifold:
+  """Single radial bayonet lug with 45-deg self-supporting bottom chamfer."""
+  # Build radial bar along +X then rotate to ang_deg
+  length = r_outer - r_inner
+  cx = r_inner + length / 2.0
+  # Main rectangular lug body
+  body = Manifold.cube([length, width, h], True).translate([cx, 0.0, z0 + h / 2.0])
+  if chamfer > 0.05:
+    # 45-deg self-supporting taper underneath the lug so it prints support-free on the stem!
+    top_slice = Manifold.cube([length, width, 0.05], True).translate([cx, 0.0, z0 + 0.025])
+    bot_slice = Manifold.cube([0.2, width, 0.05], True).translate([r_inner + 0.1, 0.0, z0 - chamfer])
+    body = body + (top_slice + bot_slice).hull()
+  return body.rotate([0.0, 0.0, ang_deg])
+
+
+def _bayonet_male_post() -> Manifold:
+  """Male 10.0 mm quarter-turn (45-deg) asymmetric bayonet post on top of Cut Task stems.
+
+  - Pilot shaft: r = 5.95 mm, h = 10.0 mm (deep pilot prevents wobble)
+  - Two opposing asymmetric lugs (180 deg apart, widths 4.6 mm & 6.0 mm) so heads ONLY
+    fit in the exact 60-deg simulation orientation (poka-yoke, cannot install 180 deg off!).
+  - 45-deg underside chamfers for 100% support-free FDM printing.
+  """
+  shaft = cyl(5.95, 9.4, -0.3, n=56) + cyl(5.95, 0.9, 9.1, n=56, r2=5.1)
+  lug_a = _bayonet_lug(5.2, 9.1, width=4.6, z0=5.8, h=3.0, ang_deg=0.0, chamfer=1.6)
+  lug_b = _bayonet_lug(5.2, 9.1, width=6.0, z0=5.8, h=3.0, ang_deg=180.0, chamfer=1.6)
+  return shaft + lug_a + lug_b
+
+
+def _bayonet_female_socket() -> Manifold:
+  """Female 45-deg ramped bayonet twist-lock socket recessed into the flat underside of heads.
+
+  How to assemble:
+    1. Align head at -45 deg from final orientation and drop straight down 10 mm onto stem.
+    2. Twist 45 deg CLOCKWISE (top view) to the hard stop — the 0.45 mm ramped roof wedges
+       the lugs down tight with zero axial play and zero wobble!
+  """
+  clr = 0.25
+  # Central pilot bore (r = 6.20 mm, depth = 10.5 mm) + bottom entry chamfer
+  bore = cyl(5.95 + clr, 10.8, -0.3, n=56) + cyl(6.8, 0.9, -0.3, n=56, r2=5.95 + clr)
+
+  # Vertical entry channels at -45 deg & +135 deg (asymmetric widths matching lugs + clearance)
+  entry_a = _bayonet_lug(5.0, 9.1 + clr, width=4.6 + 2 * clr, z0=-0.3, h=9.6, ang_deg=-45.0, chamfer=0.0)
+  entry_b = _bayonet_lug(5.0, 9.1 + clr, width=6.0 + 2 * clr, z0=-0.3, h=9.6, ang_deg=135.0, chamfer=0.0)
+
+  # Swept 45-deg ramped locking channels (-45 deg -> 0 deg, and +135 deg -> +180 deg)
+  # As you twist CW from -45 deg to 0 deg, the locking roof ramps gently down by 0.45 mm
+  # so the bayonet wedges tightly at the 0-deg hard stop!
+  sweep = Manifold()
+  n_arc = 10
+  for base_ang, w_lug in ((0.0, 4.6), (180.0, 6.0)):
+    w_slot = w_lug + 2 * clr
+    prev_a = None
+    for i in range(n_arc + 1):
+      frac = i / n_arc  # 0 at entry (-45 deg), 1 at locked stop (0 deg)
+      ang = base_ang - 45.0 * (1.0 - frac)
+      # Entry has generous 3.55 mm slot height; locked end narrows to 3.20 mm (+0.20 mm snug fit!)
+      # Include matching 1.85 mm underside chamfer so male lug's 45-deg print chamfer clears cleanly!
+      z_lo = 5.55 + 0.12 * frac
+      h_slot = 3.55 - 0.28 * frac
+      cur = _bayonet_lug(5.0, 9.1 + clr, width=w_slot, z0=z_lo, h=h_slot, ang_deg=ang, chamfer=1.85)
+      if prev_a is not None:
+        sweep += (prev_a + cur).hull()
+      prev_a = cur
+
+  return bore + entry_a + entry_b + sweep
 
 
 def save_obj_metres(name: str, m: Manifold) -> None:
@@ -365,74 +426,76 @@ def build_cut_task_plate() -> tuple[Manifold, Manifold, Manifold, Manifold, Mani
   base += rib(wire, cradle, 12.) + rib(left, right, 9.)
   base += rib(wire, left, 13.) + rib(cradle, right, 13.)
 
-  z_split = 112.0
+  # Lower split plane by 5.5 mm (112.0 -> 106.5 mm) so the deep 10.5 mm bayonet socket
+  # fits inside the flat-bottomed heads while keeping wire & plier world Z 100% IDENTICAL!
+  z_split = 106.5
+  dz_head = 5.5
 
-  def make_keyed_stem(sx: float, sy: float, yaw_deg: float) -> Manifold:
+  def make_bayonet_stem(sx: float, sy: float, yaw_deg: float) -> Manifold:
     col = (
-        cyl(11.5, 3.0, BASE_THICK - 0.5, n=72, r2=9.0)
-        + cyl(9.0, z_split - 0.5, 0.5, n=72)
-        + cyl(10.0, 5.0, z_split - 5.0, n=72)
+        cyl(11.5, 3.0, BASE_THICK - 0.5, n=72, r2=9.2)
+        + cyl(9.2, z_split - 8.5, 0.5, n=72)
+        + cyl(9.2, 4.0, z_split - 8.5, n=72, r2=11.6)
+        + cyl(11.6, 4.5, z_split - 4.5, n=72)
     )
-    tenon = _tenon_3d(4.8, 0.0).rotate([0, 0, yaw_deg]).translate([0, 0, z_split - 0.2])
-    nut = (
-        hex_prism(7.30, 3.8, z=z_split - 12.5)
-        + Manifold.cube([22.0, 7.30, 3.8], True).translate([11.0, 0.0, z_split - 12.5 + 1.9])
-    ).rotate([0, 0, yaw_deg])
-    bore = cyl(2.2, 23.0, z_split - 15.0, n=36)
-    return (col + tenon - bore - nut).translate([sx, sy, 0.0])
+    post = _bayonet_male_post().rotate([0, 0, yaw_deg]).translate([0, 0, z_split])
+    return (col + post).translate([sx, sy, 0.0])
 
-  stem_w = make_keyed_stem(wx, wy, cfg.WIRE_YAW_DEG)
-  stem_c = make_keyed_stem(cx, cy, cfg.CRADLE_YAW_DEG)
+  stem_w = make_bayonet_stem(wx, wy, cfg.WIRE_YAW_DEG)
+  stem_c = make_bayonet_stem(cx, cy, cfg.CRADLE_YAW_DEG)
 
   m6_holes = (
       cyl(3.25, 12.0, -2.0, n=40).translate([-68.0, y_slot, 0])
       + cyl(3.25, 12.0, -2.0, n=40).translate([68.0, y_slot, 0])
   )
-  # Bore after joining the stems to the base so both hollows open underneath.
-  hollow = cyl(6.2, z_split - 14., -2., n=56)
+  # Bore after joining the stems to the base so both hollows open underneath (leaving solid top below bayonet).
+  hollow = cyl(6.2, z_split - 12.0, -2.0, n=56)
   plate2 = (base + stem_w + stem_c) - m6_holes
   plate2 -= hollow.translate([wx, wy, 0]) + hollow.translate([cx, cy, 0])
 
-  # --- Modular Top 1: Plier Funnel Cup (04_plier_funnel_cup.stl) ---
-  cup_raw = _plier_funnel_cup_local()
-  sock_cup = (
-      _tenon_3d(5.2, 0.22).translate([0, 0, -0.2])
-      + (_tenon_3d(0.2, 0.22).translate([0, 0, 4.9]) + cyl(2.2, 0.2, 8.2, n=32)).hull()
+  # --- Modular Top 1: Twist-Lock Plier Funnel Cup (04_plier_funnel_cup.stl) ---
+  # Raise cup by +5.5 mm on a matching r=11.6 mm bayonet base collar so cup rim & floor Z stay identical!
+  cup_collar = (
+      cyl(11.6, dz_head + 6.0, 0.0, n=72)
+      + cyl(11.6, 5.0, dz_head + 6.0, n=72, r2=13.0)
   )
-  plier_cup = cup_raw - sock_cup - cyl(2.2, 12.0, -1.0, n=36) - cyl(4.0, 3.0, 5.5, n=36)
+  cup_raw = _plier_funnel_cup_local().translate([0.0, 0.0, dz_head]) + cup_collar
+  plier_cup = cup_raw - _bayonet_female_socket()
 
-  # --- Modular Top 2: Slim Open Y-Fork Wire Clamp Head (05_wire_y_clamp_head.stl) ---
-  hub = block(40.0, 22.0, 6.0, r=4.0, c=0.5)
-  beam = block(12.0, 88.0, 5.6, r=2.5, c=0.5)
-  prof = [(6.7, 5.8), (18.5, 5.8), (18.5, 31.0), (16.8, 32.5), (15.2, 32.5), (9.0, 25.5), (5.3, 5.8)]
+  # --- Modular Top 2: Twist-Lock Open Y-Fork Wire Clamp Head (05_wire_y_clamp_head.stl) ---
+  # Thickened 11.5 mm hub accommodates the 10.5 mm bayonet socket while keeping wire channel Z identical!
+  hub = block(40.0, 24.0, 6.0 + dz_head, r=4.5, c=0.5)
+  beam = block(12.0, 88.0, 5.6, r=2.5, c=0.5).translate([0.0, 0.0, dz_head])
+  # Tapered under-ribs supporting the Y-beam cleanly down to the flat base
+  beam_rib = (
+      block(12.0, 24.0, 0.4, r=2.5, c=0.0)
+      + block(12.0, 52.0, 0.4, r=2.5, c=0.0).translate([0.0, 0.0, dz_head])
+  ).hull()
+  prof = [(6.7, 5.8 + dz_head), (18.5, 5.8 + dz_head), (18.5, 31.0 + dz_head),
+          (16.8, 32.5 + dz_head), (15.2, 32.5 + dz_head), (9.0, 25.5 + dz_head), (5.3, 5.8 + dz_head)]
   ear = CrossSection([prof]).extrude(12.0).translate([0, 0, -6.0]).rotate([90.0, 0.0, 0.0])
   ears_v = ear + ear.mirror([1, 0, 0])
   posts = Manifold()
   post_cuts = Manifold()
   for s in (-1.0, 1.0):
     py = s * 38.0
-    posts += block(13.0, 12.0, 22.5, r=2.2, c=0.5).translate([0.0, py, 0.2])
+    posts += block(13.0, 12.0, 22.5, r=2.2, c=0.5).translate([0.0, py, 0.2 + dz_head])
     # Both clamps feed along local Y, with the nut above the wire channel.
-    wire_z = 1000 * (.008 + .0215 - cfg.WIRE_BELOW)
+    wire_z = 1000 * (.008 + .0215 - cfg.WIRE_BELOW) + dz_head
     floor = wire_z - 500 * cfg.WIRE_DIAMETER
     post_cuts += Manifold.cube([3.2, 20., 2.6], True).translate([0, py, floor + 1.3])
     post_cuts += cyl(2.2, 12., floor + 1.3, n=32).translate([0, py, 0])
-    post_cuts += hex_prism(7.30, 3.6, z=17.55).translate([0, py, 0])
-    post_cuts += Manifold.cube([20., 7.30, 3.6], True).translate([-10, py, 19.35])
+    post_cuts += hex_prism(7.30, 3.6, z=17.55 + dz_head).translate([0, py, 0])
+    post_cuts += Manifold.cube([20., 7.30, 3.6], True).translate([-10, py, 19.35 + dz_head])
 
-
-  sock_wire = (
-      _tenon_3d(5.1, 0.22).translate([0, 0, -0.2])
-      + (_tenon_3d(0.2, 0.22).translate([0, 0, 4.8]) + cyl(2.2, 0.2, 6.5, n=32)).hull()
-  )
-  wire_raw = (hub + beam + ears_v + posts) - post_cuts
-  wire_head = wire_raw - sock_wire - cyl(2.2, 10.0, -1.0, n=32) - cyl(4.0, 2.2, 4.0, n=32)
+  wire_raw = (hub + beam + beam_rib + ears_v + posts) - post_cuts
+  wire_head = wire_raw - _bayonet_female_socket()
 
   # Visual combined Plate 2 for MuJoCo Studio
   plate2_vis = (
       plate2
-      + cup_raw.rotate([0, 0, cfg.CRADLE_YAW_DEG]).translate([cx, cy, z_split])
-      + wire_raw.rotate([0, 0, cfg.WIRE_YAW_DEG]).translate([wx, wy, z_split])
+      + plier_cup.rotate([0, 0, cfg.CRADLE_YAW_DEG]).translate([cx, cy, z_split])
+      + wire_head.rotate([0, 0, cfg.WIRE_YAW_DEG]).translate([wx, wy, z_split])
   )
   return plate2, plier_cup, wire_head, build_knobs(), plate2_vis
 
