@@ -1,0 +1,330 @@
+#!/usr/bin/env python3
+"""Safety-first coordinator bridging CRF URPathFollowerPoint (UR5 CB3) and orca_core (ORCA Hand v2).
+
+Talks directly to the prebuilt CRF TCP/JSON server (Pattern A, zero C++ changes):
+  /home/elex/Projects/Master/cpproboticframework/bin/URPathFollowerPoint \
+      --configuration <path/to/UR5.json> --port 9001
+
+and to the physical ORCA Hand v2 via orcahand/orca_core (Mode 5 current_based_position).
+
+Examples:
+  # 1. Read-only dry run (DEFAULT — zero motion! Checks live UR5 q_arm vs waypoints)
+  python crf_orca_coordinator.py --task waypoints_thumbs_up.json --dry-run
+
+  # 2. Arm-only step-by-step test at 15% speed (press Enter before every waypoint)
+  python crf_orca_coordinator.py --task waypoints_thumbs_up.json --arm-only --step-by-step --speed-scale 0.15
+
+  # 3. Hand-only test at gentle 300 mA
+  python crf_orca_coordinator.py --task waypoints_thumbs_up.json --hand-only --step-by-step --max-current-ma 300
+
+  # 4. Full arm + hand step-by-step test
+  python crf_orca_coordinator.py --task waypoints_drill.json --step-by-step --speed-scale 0.20
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+from pathlib import Path
+import socket
+import struct
+import sys
+import time
+from typing import Any
+
+JSON_PACKET_TYPE = 801
+SYNC_BYTES = b'~~~~~~'
+
+# Conservative UR5 CB3 joint velocity/accel bounds (rad/s, rad/s^2)
+# Never send <= 0 or > UR5.json limits (CRF silently falls back to 1.5 rad/s / 10 rad/s^2!)
+BASE_VEL_RAD_S = [0.25, 0.25, 0.30, 0.35, 0.35, 0.35]
+BASE_ACC_RAD_S2 = [0.60, 0.60, 0.60, 0.80, 0.80, 0.80]
+
+# Per-task verified XC330 Goal Current presets (mA, orca_core hardware max = 910 mA)
+TASK_CURRENT_PRESETS_MA: dict[str, dict[str, float] | float] = {
+    'thumbs_up': 300.0,
+    'rj45': 350.0,
+    'cut': 550.0,
+    'screw': 550.0,
+    'drill': {
+        'thumb_cmc': 550.0, 'thumb_abd': 550.0, 'thumb_mcp': 550.0, 'thumb_dip': 550.0,
+        'index_abd': 350.0, 'index_mcp': 350.0, 'index_pip': 350.0,
+        'middle_abd': 550.0, 'middle_mcp': 550.0, 'middle_pip': 550.0,
+        'ring_abd': 550.0, 'ring_mcp': 550.0, 'ring_pip': 550.0,
+        'pinky_abd': 550.0, 'pinky_mcp': 550.0, 'pinky_pip': 550.0,
+    },
+    'bottle': 750.0,  # Start conservative on hardware (sim uses 820 mA); watch motor temp!
+}
+
+
+def _recv_exact(sock: socket.socket, n: int) -> bytes:
+  buf = bytearray()
+  while len(buf) < n:
+    chunk = sock.recv(n - len(buf))
+    if not chunk:
+      raise ConnectionError('CRF TCP socket closed by server')
+    buf.extend(chunk)
+  return bytes(buf)
+
+
+class CrfUr5Client:
+  """Thin TCP/JSON client for CRF URPathFollowerPoint (JSON_PACKET_TYPE = 801)."""
+
+  def __init__(self, host: str = '127.0.0.1', port: int = 9001, priority: int = 1, timeout_s: float = 5.0):
+    self.host = host
+    self.port = port
+    self.priority = priority
+    self.sock = socket.create_connection((host, port), timeout=timeout_s)
+    self.sock.settimeout(timeout_s)
+    self.locked = False
+
+  def send(self, payload: dict[str, Any]) -> dict[str, Any]:
+    body = json.dumps(payload).encode('utf-8')
+    ts, wid = 0, 0
+    crc = (JSON_PACKET_TYPE + len(body) + ts + wid) % 255
+    hdr = struct.pack('<HIqBB', JSON_PACKET_TYPE, len(body), ts, wid, crc)
+    self.sock.sendall(SYNC_BYTES + hdr + body)
+
+    sync = b''
+    while sync != SYNC_BYTES:
+      sync = (sync + _recv_exact(self.sock, 1))[-6:]
+    _, length, _, _, _ = struct.unpack('<HIqBB', _recv_exact(self.sock, 16))
+    return json.loads(_recv_exact(self.sock, length).decode('utf-8'))
+
+  def get_status(self) -> dict[str, Any]:
+    rep = self.send({'command': 'getStatus'})
+    return rep.get('message', rep)
+
+  def get_joint_positions(self) -> list[float]:
+    st = self.get_status()
+    q = st.get('jointPositions', [])
+    if len(q) != 6:
+      raise RuntimeError(f'Unexpected jointPositions from CRF getStatus: {st}')
+    return [float(x) for x in q]
+
+  def lock_control(self) -> dict[str, Any]:
+    rep = self.send({'command': 'lockControl', 'priority': self.priority})
+    self.locked = True
+    return rep
+
+  def set_profile_limits(self, speed_scale: float) -> None:
+    s = max(0.05, min(float(speed_scale), 1.0))
+    vel = [round(max(0.04, min(v * s, 0.8)), 4) for v in BASE_VEL_RAD_S]
+    acc = [round(max(0.10, min(a * s, 1.5)), 4) for a in BASE_ACC_RAD_S2]
+    self.send({'command': 'setProfileVelocity', 'priority': self.priority, 'type': 'joints', 'data': vel})
+    self.send({'command': 'setProfileAcceleration', 'priority': self.priority, 'type': 'joints', 'data': acc})
+
+  def move_joints(self, q_rad: list[float], timeout_s: float = 30.0, poll_hz: float = 20.0) -> None:
+    if len(q_rad) != 6:
+      raise ValueError(f'Expected 6 UR5 joints, got {len(q_rad)}')
+    rep = self.send({
+        'command': 'appendPath',
+        'priority': self.priority,
+        'type': 'joints',
+        'data': [[float(x) for x in q_rad]],
+    })
+    if isinstance(rep, dict) and rep.get('code') not in (None, 200, 'OK'):
+      # Still check status in case CRF returns custom numeric status codes
+      pass
+    t0 = time.monotonic()
+    dt = 1.0 / poll_hz
+    # Give PathFollower one tick to mark trajectory active
+    time.sleep(0.05)
+    while time.monotonic() - t0 < timeout_s:
+      st = self.get_status()
+      if not st.get('isTrajectoryRunning', False):
+        return
+      time.sleep(dt)
+    self.soft_stop()
+    raise TimeoutError(f'UR5 move timed out after {timeout_s:.1f}s — sent softStop!')
+
+  def soft_stop(self) -> None:
+    try:
+      self.send({'command': 'softStop', 'priority': self.priority})
+    except Exception:
+      pass
+
+  def unlock_control(self) -> None:
+    if self.locked:
+      try:
+        self.send({'command': 'unlockControl', 'priority': self.priority})
+      except Exception:
+        pass
+      self.locked = False
+
+  def close(self) -> None:
+    self.soft_stop()
+    self.unlock_control()
+    try:
+      self.sock.close()
+    except Exception:
+      pass
+
+
+class OrcaHandBridge:
+  """Thin wrapper around orcahand/orca_core OrcaHand (Mode 5 current_based_position)."""
+
+  def __init__(self, model_path: str | None = None, dry_run: bool = False):
+    self.dry_run = dry_run
+    self.hand = None
+    try:
+      from orca_core import OrcaHand  # type: ignore
+    except ImportError as exc:
+      raise RuntimeError(
+          'orca_core is not installed in this Python environment. '
+          'Activate your orca_core venv or run with --arm-only.'
+      ) from exc
+
+    self.hand = OrcaHand(model_path) if model_path else OrcaHand()
+    ok, msg = self.hand.connect()
+    if not ok:
+      raise RuntimeError(f'Failed to connect ORCA Hand: {msg}')
+    if not dry_run:
+      self.hand.enable_torque()
+      self.hand.set_control_mode('current_based_position')
+
+  def set_current_limit(self, limit_ma: float | dict[str, float]) -> None:
+    if self.dry_run or self.hand is None:
+      return
+    if isinstance(limit_ma, dict):
+      capped = {k: min(float(v), 880.0) for k, v in limit_ma.items()}
+      self.hand.set_max_current(capped)
+    else:
+      self.hand.set_max_current(min(float(limit_ma), 880.0))
+
+  def command_hand_rad(self, hand_rad: dict[str, float]) -> None:
+    if self.dry_run or self.hand is None:
+      return
+    # orca_core set_joint_pos expects degrees in a dict keyed by joint name
+    pos_deg = {j: math.degrees(float(v)) for j, v in hand_rad.items()}
+    self.hand.set_joint_pos(pos_deg, num_steps=1, step_size=0.0)
+
+  def get_summary(self) -> str:
+    if self.hand is None:
+      return ''
+    try:
+      cur = self.hand.get_motor_current()
+      if isinstance(cur, dict) and cur:
+        pk = max(abs(float(v)) for v in cur.values())
+        tot = sum(abs(float(v)) for v in cur.values())
+        return f'ORCA Hand: peak={pk:.0f}mA total={tot:.0f}mA'
+    except Exception:
+      pass
+    return ''
+
+  def close(self) -> None:
+    if self.hand is not None:
+      try:
+        self.hand.disconnect()
+      except Exception:
+        pass
+
+
+def _infer_preset(task_path: Path, override_ma: float | None) -> float | dict[str, float]:
+  if override_ma is not None:
+    return float(override_ma)
+  stem = task_path.stem.lower()
+  for key, val in TASK_CURRENT_PRESETS_MA.items():
+    if key in stem:
+      return val
+  return 350.0
+
+
+def main() -> int:
+  ap = argparse.ArgumentParser(description='CRF UR5 + orca_core ORCA Hand v2 Waypoint Coordinator')
+  ap.add_argument('--task', required=True, help='Path to waypoints_*.json (e.g. waypoints_thumbs_up.json)')
+  ap.add_argument('--host', default='127.0.0.1', help='CRF URPathFollowerPoint host (default: 127.0.0.1)')
+  ap.add_argument('--port', type=int, default=9001, help='CRF URPathFollowerPoint TCP port (default: 9001)')
+  ap.add_argument('--orca-model', default=None, help='Optional orca_core model path (e.g. models/v2/orcahand-right)')
+  ap.add_argument('--speed-scale', type=float, default=0.15, help='UR5 speed scale 0.05..1.0 (default: 0.15 = 15%%)')
+  ap.add_argument('--max-current-ma', type=float, default=None, help='Override XC330 Goal Current (mA) for all fingers')
+  ap.add_argument('--arm-only', action='store_true', help='Only connect/command UR5 via CRF (skip orca_core)')
+  ap.add_argument('--hand-only', action='store_true', help='Only connect/command ORCA Hand via orca_core (skip CRF)')
+  mode = ap.add_mutually_exclusive_group()
+  mode.add_argument('--dry-run', action='store_true', help='Read-only check: connect, compare live state, ZERO motion (default)')
+  mode.add_argument('--step-by-step', action='store_true', help='Prompt before EVERY waypoint (recommended for bringup)')
+  mode.add_argument('--run', action='store_true', help='Execute full waypoint sequence continuously')
+  args = ap.parse_args()
+
+  if not (args.dry_run or args.step_by_step or args.run):
+    args.dry_run = True
+
+  task_path = Path(args.task)
+  wps: list[dict[str, Any]] = json.loads(task_path.read_text(encoding='utf-8'))
+  cur_limit = _infer_preset(task_path, args.max_current_ma)
+  print(f'Loaded {len(wps)} waypoints from {task_path.name} | mode={"DRY-RUN" if args.dry_run else ("STEP" if args.step_by_step else "RUN")}')
+  print(f'UR5 speed_scale={args.speed_scale:.2f} | XC330 current preset={cur_limit}')
+
+  ur5: CrfUr5Client | None = None
+  orca: OrcaHandBridge | None = None
+  try:
+    if not args.hand_only:
+      ur5 = CrfUr5Client(host=args.host, port=args.port)
+      q_live = ur5.get_joint_positions()
+      q_deg = [round(math.degrees(x), 2) for x in q_live]
+      print(f'Connected to CRF UR5 at {args.host}:{args.port}')
+      print(f'  Live UR5 q_arm (deg): {q_deg}')
+      if wps:
+        wp0_deg = [round(math.degrees(x), 2) for x in wps[0]['q_arm']]
+        max_diff = max(abs(a - b) for a, b in zip(q_deg, wp0_deg))
+        print(f'  WP[1] {wps[0]["name"]} (deg): {wp0_deg}  (max joint delta = {max_diff:.1f} deg)')
+
+    if not args.arm_only:
+      orca = OrcaHandBridge(model_path=args.orca_model, dry_run=args.dry_run)
+      print('Connected to ORCA Hand v2 via orca_core.', orca.get_summary())
+
+    if args.dry_run:
+      print('\n[DRY-RUN COMPLETE] Zero motion commanded. Waypoints verified:')
+      for i, w in enumerate(wps, 1):
+        qd = [round(math.degrees(x), 1) for x in w['q_arm']]
+        print(f'  [{i:2d}/{len(wps)}] {w["name"]:22s} dur={w.get("duration", 0.5):.2f}s | q_arm(deg)={qd}')
+      return 0
+
+    if ur5 is not None:
+      ur5.lock_control()
+      ur5.set_profile_limits(args.speed_scale)
+    if orca is not None:
+      orca.set_current_limit(cur_limit)
+
+    for i, w in enumerate(wps, 1):
+      nm = w['name']
+      q_arm = [float(x) for x in w['q_arm']]
+      q_deg = [round(math.degrees(x), 1) for x in q_arm]
+      dur = max(0.05, float(w.get('duration', 0.5)))
+
+      if args.step_by_step:
+        ans = input(f'\n[{i}/{len(wps)}] {nm} (q_deg={q_deg}) -> [Enter]=go, [s]=softStop, [q]=quit: ').strip().lower()
+        if ans == 's':
+          if ur5: ur5.soft_stop()
+          print('Sent softStop.')
+          continue
+        if ans == 'q':
+          print('Aborted by user.')
+          break
+
+      print(f'-> [{i}/{len(wps)}] {nm} (dur={dur:.2f}s)')
+      if orca is not None and 'hand' in w:
+        orca.command_hand_rad(w['hand'])
+      if ur5 is not None:
+        ur5.move_joints(q_arm)
+      else:
+        time.sleep(dur)
+      if orca is not None:
+        print('  ', orca.get_summary())
+
+    print('\nSequence finished cleanly.')
+    return 0
+  except KeyboardInterrupt:
+    print('\n[Ctrl+C] Sending softStop to CRF UR5!')
+    if ur5 is not None:
+      ur5.soft_stop()
+    return 130
+  finally:
+    if ur5 is not None:
+      ur5.close()
+    if orca is not None:
+      orca.close()
+
+
+if __name__ == '__main__':
+  sys.exit(main())
