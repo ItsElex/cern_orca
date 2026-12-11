@@ -563,6 +563,12 @@ class DynamixelWorkbenchSimPlugin(plugin.SimPlugin):
             'con': t.contact,
         })
 
+    wps_dirty = getattr(self, '_wps_dirty', True)
+    wps_tick = getattr(self, '_wps_sync_cnt', 0)
+    send_wps = wps_dirty or (wps_tick % 60 == 0)
+    self._wps_dirty = False
+    self._wps_sync_cnt = wps_tick + 1
+
     self.handle.send_to_viewer(
         DynamixelStatusSnapshot(
             headline=self.headline,
@@ -596,7 +602,7 @@ class DynamixelWorkbenchSimPlugin(plugin.SimPlugin):
             tuner_active=self.tuner_active,
             tuner_wp_idx=self.tuner_wp_idx,
             tuner_msg=self.tuner_msg,
-            tuner_wps_json=json.dumps(self._active_tuner_seq()),
+            tuner_wps_json=json.dumps(self._active_tuner_seq()) if send_wps else '',
         )
     )
 
@@ -614,9 +620,22 @@ class DynamixelWorkbenchSimPlugin(plugin.SimPlugin):
       return
     seq = self._active_tuner_seq()
     if self.tuner_active and seq:
-      idx = max(0, min(self.tuner_wp_idx, len(seq) - 1))
-      wp = seq[idx]
-      self.c.command(d, np.asarray(wp['q_arm'], float), wp['hand'])
+      glide = getattr(self, '_tuner_glide', None)
+      if glide is not None:
+        q0, h0, q1, h1, k, n = glide
+        k += 1
+        s = bench.cell.smooth(min(1.0, k / max(1, n)))
+        q_cmd = q0 + s * (q1 - q0)
+        h_cmd = {j: h0[j] + s * (h1[j] - h0[j]) for j in self.c.joints}
+        self.c.command(d, q_cmd, h_cmd)
+        if k >= n:
+          self._tuner_glide = None
+        else:
+          self._tuner_glide = (q0, h0, q1, h1, k, n)
+      else:
+        idx = max(0, min(self.tuner_wp_idx, len(seq) - 1))
+        wp = seq[idx]
+        self.c.command(d, np.asarray(wp['q_arm'], float), wp['hand'])
     else:
       if self.gen is None:
         if self.queue or self.booth_loop:
@@ -627,7 +646,7 @@ class DynamixelWorkbenchSimPlugin(plugin.SimPlugin):
         except StopIteration:
           self.gen = None
     self.ticks += 1
-    if self.ticks % 12 == 0:
+    if self.ticks % 35 == 0:
       self._send_status(m, d)
 
   @messages.handler
@@ -636,6 +655,7 @@ class DynamixelWorkbenchSimPlugin(plugin.SimPlugin):
       return
     m, d = self.handle.model, self.handle.data
     if ev.action == 'set_target' and ev.target in TASK_META:
+      self._wps_dirty = True
       self.tuner_target = ev.target
       seq = self._active_tuner_seq()
       lbl, _fname, cam_t = TASK_META[ev.target]
@@ -650,6 +670,7 @@ class DynamixelWorkbenchSimPlugin(plugin.SimPlugin):
         self._reset_workpiece(m, d, ev.target)
       if seq:
         wp = seq[self.tuner_wp_idx]
+        self._tuner_glide = None
         self.c.pose(d, np.asarray(wp['q_arm'], float), wp['hand'])
         self.c.command(d, np.asarray(wp['q_arm'], float), wp['hand'])
         mujoco.mj_forward(m, d)
@@ -677,12 +698,25 @@ class DynamixelWorkbenchSimPlugin(plugin.SimPlugin):
       self.tuner_active = True
       self.gen = None
       self.cam_mode = cam_t
-      self.tuner_msg = f'Selected [{self.tuner_wp_idx + 1}/{len(seq)}] {seq[self.tuner_wp_idx]["name"]}'
+      wp = seq[self.tuner_wp_idx]
+      q0 = np.asarray(d.ctrl[self.c.uarm], float).copy()
+      h0 = {j: float(d.ctrl[self.c.uhand[j]]) for j in self.c.joints}
+      q1 = np.asarray(wp['q_arm'], float).copy()
+      h1 = {j: float(wp['hand'].get(j, 0.0)) for j in self.c.joints}
+      # Crisp smooth glide (~0.35-0.65s sim time) so clicking waypoints feels smooth without dragging
+      dur_s = min(0.65, max(0.35, 0.75 * float(wp.get('duration', 0.6))))
+      n_steps = max(1, round(dur_s / m.opt.timestep))
+      self._tuner_glide = (q0, h0, q1, h1, 0, n_steps)
+      self.tuner_msg = f'Gliding to [{self.tuner_wp_idx + 1}/{len(seq)}] {wp["name"]} ({dur_s:.1f}s)'
     elif ev.action == 'set_arm' and seq:
+      self._tuner_glide = None
+      self._wps_dirty = True
       wp = seq[self.tuner_wp_idx]
       if 0 <= ev.joint_idx < 6:
         wp['q_arm'][ev.joint_idx] = float(ev.value)
     elif ev.action == 'jog_tcp' and seq:
+      self._tuner_glide = None
+      self._wps_dirty = True
       wp = seq[self.tuner_wp_idx]
       q_seed = np.asarray(wp['q_arm'], float)
       d_ik = mujoco.MjData(m)
@@ -716,12 +750,16 @@ class DynamixelWorkbenchSimPlugin(plugin.SimPlugin):
       else:
         self.tuner_msg = f'IK unreachable for TCP {ax.upper()} step'
     elif ev.action == 'set_hand' and seq:
+      self._tuner_glide = None
+      self._wps_dirty = True
       wp = seq[self.tuner_wp_idx]
       if ev.joint_name in self.c.joints:
         wp['hand'][ev.joint_name] = float(ev.value)
     elif ev.action == 'set_dur' and seq:
+      self._wps_dirty = True
       seq[self.tuner_wp_idx]['duration'] = max(0.05, float(ev.value))
     elif ev.action == 'add_wp' and seq:
+      self._wps_dirty = True
       cur = seq[self.tuner_wp_idx]
       new_wp = {
           'name': f'Pose {len(seq) + 1}',
