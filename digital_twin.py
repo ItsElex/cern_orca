@@ -1,4 +1,4 @@
-#!/home/elex/Projects/ORCA/orca/bin/python
+#!/usr/bin/env python3
 """Launch the UR5 CB3 + ORCA Hand v2 Real-Time Digital Twin in MuJoCo Studio (clean Dark Mode).
 
 Usage:
