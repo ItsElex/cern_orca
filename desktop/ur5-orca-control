@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+REPO="/home/elex/cern_orca"
+ORCA_PY="/home/elex/Projects/ORCA/orca/bin/python"
+CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/ur5-orca-control"
+mkdir -p "$CACHE_DIR"
+
+TWIN_PORT=8797
+GUI_PORT=8798
+UR5_IP="${UR5_IP:-172.31.1.148}"
+
+TWIN_PID=""
+GUI_PID=""
+
+port_open() {
+  python3 -c "import socket,sys; s=socket.socket(); s.settimeout(0.2); sys.exit(0 if s.connect_ex(('127.0.0.1', int(sys.argv[1])))==0 else 1)" "$1" 2>/dev/null
+}
+
+wait_for_port() {
+  local port="$1" tries=60
+  while (( tries-- > 0 )); do
+    if port_open "$port"; then
+      return 0
+    fi
+    sleep 0.25
+  done
+  return 1
+}
+
+cleanup() {
+  [[ -n "$GUI_PID" ]] && kill "$GUI_PID" 2>/dev/null || true
+  [[ -n "$TWIN_PID" ]] && kill "$TWIN_PID" 2>/dev/null || true
+}
+trap cleanup EXIT INT TERM
+
+if ! port_open "$TWIN_PORT"; then
+  "$ORCA_PY" "$REPO/digital_twin.py" --ip "$UR5_IP" --port "$TWIN_PORT" \
+    >"$CACHE_DIR/digital_twin.log" 2>&1 &
+  TWIN_PID=$!
+fi
+
+if ! port_open "$GUI_PORT"; then
+  /usr/bin/python3 "$REPO/ur5_gui.py" --ip "$UR5_IP" --port "$GUI_PORT" \
+    --twin-url "http://127.0.0.1:${TWIN_PORT}/" \
+    >"$CACHE_DIR/ur5_gui.log" 2>&1 &
+  GUI_PID=$!
+fi
+
+wait_for_port "$GUI_PORT" || true
+wait_for_port "$TWIN_PORT" || true
+
+APP_URL="http://127.0.0.1:${GUI_PORT}/"
+PROFILE_DIR="$CACHE_DIR/vivaldi-profile"
+
+if command -v vivaldi >/dev/null 2>&1; then
+  vivaldi \
+    --app="$APP_URL" \
+    --user-data-dir="$PROFILE_DIR" \
+    --class=ur5-orca-control \
+    --ozone-platform-hint=auto \
+    --window-size=1520,920 \
+    >"$CACHE_DIR/window.log" 2>&1
+elif command -v chromium >/dev/null 2>&1; then
+  chromium --app="$APP_URL" --user-data-dir="$PROFILE_DIR" --class=ur5-orca-control --window-size=1520,920
+else
+  # Detach server cleanup if opening in an existing browser session
+  trap - EXIT
+  xdg-open "$APP_URL"
+fi

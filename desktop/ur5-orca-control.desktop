@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=UR5 ORCA Control
+GenericName=UR5 CB3 & ORCA Hand Control Panel
+Comment=Live UR5 CB3 joint monitor, slow waypoint runner, and 3D MuJoCo Digital Twin
+Exec=/home/elex/.local/bin/ur5-orca-control
+Icon=/home/elex/.local/share/icons/hicolor/scalable/apps/ur5-orca-control.svg
+Terminal=false
+StartupWMClass=ur5-orca-control
+Categories=Science;Engineering;Robotics;
+Keywords=UR5;ORCA;Robot;MuJoCo;CRF;Twin;

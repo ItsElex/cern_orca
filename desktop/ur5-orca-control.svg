@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#142033"/>
+      <stop offset="100%" stop-color="#0b111c"/>
+    </linearGradient>
+    <linearGradient id="arm" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#2563eb"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="26" fill="url(#bg)" stroke="#2c3e5a" stroke-width="4"/>
+  <!-- Base pedestal -->
+  <rect x="26" y="96" width="44" height="12" rx="5" fill="#475569"/>
+  <!-- Robot arm segments -->
+  <path d="M48 96 L42 62 L74 36 L96 46" fill="none" stroke="url(#arm)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Joints -->
+  <circle cx="48" cy="96" r="8" fill="#e2e8f0" stroke="#1e293b" stroke-width="3"/>
+  <circle cx="42" cy="62" r="8" fill="#e2e8f0" stroke="#1e293b" stroke-width="3"/>
+  <circle cx="74" cy="36" r="8" fill="#e2e8f0" stroke="#1e293b" stroke-width="3"/>
+  <!-- ORCA Hand end-effector accent -->
+  <circle cx="96" cy="46" r="7" fill="#38d97c" stroke="#0f172a" stroke-width="2.5"/>
+  <path d="M101 41 L110 34 M103 47 L113 46 M101 52 L109 58" stroke="#38d97c" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- Label -->
+  <text x="86" y="107" fill="#94a3b8" font-family="sans-serif" font-size="14" font-weight="700" text-anchor="middle">UR5</text>
+</svg>
