@@ -240,7 +240,10 @@ class ScriptRunner:
       proc = self._proc
     if proc is not None and proc.poll() is None:
       try:
-        proc.send_signal(signal.SIGINT)
+        if os.name == 'nt':
+          proc.terminate()
+        else:
+          proc.send_signal(signal.SIGINT)
         proc.wait(timeout=1.5)
       except Exception:
         try:
