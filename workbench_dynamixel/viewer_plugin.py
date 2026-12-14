@@ -11,7 +11,7 @@ from mujoco.studio.app import plugins as app_plugins
 
 from messages import DynamixelConfigEvent, DynamixelStatusSnapshot, ShowcaseCommandEvent, WaypointEditEvent
 
-WORKSHOP = Path(r'C:\Users\aendrese\.gemini\antigravity\scratch\orca-workshop')
+WORKSHOP = Path(__file__).resolve().parent.parent
 if str(WORKSHOP) not in sys.path:
   sys.path.append(str(WORKSHOP))
 

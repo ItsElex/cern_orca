@@ -13,7 +13,7 @@ import mujoco
 import numpy as np
 
 DXL_DIR = Path(__file__).resolve().parent
-WORKSHOP = Path(r'C:\Users\aendrese\.gemini\antigravity\scratch\orca-workshop')
+WORKSHOP = Path(__file__).resolve().parent.parent
 for p in (str(DXL_DIR), str(WORKSHOP)):
   if p not in sys.path:
     sys.path.insert(0, p)

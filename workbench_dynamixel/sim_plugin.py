@@ -21,7 +21,7 @@ from dynamixel_model import (
     XC330_DEFAULT_MAX_CURRENT_MA,
 )
 
-WORKSHOP = Path(r'C:\Users\aendrese\.gemini\antigravity\scratch\orca-workshop')
+WORKSHOP = Path(__file__).resolve().parent.parent
 if str(WORKSHOP) not in sys.path:
   sys.path.append(str(WORKSHOP))
 
