@@ -7,8 +7,9 @@ from pathlib import Path
 import mujoco
 import numpy as np
 
-WORKSHOP = Path(r'C:\Users\aendrese\.gemini\antigravity\scratch\orca-workshop')
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+DXL_DIR = Path(__file__).resolve().parent
+WORKSHOP = DXL_DIR.parent
+sys.path.insert(0, str(DXL_DIR))
 sys.path.insert(1, str(WORKSHOP))
 
 import bottle_workshop as bw

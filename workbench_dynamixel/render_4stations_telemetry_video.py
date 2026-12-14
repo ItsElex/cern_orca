@@ -20,7 +20,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 DXL_DIR = Path(__file__).resolve().parent
-WORKSHOP = Path(r'C:\Users\aendrese\.gemini\antigravity\scratch\orca-workshop')
+WORKSHOP = DXL_DIR.parent
 for p in (str(DXL_DIR), str(WORKSHOP)):
   if p not in sys.path:
     sys.path.insert(0, p)
@@ -34,7 +34,8 @@ import regrip
 import show
 from dynamixel_model import FINGER_GROUPS, OrcaDynamixelController
 
-OUT_DIR = Path(r'C:\Users\aendrese\.gemini\antigravity\brain\e06874ab-4ccc-47a5-bc20-55b757e76f6b')
+OUT_DIR = WORKSHOP / 'renders'
+OUT_DIR.mkdir(parents=True, exist_ok=True)
 MP4_PATH = OUT_DIR / 'workbench_dynamixel_4stations_telemetry.mp4'
 SHEET_PATH = OUT_DIR / 'workbench_dynamixel_4stations_telemetry_keyframes.png'
 
@@ -61,9 +62,19 @@ CAM_PRESETS = {
 
 def load_font(size: int, bold: bool = False):
   cands = (
-      (r'C:\Windows\Fonts\segoeuib.ttf', r'C:\Windows\Fonts\arialbd.ttf')
+      (
+          r'C:\Windows\Fonts\segoeuib.ttf',
+          r'C:\Windows\Fonts\arialbd.ttf',
+          '/usr/share/fonts/TTF/DejaVuSans-Bold.ttf',
+          '/usr/share/fonts/noto/NotoSans-Bold.ttf',
+      )
       if bold
-      else (r'C:\Windows\Fonts\segoeui.ttf', r'C:\Windows\Fonts\arial.ttf')
+      else (
+          r'C:\Windows\Fonts\segoeui.ttf',
+          r'C:\Windows\Fonts\arial.ttf',
+          '/usr/share/fonts/TTF/DejaVuSans.ttf',
+          '/usr/share/fonts/noto/NotoSans-Regular.ttf',
+      )
   )
   for p in cands:
     if Path(p).exists():

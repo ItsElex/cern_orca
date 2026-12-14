@@ -13,6 +13,11 @@ import mujoco
 import numpy as np
 from mujoco.studio import messages, plugin
 
+DXL_DIR = Path(__file__).resolve().parent
+WORKSHOP = DXL_DIR.parent
+if str(DXL_DIR) not in sys.path:
+  sys.path.insert(0, str(DXL_DIR))
+
 # Import local messages & dynamixel_model BEFORE adding orca-workshop to sys.path
 from messages import DynamixelConfigEvent, DynamixelStatusSnapshot, ShowcaseCommandEvent, WaypointEditEvent
 from dynamixel_model import (
@@ -21,7 +26,6 @@ from dynamixel_model import (
     XC330_DEFAULT_MAX_CURRENT_MA,
 )
 
-WORKSHOP = Path(r'C:\Users\aendrese\.gemini\antigravity\scratch\orca-workshop')
 if str(WORKSHOP) not in sys.path:
   sys.path.append(str(WORKSHOP))
 

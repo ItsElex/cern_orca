@@ -9,9 +9,13 @@ import numpy as np
 from mujoco.studio import messages, plugin
 from mujoco.studio.app import plugins as app_plugins
 
+DXL_DIR = Path(__file__).resolve().parent
+WORKSHOP = DXL_DIR.parent
+if str(DXL_DIR) not in sys.path:
+  sys.path.insert(0, str(DXL_DIR))
+
 from messages import DynamixelConfigEvent, DynamixelStatusSnapshot, ShowcaseCommandEvent, WaypointEditEvent
 
-WORKSHOP = Path(r'C:\Users\aendrese\.gemini\antigravity\scratch\orca-workshop')
 if str(WORKSHOP) not in sys.path:
   sys.path.append(str(WORKSHOP))
 

@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 import trimesh
 
-OUT_DIR = Path(r'C:\Users\aendrese\.gemini\antigravity\scratch\orca-workshop\3d_prints')
+OUT_DIR = Path(__file__).resolve().parent / '3d_prints'
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 

@@ -9,7 +9,13 @@ import bench
 import drill_workshop as dw
 
 G = mujoco.mjtGeom
-RJ45_CAD_DIR = Path(r'C:\Users\aendrese\.gemini\antigravity\scratch\orca-hand-rj45-swap\assets\rj45_cad')
+_HERE = Path(__file__).resolve().parent
+_CANDIDATE_RJ45 = (
+    _HERE / 'vendor' / 'rj45_cad',
+    _HERE.parent / 'orca-hand-rj45-swap' / 'assets' / 'rj45_cad',
+    Path(r'C:\Users\aendrese\.gemini\antigravity\scratch\orca-hand-rj45-swap\assets\rj45_cad'),
+)
+RJ45_CAD_DIR = next((p for p in _CANDIDATE_RJ45 if (p / 'meshes').exists()), _CANDIDATE_RJ45[0])
 RJ45_MESH_DIR = RJ45_CAD_DIR / 'meshes'
 RJ45_TEX_DIR = RJ45_CAD_DIR / 'textures'
 
@@ -42,6 +48,12 @@ RJ45_PORT_WORLD = sw_to_world([0.0, 0.0, RJ45_PORT_Z_LOCAL])
 
 def add_rj45_station(spec: mujoco.MjSpec) -> None:
   """Mount the 1:1 IEC 60603-7 8-port Gigabit switch + latched Cat6 RJ45 plug on the workbench."""
+  if not RJ45_MESH_DIR.exists() or not RJ45_TEX_DIR.exists():
+    raise FileNotFoundError(
+        'Missing RJ45 switch CAD assets (meshes/ and textures/). '
+        f'Expected them in {_CANDIDATE_RJ45[0]} or {_CANDIDATE_RJ45[1]}. '
+        'Copy/vendor assets/rj45_cad from orca-hand-rj45-swap into vendor/rj45_cad.'
+    )
   s = 1.0
 
   # 1. PBR textures & materials

@@ -27,7 +27,8 @@ import drill_workshop as dw
 import look
 import show
 
-OUT_DIR = Path(r'C:\Users\aendrese\.gemini\antigravity\brain\e06874ab-4ccc-47a5-bc20-55b757e76f6b')
+OUT_DIR = WORKSHOP / 'renders'
+OUT_DIR.mkdir(parents=True, exist_ok=True)
 MP4_PATH = OUT_DIR / 'orca_workshop_4stations_demo.mp4'
 SHEET_PATH = OUT_DIR / 'orca_workshop_4stations_keyframes.png'
 
@@ -48,7 +49,12 @@ CAM_PRESETS = {
 
 
 def load_font(size: int):
-  for p in (r'C:\Windows\Fonts\segoeui.ttf', r'C:\Windows\Fonts\arial.ttf'):
+  for p in (
+      r'C:\Windows\Fonts\segoeui.ttf',
+      r'C:\Windows\Fonts\arial.ttf',
+      '/usr/share/fonts/TTF/DejaVuSans.ttf',
+      '/usr/share/fonts/noto/NotoSans-Regular.ttf',
+  ):
     if Path(p).exists():
       return ImageFont.truetype(p, size)
   return ImageFont.load_default()

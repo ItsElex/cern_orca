@@ -8,8 +8,20 @@ import numpy as np
 import bench
 import planner
 
-SOURCE = Path(__file__).resolve().parent.parent / 'orca-hand-bottle-cap'
-sys.path.insert(0, str(SOURCE))
+_HERE = Path(__file__).resolve().parent
+_CANDIDATE_SOURCES = (
+    _HERE / 'vendor' / 'orca-hand-bottle-cap',
+    _HERE.parent / 'orca-hand-bottle-cap',
+)
+SOURCE = next((p for p in _CANDIDATE_SOURCES if (p / 'bottle_scene.py').exists()), _CANDIDATE_SOURCES[0])
+if not (SOURCE / 'bottle_scene.py').exists():
+  raise FileNotFoundError(
+      'Missing bottle simulation assets (bottle_scene.py / bottle_controller.py). '
+      f'Expected them in {_CANDIDATE_SOURCES[0]} or {_CANDIDATE_SOURCES[1]}. '
+      'Copy/vendor the orca-hand-bottle-cap folder into vendor/orca-hand-bottle-cap.'
+  )
+if str(SOURCE) not in sys.path:
+  sys.path.insert(0, str(SOURCE))
 import bottle_controller as control
 import bottle_scene as source
 

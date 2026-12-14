@@ -19,7 +19,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 DXL_DIR = Path(__file__).resolve().parent
-WORKSHOP = Path(r'C:\Users\aendrese\.gemini\antigravity\scratch\orca-workshop')
+WORKSHOP = DXL_DIR.parent
 for p in (str(DXL_DIR), str(WORKSHOP)):
   if p not in sys.path:
     sys.path.insert(0, p)
@@ -35,7 +35,8 @@ import rj45_workshop as rw
 import show
 from dynamixel_model import FINGER_GROUPS, OrcaDynamixelController
 
-OUT_DIR = Path(r'C:\Users\aendrese\.gemini\antigravity\brain\e06874ab-4ccc-47a5-bc20-55b757e76f6b')
+OUT_DIR = WORKSHOP / 'renders'
+OUT_DIR.mkdir(parents=True, exist_ok=True)
 MP4_PATH = OUT_DIR / 'workbench_dynamixel_5stations_demo.mp4'
 SHEET_PATH = OUT_DIR / 'workbench_dynamixel_5stations_keyframes.png'
 
@@ -59,7 +60,12 @@ CAM_PRESETS = {
 
 
 def load_font(size: int):
-  for p in (r'C:\Windows\Fonts\segoeui.ttf', r'C:\Windows\Fonts\arial.ttf'):
+  for p in (
+      r'C:\Windows\Fonts\segoeui.ttf',
+      r'C:\Windows\Fonts\arial.ttf',
+      '/usr/share/fonts/TTF/DejaVuSans.ttf',
+      '/usr/share/fonts/noto/NotoSans-Regular.ttf',
+  ):
     if Path(p).exists():
       return ImageFont.truetype(p, size)
   return ImageFont.load_default()
