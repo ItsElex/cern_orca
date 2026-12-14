@@ -8,7 +8,7 @@ import numpy as np
 import bench
 import planner
 
-SOURCE = Path(__file__).resolve().parent.parent / 'orca-hand-bottle-cap'
+SOURCE = Path(__file__).resolve().parent / 'vendor' / 'orca-hand-bottle-cap'
 sys.path.insert(0, str(SOURCE))
 import bottle_controller as control
 import bottle_scene as source

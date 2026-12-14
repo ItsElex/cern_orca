@@ -9,7 +9,7 @@ import bench
 import drill_workshop as dw
 
 G = mujoco.mjtGeom
-RJ45_CAD_DIR = Path(r'C:\Users\aendrese\.gemini\antigravity\scratch\orca-hand-rj45-swap\assets\rj45_cad')
+RJ45_CAD_DIR = Path(__file__).resolve().parent / 'vendor' / 'rj45_cad'
 RJ45_MESH_DIR = RJ45_CAD_DIR / 'meshes'
 RJ45_TEX_DIR = RJ45_CAD_DIR / 'textures'
 
