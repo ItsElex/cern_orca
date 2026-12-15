@@ -61,7 +61,7 @@ class CleanDarkApp(studio_app.App):
 
 
 if __name__ == '__main__':
-  plugin_path = os.path.join(here, 'digital_twin_plugin.py')
+  plugin_path = os.path.join(here, 'simulation', 'digital_twin_plugin.py')
   user_plugins = plugin.load_plugins([plugin_path])
   vcfg = viewer_protocol.ViewerConfig(
       width=1280,

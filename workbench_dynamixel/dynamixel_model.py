@@ -122,6 +122,18 @@ ALL_JOINTS_ORDERED: list[str] = [
 ]
 
 
+def task_group_currents(task: str) -> dict[str, float]:
+  """Shared simulation presets in mA per XC330 finger group."""
+  if task in ('rj45', 'seat_push', 'thumbs_up'):
+    return dict.fromkeys(FINGER_GROUPS, 350.0)
+  if task == 'bottle':
+    return dict.fromkeys(FINGER_GROUPS, 820.0)
+  limits = dict.fromkeys(FINGER_GROUPS, 550.0)
+  if task == 'drill':
+    limits['index'] = 350.0
+  return limits
+
+
 def joint_torque_limit_from_current_ma(joint: str, current_ma: float) -> float:
   """Compute max joint torque (N·m) for an XC330 finger servo at goal_current (mA)."""
   ratio = JOINT_GEAR_RATIO.get(joint, 0.90)

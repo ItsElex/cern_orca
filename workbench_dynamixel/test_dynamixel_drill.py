@@ -12,8 +12,8 @@ WORKSHOP = DXL_DIR.parent
 sys.path.insert(0, str(DXL_DIR))
 sys.path.insert(1, str(WORKSHOP))
 
-import bottle_workshop as bw
-import drill_workshop as dw
+from simulation import bottle_workshop as bw
+from simulation import drill_workshop as dw
 from dynamixel_model import OrcaDynamixelController
 
 
@@ -22,7 +22,7 @@ def run_drill_at_current(finger_ma: float, wrist_pwm: float = 1.0) -> dict:
   dxl = OrcaDynamixelController(c, default_finger_current_ma=finger_ma, wrist_pwm_frac=wrist_pwm)
   d = mujoco.MjData(c.model)
   mujoco.mj_resetData(c.model, d)
-  seq = json.loads((WORKSHOP / 'waypoints_drill.json').read_text(encoding='utf-8'))
+  seq = json.loads((WORKSHOP / 'trajectories' / 'combined' / 'waypoints_drill.json').read_text(encoding='utf-8'))
   q_arm = np.asarray(seq[0]['q_arm'], float)
   h_cur = dict(seq[0]['hand'])
   c.pose(d, q_arm, h_cur)

@@ -6,6 +6,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 HOME = Path.home()
+PLANS = HERE / 'trajectories' / 'plans'
 VENDOR = HERE / 'vendor'
 WORKBENCH = VENDOR / 'workbench' if (VENDOR / 'workbench').exists() else HOME / '.gemini/antigravity/workbench'
 SKILL = VENDOR / 'skill' if (VENDOR / 'skill').exists() else HOME / '.claude/plugins/local-robotics/plugins/orca-dexterous/skills/orca-grasp-search/scripts'
@@ -47,11 +48,16 @@ APPROACH, LIFT, HOLD_SECONDS, MAX_SPEED = .10, .12, 1., .6
 MAX_SWING_DEG, MAX_HEIGHT, MAX_POINT_SPEED = 110., .95, .45
 HOME_DEG = (90.8, -76.0, 63.8, -21.9, -94.0, -101.2)
 CRADLE_YAW_DEG, WIRE_YAW_DEG = 260., 260.
-_layout = HERE / 'layout.json'
+_layout = PLANS / 'layout.json'
 if _layout.exists():
   globals().update({k: tuple(v) if isinstance(v, list) else v for k, v in json.loads(_layout.read_text()).items()})
 
 
+def waypoint_folder(task):
+  """Select the offline profile. Hardware loaders use their own paths."""
+  return 'simulation' if task in ('bottle', 'rj45') else 'combined'
+
+
 def extra(spec):
-  import bench
+  from simulation import bench
   bench.add(spec)

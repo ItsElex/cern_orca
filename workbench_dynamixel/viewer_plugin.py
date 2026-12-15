@@ -19,12 +19,12 @@ from messages import DynamixelConfigEvent, DynamixelStatusSnapshot, ShowcaseComm
 if str(WORKSHOP) not in sys.path:
   sys.path.append(str(WORKSHOP))
 
-import bench
-import bottle_workshop as bw
+from simulation import bench
+from simulation import bottle_workshop as bw
 import config as cfg
-import drill_workshop as dw
-import rj45_workshop as rw
-import show
+from simulation import drill_workshop as dw
+from simulation import rj45_workshop as rw
+from simulation import show
 
 imgui = app_plugins.imgui
 

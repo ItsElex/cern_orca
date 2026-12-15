@@ -12,3 +12,6 @@ light.mjb
 
 # Intermediate grasp search versions
 grips_*_v*.json
+
+# Local offline waypoint editor working copies
+/motion_drafts/

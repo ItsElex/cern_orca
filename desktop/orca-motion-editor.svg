@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="#195be1"/>
+  <g transform="translate(9 17) scale(3.05)">
+    <path fill="white" d="M1 22Q7 14 15 13Q18 2 24 1Q22 9 25 14Q32 17 35 25Q27 20 21 24Q14 31 1 25Q11 27 15 22Q9 20 1 22"/>
+    <ellipse cx="22" cy="18" rx="4" ry="1.7" fill="#195be1" transform="rotate(-18 22 18)"/>
+  </g>
+</svg>

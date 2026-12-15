@@ -18,14 +18,14 @@ for p in (str(DXL_DIR), str(WORKSHOP)):
   if p not in sys.path:
     sys.path.insert(0, p)
 
-import bench
-import bottle_workshop as bw
+from simulation import bench
+from simulation import bottle_workshop as bw
 import config as cfg
-import drill_workshop as dw
-import regrip
-import rj45_controller as rctl
-import rj45_workshop as rw
-import show
+from simulation import drill_workshop as dw
+from simulation import regrip
+from simulation import rj45_controller as rctl
+from simulation import rj45_workshop as rw
+from simulation import show
 from dynamixel_model import OrcaDynamixelController
 
 
@@ -79,7 +79,7 @@ def _run_cut(c, m, d, dxl):
 def _run_screw(c, m, d, dxl):
   _reset(c, m, d)
   stats = {'peak_ma': 0.0, 'sat_steps': 0}
-  poses = json.loads((WORKSHOP / 'regrip_poses.json').read_text(encoding='utf-8'))
+  poses = json.loads((WORKSHOP / 'trajectories' / 'plans' / 'regrip_poses.json').read_text(encoding='utf-8'))
   actuators = [c.uhand[name] for name in poses['joints']]
   positions = [c.qhand[name] for name in poses['joints']]
   full_plan = show.TASKS['screw']
@@ -140,7 +140,7 @@ def _run_bottle(c, m, d, dxl):
 def _run_drill(c, m, d, dxl):
   _reset(c, m, d)
   stats = {'peak_ma': 0.0, 'sat_steps': 0}
-  seq = json.loads((WORKSHOP / 'waypoints_drill.json').read_text(encoding='utf-8'))
+  seq = json.loads((WORKSHOP / 'trajectories' / 'combined' / 'waypoints_drill.json').read_text(encoding='utf-8'))
   q_cur = np.asarray(d.qpos[c.qarm], float).copy()
   h_cur = {j: float(d.qpos[c.qhand[j]]) for j in c.joints}
   peak_lift = 0.0

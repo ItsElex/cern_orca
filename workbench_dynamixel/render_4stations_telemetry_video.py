@@ -25,13 +25,13 @@ for p in (str(DXL_DIR), str(WORKSHOP)):
   if p not in sys.path:
     sys.path.insert(0, p)
 
-import bench
-import bottle_workshop as bw
+from simulation import bench
+from simulation import bottle_workshop as bw
 import config as cfg
-import drill_workshop as dw
-import look
-import regrip
-import show
+from simulation import drill_workshop as dw
+from simulation import look
+from simulation import regrip
+from simulation import show
 from dynamixel_model import FINGER_GROUPS, OrcaDynamixelController
 
 OUT_DIR = WORKSHOP / 'renders'
@@ -380,7 +380,7 @@ def main():
   # 2/4 SCREWDRIVER (550 mA, 1.0x real-time)
   dxl.set_group_currents({'thumb': 550.0, 'index': 550.0, 'middle': 550.0, 'ring': 550.0, 'pinky': 550.0})
   state.update({'station': '2/4  Screwdriver', 'subphase': 'Direct transition to driver', 'speed': 1.0, 'limit_label': '550 mA', 'cam': 'wide'})
-  poses = json.loads((WORKSHOP / 'regrip_poses.json').read_text(encoding='utf-8'))
+  poses = json.loads((WORKSHOP / 'trajectories' / 'plans' / 'regrip_poses.json').read_text(encoding='utf-8'))
   actuators = [c.uhand[name] for name in poses['joints']]
   positions = [c.qhand[name] for name in poses['joints']]
   full_plan = show.TASKS['screw']
@@ -485,7 +485,7 @@ def main():
   # 4/4 DEWALT DRILL (550/350 mA, 1.0x real-time)
   dxl.set_group_currents({'thumb': 550.0, 'index': 350.0, 'middle': 550.0, 'ring': 550.0, 'pinky': 550.0})
   state.update({'station': '4/4  DeWalt Drill', 'subphase': 'Direct transition to drill', 'speed': 1.0, 'limit_label': '550/350 mA', 'cam': 'drill_close'})
-  drill_seq = json.loads((WORKSHOP / 'waypoints_drill.json').read_text(encoding='utf-8'))
+  drill_seq = json.loads((WORKSHOP / 'trajectories' / 'combined' / 'waypoints_drill.json').read_text(encoding='utf-8'))
   drill_core = [w for i, w in enumerate(drill_seq) if not ((i == 0 or i == len(drill_seq) - 1) and 'Home' in w['name'])]
   q_cur = np.asarray(d.ctrl[c.uarm], float).copy()
   h_cur = {j: float(d.ctrl[c.uhand[j]]) for j in c.joints}
@@ -504,7 +504,7 @@ def main():
   print(f'[4/4 Drill] frames={frames}', flush=True)
 
   # FINALE: THUMBS UP (350 mA, 1.0x)
-  tu_path = WORKSHOP / 'waypoints_thumbs_up.json'
+  tu_path = WORKSHOP / 'trajectories' / 'combined' / 'waypoints_thumbs_up.json'
   if tu_path.exists():
     tu_seq = json.loads(tu_path.read_text(encoding='utf-8'))
     tu_direct = [w for i, w in enumerate(tu_seq) if not (i == 0 and w['name'] == 'Home')]

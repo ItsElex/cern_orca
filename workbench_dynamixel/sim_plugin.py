@@ -23,21 +23,22 @@ from messages import DynamixelConfigEvent, DynamixelStatusSnapshot, ShowcaseComm
 from dynamixel_model import (
     FINGER_GROUPS,
     OrcaDynamixelController,
+    task_group_currents,
     XC330_DEFAULT_MAX_CURRENT_MA,
 )
 
 if str(WORKSHOP) not in sys.path:
   sys.path.append(str(WORKSHOP))
 
-import bench
-import bottle_workshop as bw
+from simulation import bench
+from simulation import bottle_workshop as bw
 import config as cfg
-import drill_workshop as dw
-import look
-import regrip
-import rj45_controller as rctl
-import rj45_workshop as rw
-import show
+from simulation import drill_workshop as dw
+from simulation import look
+from simulation import regrip
+from simulation import rj45_controller as rctl
+from simulation import rj45_workshop as rw
+from simulation import show
 
 ALL_JOBS = ['rj45', 'drill', 'cut', 'screw', 'bottle', 'thumbs_up']
 
@@ -86,11 +87,11 @@ class DynamixelWorkbenchSimPlugin(plugin.SimPlugin):
     self.wrist_pwm_pct: float = 100.0
 
   def _load_drill_waypoints(self) -> None:
-    saved = WORKSHOP / 'waypoints_drill.json'
+    saved = WORKSHOP / 'trajectories' / 'combined' / 'waypoints_drill.json'
     if saved.exists():
       self.drill_seq = json.loads(saved.read_text(encoding='utf-8'))
     else:
-      dwp = json.loads((WORKSHOP / 'drill_task.json').read_text(encoding='utf-8'))
+      dwp = json.loads((WORKSHOP / 'trajectories' / 'plans' / 'drill_task.json').read_text(encoding='utf-8'))
       self.drill_seq = [
           {'name': 'Home', 'q_arm': self.c.home.tolist(), 'hand': dwp['hand_open'], 'duration': 0.5},
           {'name': 'Approach', 'q_arm': dwp['approach'][-1], 'hand': dwp['hand_open'], 'duration': 1.0},
@@ -158,7 +159,7 @@ class DynamixelWorkbenchSimPlugin(plugin.SimPlugin):
     for key, (_lbl, fname, _cam) in TASK_META.items():
       if key in self.task_seqs and self.task_seqs[key]:
         continue
-      p = WORKSHOP / fname
+      p = WORKSHOP / 'trajectories' / cfg.waypoint_folder(key) / fname
       if p.exists():
         try:
           loaded = json.loads(p.read_text(encoding='utf-8'))
@@ -173,7 +174,7 @@ class DynamixelWorkbenchSimPlugin(plugin.SimPlugin):
     return self.task_seqs.get(self.tuner_target, [])
 
   def _load_thumbs_up_waypoints(self) -> None:
-    saved = WORKSHOP / 'waypoints_thumbs_up.json'
+    saved = WORKSHOP / 'trajectories' / 'combined' / 'waypoints_thumbs_up.json'
     if saved.exists():
       try:
         loaded = json.loads(saved.read_text(encoding='utf-8'))
@@ -248,7 +249,10 @@ class DynamixelWorkbenchSimPlugin(plugin.SimPlugin):
     bw.reset_workpiece(m, d)
     dw.reset_workpiece(m, d)
     rw.reset_workpiece(m, d)
-    self.hand = dict(show.TASKS['cut']['hand']['pregrasp'])
+    if start_jobs and start_jobs[0] in ('bottle', 'rj45') and self.task_seqs.get(start_jobs[0]):
+      self.hand = dict(self.task_seqs[start_jobs[0]][0]['hand'])
+    else:
+      self.hand = dict(show.TASKS['cut']['hand']['pregrasp'])
     self.c.pose(d, self.c.home, self.hand)
     self.c.command(d, self.c.home, self.hand)
     mujoco.mj_forward(m, d)
@@ -323,7 +327,7 @@ class DynamixelWorkbenchSimPlugin(plugin.SimPlugin):
     self.cam_mode = 'wide'
     self.headline = 'Station 2: 6-Stroke Screwdriver (XC330 Current-Based)'
     self._reset_workpiece(m, d, 'screw')
-    poses = json.loads((WORKSHOP / 'regrip_poses.json').read_text(encoding='utf-8'))
+    poses = json.loads((WORKSHOP / 'trajectories' / 'plans' / 'regrip_poses.json').read_text(encoding='utf-8'))
     actuators = [self.c.uhand[name] for name in poses['joints']]
     positions = [self.c.qhand[name] for name in poses['joints']]
     full_plan = show.TASKS['screw']
@@ -410,14 +414,20 @@ class DynamixelWorkbenchSimPlugin(plugin.SimPlugin):
     self.active_job = 'bottle'
     self.cam_mode = 'bottle_close'
     self.headline = 'Station 3: 3D-Printed Bottle Cap (XC330 Current-Based)'
-    bw.control.TIME_SCALE = 1.15
-    bw.control.SPIN_SCALE = 0.50
     self._reset_workpiece(m, d, 'bottle')
-    initial_hand = {j: float(d.qpos[self.c.qhand[j]]) for j in self.c.joints}
-    for phase, _idx, q_arm, hand in bw.job_commands(self.c, d, initial_hand):
-      self.subphase = f'Bottle: {phase}'
-      self.c.command(d, q_arm, hand)
-      yield
+    ids = [*self.c.uarm, *self.c.uhand.values()]
+    start = d.ctrl[ids].copy()
+    state = 'Thread engaged'
+    for point in self.task_seqs['bottle']:
+      if point.get('cap_event'):
+        state = bw.cap_transition(m, d, point['cap_event']) or state
+      self.subphase = f"Bottle: {point['name']} · {state}"
+      target = np.array([*point['q_arm'], *(point['hand'][j] for j in self.c.uhand)])
+      steps = max(1, round(point['duration'] / m.opt.timestep))
+      for k in range(1, steps + 1):
+        d.ctrl[ids] = start + bench.cell.smooth(k / steps) * (target - start)
+        yield
+      start = target
 
   def _run_rj45(self, m: mujoco.MjModel, d: mujoco.MjData):
     self.active_job = 'rj45'
@@ -491,14 +501,7 @@ class DynamixelWorkbenchSimPlugin(plugin.SimPlugin):
       q_cur, h_cur = q_tgt.copy(), dict(h_tgt)
 
   def _set_task_preset(self, task: str) -> None:
-    if task in ('rj45', 'seat_push', 'thumbs_up'):
-      self.group_ma = {g: 350.0 for g in FINGER_GROUPS}
-    elif task == 'bottle':
-      self.group_ma = {g: 820.0 for g in FINGER_GROUPS}
-    elif task == 'drill':
-      self.group_ma = {'thumb': 550.0, 'index': 350.0, 'middle': 550.0, 'ring': 550.0, 'pinky': 550.0}
-    else:
-      self.group_ma = {g: 550.0 for g in FINGER_GROUPS}
+    self.group_ma = task_group_currents(task)
     self._apply_dxl_limits()
 
   def _start_next_job(self, m: mujoco.MjModel, d: mujoco.MjData) -> None:
@@ -533,8 +536,8 @@ class DynamixelWorkbenchSimPlugin(plugin.SimPlugin):
     bid = m.body('dewalt_drill').id
     drill_lift_mm = max(0.0, (float(d.xpos[bid][2]) - dw.DRILL_Z) * 1000.0)
     drill_trig_mm = float(d.joint('dewalt_trigger_slide').qpos[0]) * 1000.0
-    cap_deg = float(np.degrees(d.joint('cap_free').qpos[0])) if m.joint('cap_free') is not None else 0.0
-    cap_sep = float(d.xpos[m.body('cap_body').id][2] - d.xpos[m.body('canister_body').id][2]) * 1000.0
+    cap_deg = float(np.degrees(d.joint('cap_hinge').qpos[0]))
+    cap_detached = not bool(d.eq_active[m.equality('cap_thread_weld').id])
     wire_cut = not bool(d.eq_active[m.equality('wire_a').id])
     a_f, b_f = bench.blade_force(m, d)
     blade_f = max(float(d.userdata[0]), min(a_f, b_f))
@@ -584,7 +587,7 @@ class DynamixelWorkbenchSimPlugin(plugin.SimPlugin):
             drill_trig_mm=drill_trig_mm,
             drill_trig_pressed=drill_trig_mm >= 4.0,
             bottle_cap_deg=cap_deg,
-            bottle_cap_detached=cap_sep > 95.0,
+            bottle_cap_detached=cap_detached,
             wire_cut=wire_cut,
             blade_force_n=blade_f,
             bolt_deg=bolt_deg,
@@ -779,14 +782,14 @@ class DynamixelWorkbenchSimPlugin(plugin.SimPlugin):
       self.tuner_wp_idx = max(0, min(self.tuner_wp_idx, len(seq) - 1))
       self.tuner_msg = f'Deleted {removed["name"]}'
     elif ev.action == 'save':
-      out = WORKSHOP / fname
+      out = WORKSHOP / 'trajectories' / cfg.waypoint_folder(self.tuner_target) / fname
       out.write_text(json.dumps(seq, indent=2), encoding='utf-8')
       self.edited_tasks.add(self.tuner_target)
       self.tuner_msg = f'Saved {len(seq)} waypoints to {fname}!'
     elif ev.action in ('play', 'play_full'):
       self.tuner_active = False
       self.booth_loop = False
-      out = WORKSHOP / fname
+      out = WORKSHOP / 'trajectories' / cfg.waypoint_folder(self.tuner_target) / fname
       out.write_text(json.dumps(seq, indent=2), encoding='utf-8')
       self._reset_all(start_jobs=[self.tuner_target])
       self.tuner_msg = f'Saved & playing {lbl}...'

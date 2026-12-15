@@ -187,7 +187,7 @@ class ScriptRunner:
     pause = max(0.0, min(float(pause), 5.0))
 
     cmd = [
-        sys.executable, '-u', str(HERE / 'ur5_slow_move.py'),
+        sys.executable, '-u', str(HERE / 'hardware' / 'ur5_slow_move.py'),
         '--ip', self.ip,
         '--vel', f'{vel:.3f}',
         '--acc', f'{acc:.3f}',
