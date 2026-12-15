@@ -310,17 +310,21 @@ HTML_PAGE = r"""<!doctype html>
   .badge.fault { background: rgba(239,68,68,0.18); color: #fca5a5; border: 1px solid rgba(239,68,68,0.5); }
 
   .estop-btn {
-    width: 100%; padding: 14px; border: none; border-radius: 10px; cursor: pointer;
-    background: linear-gradient(180deg, var(--red), var(--red-dark));
-    color: #fff; font-size: 15px; font-weight: 800; letter-spacing: 0.8px;
-    box-shadow: 0 4px 16px rgba(239,68,68,0.35); transition: transform 0.06s;
+    position: sticky; top: 0; z-index: 20;
+    width: 100%; padding: 14px; border: 1.5px solid #f87171; border-radius: 8px; cursor: pointer;
+    background: #dc2626;
+    color: #fff; font-size: 14px; font-weight: 800; letter-spacing: 0.7px;
+    box-shadow: 0 2px 0 #7f1d1d; transition: background 0.1s, transform 0.06s;
   }
-  .estop-btn:hover { filter: brightness(1.08); }
-  .estop-btn:active { transform: scale(0.985); }
+  .estop-btn:hover { background: #ef4444; }
+  .estop-btn:active { transform: translateY(1px); box-shadow: none; }
+  .estop-btn:focus-visible, .run-btn:focus-visible, .small-btn:focus-visible {
+    outline: 2px solid var(--cyan); outline-offset: 2px;
+  }
 
   .card {
     background: var(--card); border: 1px solid var(--border);
-    border-radius: 10px; padding: 11px 12px;
+    border-radius: 8px; padding: 11px 12px;
   }
   .card-title {
     font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.7px;
@@ -328,20 +332,25 @@ HTML_PAGE = r"""<!doctype html>
   }
   .joints-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
   .jbox {
-    background: #131823; border: 1px solid #263042; border-radius: 7px; padding: 7px 8px;
+    background: #131823; border: 1px solid #263042; border-radius: 6px; padding: 7px 8px;
   }
   .jname { font-size: 10px; color: var(--muted); font-weight: 600; }
-  .jdeg { font-family: ui-monospace, "JetBrains Mono", monospace; font-size: 16px; font-weight: 700; color: #f8fafc; margin-top: 2px; }
-  .jrad { font-family: ui-monospace, monospace; font-size: 10px; color: var(--muted); }
-  .jvel { font-family: ui-monospace, monospace; font-size: 10px; color: var(--cyan); }
+  .jdeg {
+    font-family: ui-monospace, "JetBrains Mono", monospace; font-variant-numeric: tabular-nums;
+    font-size: 16px; font-weight: 700; color: #f8fafc; margin-top: 2px;
+  }
+  .jrad { font-family: ui-monospace, monospace; font-variant-numeric: tabular-nums; font-size: 10px; color: var(--muted); }
+  .jvel { font-family: ui-monospace, monospace; font-variant-numeric: tabular-nums; font-size: 10px; color: var(--cyan); }
 
   .arm-row {
     display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    padding: 9px 11px; border-radius: 8px; border: 1px solid var(--border); background: #131823;
+    padding: 9px 11px; border-radius: 8px; border: 1.5px solid var(--border); background: #131823;
+    transition: border-color 0.15s, background 0.15s;
   }
-  .arm-row.armed { border-color: rgba(245,176,65,0.65); background: rgba(245,176,65,0.09); }
-  .switch { position: relative; width: 46px; height: 24px; cursor: pointer; }
-  .switch input { display: none; }
+  .arm-row.armed { border-color: var(--amber); background: rgba(245,176,65,0.14); }
+  .switch { position: relative; width: 46px; height: 24px; cursor: pointer; flex-shrink: 0; }
+  .switch input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+  .switch input:focus-visible + .slider { outline: 2px solid var(--cyan); outline-offset: 2px; }
   .slider {
     position: absolute; inset: 0; background: #334155; border-radius: 999px; transition: 0.18s;
   }
@@ -355,7 +364,7 @@ HTML_PAGE = r"""<!doctype html>
   .ctrl-row { display: flex; align-items: center; gap: 8px; margin-top: 7px; font-size: 12px; }
   .ctrl-row label { width: 96px; color: var(--muted); }
   .ctrl-row input[type=range] { flex: 1; accent-color: var(--blue); }
-  .ctrl-val { width: 92px; text-align: right; font-family: ui-monospace, monospace; font-size: 12px; }
+  .ctrl-val { width: 96px; text-align: right; font-family: ui-monospace, monospace; font-variant-numeric: tabular-nums; font-size: 12px; }
 
   .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
   .run-btn {

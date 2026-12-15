@@ -68,3 +68,14 @@ class MotionEditorTest(unittest.TestCase):
             p[field] = value
             with self.assertRaises(ValueError):
                 editor.validate([p], self.hand)
+
+    def test_tcp_fk_ik_roundtrip(self):
+        q0 = editor.read_task('rj45')['original'][0]['q_arm']
+        fk = editor.tcp_fk(self.cell, q0)
+        target_xyz = [fk['xyz_mm'][0] + 5.0, fk['xyz_mm'][1] - 3.0, fk['xyz_mm'][2] + 4.0]
+        res = editor.tcp_ik(self.cell, q0, target_xyz, fk['rpy_deg'])
+        self.assertIn('q_arm', res)
+        for expected, actual in zip(target_xyz, res['tcp']['xyz_mm']):
+            self.assertAlmostEqual(expected, actual, delta=0.1)
+        bad = editor.tcp_ik(self.cell, q0, [5000.0, 5000.0, 5000.0], fk['rpy_deg'])
+        self.assertIn('error', bad)

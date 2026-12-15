@@ -298,6 +298,8 @@ def reset_workpiece(m: mujoco.MjModel, d: mujoco.MjData) -> None:
       j = m.joint(f'rj45_cab_{ax}_{i}')
       d.qpos[j.qposadr[0]] = m.qpos0[j.qposadr[0]]
       d.qvel[j.dofadr[0]] = 0.0
+  # Bend the free tail farther left at reset to clear the rotary table.
+  d.joint('rj45_cab_z_6').qpos[0] -= np.deg2rad(12.0)
   mujoco.mj_forward(m, d)
 
 

@@ -200,6 +200,64 @@ def simulate(cell, bodies, key, points):
         elapsed += p['duration']
 
 
+def _mat_to_rpy_deg(mat: np.ndarray) -> list[float]:
+    R = mat.reshape(3, 3)
+    sp = float(np.clip(-R[2, 0], -1.0, 1.0))
+    pitch = math.asin(sp)
+    if abs(sp) < 0.999999:
+        roll = math.atan2(float(R[2, 1]), float(R[2, 2]))
+        yaw = math.atan2(float(R[1, 0]), float(R[0, 0]))
+    else:
+        roll = math.atan2(float(-R[1, 2]), float(R[1, 1]))
+        yaw = 0.0
+    return [math.degrees(roll), math.degrees(pitch), math.degrees(yaw)]
+
+
+def _rpy_deg_to_quat(rpy_deg) -> np.ndarray:
+    r, p, y = (math.radians(float(v)) for v in rpy_deg)
+    cr, sr = math.cos(r), math.sin(r)
+    cp, sp = math.cos(p), math.sin(p)
+    cy, sy = math.cos(y), math.sin(y)
+    R = np.array([
+        [cy * cp, cy * sp * sr - sy * cr, cy * sp * cr + sy * sr],
+        [sy * cp, sy * sp * sr + cy * cr, sy * sp * cr - cy * sr],
+        [-sp, cp * sr, cp * cr],
+    ], dtype=float)
+    q = np.zeros(4)
+    mj.mju_mat2Quat(q, R.ravel())
+    return q
+
+
+def tcp_fk(cell, q_arm) -> dict:
+    q = np.asarray(q_arm, dtype=float)
+    if q.shape != (6,) or not np.all(np.isfinite(q)):
+        raise ValueError('q_arm must contain six finite numbers.')
+    d = mj.MjData(cell.model)
+    cell.pose(d, q, {})
+    mj.mj_kinematics(cell.model, d)
+    pos, quat = cell.mount_pose(d)
+    mat = np.zeros(9)
+    mj.mju_quat2Mat(mat, quat)
+    rpy = _mat_to_rpy_deg(mat)
+    return dict(xyz_mm=[round(float(v * 1000.0), 2) for v in pos],
+                rpy_deg=[round(float(v), 2) for v in rpy])
+
+
+def tcp_ik(cell, q_seed, xyz_mm, rpy_deg) -> dict:
+    seed = np.asarray(q_seed, dtype=float)
+    xyz = np.asarray(xyz_mm, dtype=float)
+    rpy = np.asarray(rpy_deg, dtype=float)
+    if seed.shape != (6,) or xyz.shape != (3,) or rpy.shape != (3,):
+        raise ValueError('Expected 6-element q_arm, 3-element xyz_mm, and 3-element rpy_deg.')
+    if not (np.all(np.isfinite(seed)) and np.all(np.isfinite(xyz)) and np.all(np.isfinite(rpy))):
+        raise ValueError('Non-finite TCP IK input.')
+    d = mj.MjData(cell.model)
+    sol = cell.ik(d, xyz / 1000.0, _rpy_deg_to_quat(rpy), seed)
+    if sol is None:
+        return dict(error='Target TCP is unreachable or outside UR5 joint limits.')
+    return dict(q_arm=[float(v) for v in sol], tcp=tcp_fk(cell, sol))
+
+
 class Editor(BaseHTTPRequestHandler):
     def respond(self, obj, content='application/json', status=200):
         raw = obj if isinstance(obj, bytes) else json.dumps(obj, allow_nan=False).encode()
@@ -226,9 +284,10 @@ class Editor(BaseHTTPRequestHandler):
                                          '.js': 'text/javascript'}[path.suffix] + '; charset=utf-8')
 
     def do_POST(self):
+        is_tcp = self.path in ('/tcp/fk', '/tcp/ik')
         run = self.path.startswith('/simulate/')
         key = self.path.split('/')[-1]
-        if (self.path not in ('/save/' + key, '/simulate/' + key) or key not in TASKS
+        if ((not is_tcp and (self.path not in ('/save/' + key, '/simulate/' + key) or key not in TASKS))
                 or self.headers.get('Origin') != self.server.url
                 or self.headers.get('Content-Type') != 'application/json'):
             return self.send_error(403)
@@ -237,6 +296,11 @@ class Editor(BaseHTTPRequestHandler):
             if not 0 < size <= 4_000_000:
                 raise ValueError('Invalid draft size.')
             body = json.loads(self.rfile.read(size))
+            if self.path == '/tcp/fk':
+                return self.respond(tcp_fk(self.server.cell, body['q_arm']))
+            if self.path == '/tcp/ik':
+                res = tcp_ik(self.server.cell, body['q_arm'], body['xyz_mm'], body['rpy_deg'])
+                return self.respond(res, status=200 if 'q_arm' in res else 422)
             if run:
                 points = body['points']
                 validate(points, self.server.scene['hand'])

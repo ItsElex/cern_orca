@@ -4,7 +4,7 @@ Runs all 5 stations under real Dynamixel XC330-T288-T (Mode 5 current_based_posi
 XC430-T240BB-T (Mode 4 wrist PWM) limits using per-task goal_current_ma presets:
   1/5 Cable Cut     (550 mA, 2.0x)
   2/5 Screwdriver   (550 mA, 2.2x)
-  3/5 Bottle Cap    (750 mA, 3.0x)
+  3/5 Bottle Cap    (820 mA, 3.0x)
   4/5 DeWalt Drill  (550/350 mA, 1.5x)
   5/5 RJ45 Switch   (350 mA, 1.5x)
 """

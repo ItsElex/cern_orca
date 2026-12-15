@@ -138,7 +138,7 @@ def _run_bottle(c, m, d, dxl):
         point['duration'] -= .085
       elif 'CW pinch' in name or 'CW turn' in name:
         # Keep the thumb engaged through the clockwise sweep (rad).
-        point['hand']['thumb_abd'] -= .23
+        point['hand']['thumb_abd'] = max(-.255, point['hand']['thumb_abd'] - .23)
         point['hand']['thumb_mcp'] += .10
         point['hand']['thumb_dip'] -= .15
   ids = [*c.uarm, *c.uhand.values()]

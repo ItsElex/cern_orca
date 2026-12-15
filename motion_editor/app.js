@@ -66,7 +66,11 @@ function switchTask(k){
   rebuild(task.index)
   view?.focus($('view').value,key)
 }
-let request, frames=[], specs, motorRows=[], showingMotors=false
+let request, frames=[], specs, motorRows=[], showingMotors=false, showingTcp=false, tcpReq=0, tcpBusy=false, tcpQueued=null
+const tcpAxes=[
+  ['X (mm)',-800,800,0.5],['Y (mm)',-800,800,0.5],['Z (mm)',600,1800,0.5],
+  ['Roll (°)',-180,180,0.5],['Pitch (°)',-180,180,0.5],['Yaw (°)',-180,180,0.5]
+]
 function motorPanel(){
   motorRows=specs[key].map(({joint,id,limit})=>{
     const row=document.createElement('div')
@@ -107,14 +111,22 @@ function exportCurrents(){
 }
 function inspectorTab(id){
   showingMotors=id==='motors'
+  showingTcp=id==='tcp'
   hand=id==='hand'
   $('inspector').classList.toggle('motorMode',showingMotors)
   $('telemetry').hidden=!showingMotors
   $('motors').classList.toggle('active',showingMotors)
+  $('tcp').classList.toggle('active',showingTcp)
+  $('unit').hidden=showingTcp
+  $('jointhead').firstChild.textContent=showingTcp?'TCP pose (world mm / deg)':'Joint position'
   if(showingMotors){
     $('arm').classList.remove('active')
     $('hand').classList.remove('active')
     sliders=[]
+  }else if(showingTcp){
+    $('arm').classList.remove('active')
+    $('hand').classList.remove('active')
+    buildTcp()
   }else buildJoints()
   draw(true)
 }
@@ -250,13 +262,91 @@ function draw(force=false){
     $('warning').hidden=!bad.length
     $('warning').textContent='Outside model range · '+bad.join(', ')
   }
-  for(const {n,num,range} of sliders){
+  if(showingTcp){
+    if(!tcpBusy)refreshTcp(pose.slice(0,6))
+  }else for(const {n,num,range} of sliders){
     const value=pose[n]*scale
     num.value=+value.toFixed(scale===1?5:3)
     range.value=value
     paint(range)
     range.parentNode.classList.toggle('warn',outside(pose[n],n))
   }
+}
+function setTcpInputs(tcp){
+  const vals=[...tcp.xyz_mm,...tcp.rpy_deg]
+  sliders.forEach(({num,range},i)=>{
+    num.value=+vals[i].toFixed(2)
+    range.value=vals[i]
+    paint(range)
+  })
+}
+async function refreshTcp(qArm){
+  const id=++tcpReq
+  try{
+    const r=await fetch('/tcp/fk',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q_arm:qArm})})
+    if(!r.ok||id!==tcpReq||!showingTcp)return
+    setTcpInputs(await r.json())
+  }catch{}
+}
+async function solveTcp(commit){
+  if(tcpBusy){tcpQueued=commit;return}
+  tcpBusy=true
+  const vals=sliders.map(({range})=>+range.value)
+  try{
+    const r=await fetch('/tcp/ik',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({q_arm:task.points[idx].q_arm,xyz_mm:vals.slice(0,3),rpy_deg:vals.slice(3)})})
+    const res=await r.json()
+    if(!r.ok){
+      status(res.error||'TCP target unreachable')
+      if(commit)refreshTcp(task.points[idx].q_arm)
+      return
+    }
+    task.points[idx].q_arm=res.q_arm
+    status('TCP solved · '+res.tcp.xyz_mm.map(v=>v.toFixed(1)).join(', ')+' mm')
+    draw(true)
+    fileState()
+    if(commit)rebuild(idx)
+  }finally{
+    tcpBusy=false
+    if(tcpQueued!==null){const next=tcpQueued;tcpQueued=null;solveTcp(next)}
+  }
+}
+function buildTcp(){
+  $('joints').replaceChildren()
+  sliders=tcpAxes.map(([title,lo,hi,step])=>{
+    const el=document.createElement('div')
+    el.className='joint'
+    el.innerHTML='<span></span><input type="number" step="any"><input type="range" step="'+step+'">'
+    el.firstChild.textContent=title
+    const [num,range]=el.querySelectorAll('input')
+    range.min=lo
+    range.max=hi
+    el.title=title+' · '+lo+' to '+hi
+    for(const input of [num,range]){
+      input.setAttribute('aria-label',title+(input===range?' slider':''))
+      input.onfocus=()=>{pause();if(request||frames.length){clearPhysics();select(idx)}else if(t!==times[idx])select(idx)}
+    }
+    num.onchange=()=>{
+      if(!Number.isFinite(num.valueAsNumber)){refreshTcp(task.points[idx].q_arm);return}
+      range.value=num.valueAsNumber
+      paint(range)
+      checkpoint()
+      solveTcp(true)
+    }
+    let sliding=false
+    range.oninput=()=>{
+      if(!sliding)checkpoint()
+      sliding=true
+      num.value=+range.value
+      paint(range)
+      solveTcp(false)
+    }
+    range.onchange=()=>{sliding=false;solveTcp(true)}
+    $('joints').append(el)
+    return {num,range}
+  })
+  $('joints').scrollTop=0
+  refreshTcp(task.points[idx].q_arm)
 }
 function buildJoints(){
   $('arm').classList.toggle('active',!hand)
@@ -358,7 +448,7 @@ function bind(){
   $('next').onclick=()=>select(idx+1)
   $('loop').onclick=()=>$('loop').classList.toggle('active',loop=!loop)
   $('seek').oninput=()=>{pause();t=+$('seek').value;draw()}
-  $('arm').onclick=$('hand').onclick=$('motors').onclick=e=>inspectorTab(e.currentTarget.id)
+  $('arm').onclick=$('tcp').onclick=$('hand').onclick=$('motors').onclick=e=>inspectorTab(e.currentTarget.id)
   $('csv').onclick=exportCurrents
   $('unit').onchange=()=>{scale=$('unit').selectedIndex?1:180/Math.PI;buildJoints();draw(true)}
   $('view').onchange=()=>view?.focus($('view').value,key)

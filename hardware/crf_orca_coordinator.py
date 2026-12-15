@@ -216,8 +216,9 @@ class OrcaHandBridge:
   def command_hand_rad(self, hand_rad: dict[str, float]) -> None:
     if self.dry_run or self.hand is None:
       return
-    # orca_core set_joint_pos expects degrees in a dict keyed by joint name
-    pos_deg = {j: math.degrees(float(v)) for j, v in hand_rad.items()}
+    # Convert MuJoCo simulation radians -> orca_core hardware degrees with
+    # mandatory abduction sign flips (index/middle/ring/pinky_abd) and ROM clamping.
+    pos_deg = sim_hand_rad_to_real_deg(hand_rad)
     self.hand.set_joint_pos(pos_deg, num_steps=1, step_size=0.0)
 
   def get_summary(self) -> str:
@@ -239,6 +240,24 @@ class OrcaHandBridge:
         self.hand.disconnect()
       except Exception:
         pass
+
+
+def sim_hand_rad_to_real_deg(hand_rad: dict[str, float]) -> dict[str, float]:
+  """Convert MuJoCo hand targets (rad) to clamped orca_core hardware angles (deg)."""
+  skill_dir = str(Path(__file__).resolve().parents[1] / 'vendor' / 'skill')
+  if skill_dir not in sys.path:
+    sys.path.insert(0, skill_dir)
+  import real as orca_real  # type: ignore
+
+  raw_deg = orca_real.to_real({j: float(v) for j, v in hand_rad.items()})
+  clamped: dict[str, float] = {}
+  for j, deg in raw_deg.items():
+    if j in orca_real.ROM_DEG:
+      lo, hi = orca_real.ROM_DEG[j]
+      clamped[j] = max(lo, min(hi, float(deg)))
+    else:
+      clamped[j] = float(deg)
+  return clamped
 
 
 def _infer_preset(task_path: Path, override_ma: float | None) -> float | dict[str, float]:
