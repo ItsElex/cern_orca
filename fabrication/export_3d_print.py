@@ -147,8 +147,8 @@ def iso_internal_thread_cutter(
   )
   helix = Manifold(mesh_mf)
   assert not helix.is_empty(), f'Helix manifold failed: {helix.status()}'
-  core = cyl(r_minor, z_end - z_start, z_start, n=n_seg)
-  chamfer_top = cyl(r_minor, 1.6, z_top - 1.2, n=n_seg, r2=r_major + 1.0)
+  core = cyl(r_minor - 0.02, z_end - z_start, z_start, n=n_seg + 3)
+  chamfer_top = cyl(r_minor - 0.02, 1.6, z_top - 1.2, n=n_seg + 3, r2=r_major + 1.0)
   return helix + core + chamfer_top
 
 

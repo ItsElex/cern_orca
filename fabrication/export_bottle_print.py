@@ -77,6 +77,27 @@ def test_neck(neck):
   return (puck + neck.translate([0, 0, 4.])) - cyl(12., 16., -1., n=144)
 
 
+def guide_cup():
+  """Self-centering 14 mm bottle guide cup (prints upright, zero supports).
+
+  Pocket ID = 51.9 mm (0.65 mm radial clearance on the 50.6 mm bottle base).
+  Flared 45-deg rim opens to 63 mm to catch +/-5.5 mm set-down error while
+  staying completely below the ORCA hand's 18..68 mm finger wrap zone.
+  """
+  outer = revolve([
+      (0., 0.), (33.7, 0.), (34.5, 0.8), (34.5, 13.2),
+      (33.7, 14.0), (31.5, 14.0), (25.95, 8.5), (25.95, 2.5),
+      (0., 2.5),
+  ], n=144)
+  # Three M4 counterbored mounting holes on a 32 mm bolt circle (or use VHB tape on the flat base).
+  holes = Manifold()
+  for k in range(3):
+    a = 2.0 * np.pi * k / 3.0
+    hx, hy = 16.0 * np.cos(a), 16.0 * np.sin(a)
+    holes += cyl(2.2, 6.0, -1.0, n=32).translate([hx, hy, 0.0])
+  return outer - holes
+
+
 def cap_shell(clearance):
   def outside(z, a):
     edge = np.clip(np.minimum(z, CAP_H - z) / 1.0, 0, 1)
@@ -138,6 +159,7 @@ def main(folder):
   neck = male_neck()
   stl(folder / '01_bottle_body.stl', bottle(neck))
   stl(folder / '03_test_neck.stl', test_neck(neck))
+  stl(folder / '04_bottle_guide_cup.stl', guide_cup())
   for (fit, clearance), filename in zip(CLEARANCES.items(),
                                         ('02_cap_standard.stl', '02b_cap_loose.stl'), strict=True):
     shell = cap_shell(clearance)
@@ -152,7 +174,7 @@ def main(folder):
       package.write(path, path.name)
     package.write(guide, guide.name)
   with ZipFile(archive) as package:
-    assert package.testzip() is None and len(package.namelist()) == 5
+    assert package.testzip() is None and len(package.namelist()) == 6
   print(archive)
 
 
