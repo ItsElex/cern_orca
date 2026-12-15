@@ -36,8 +36,9 @@ RING_J = ('orca_right_ring_abd', 'orca_right_ring_mcp', 'orca_right_ring_pip')
 PINKY_J = ('orca_right_pinky_abd', 'orca_right_pinky_mcp', 'orca_right_pinky_pip')
 ALL_J = (*WRIST_J, 'orca_right_wrist', *THUMB_J, *INDEX_J, *MIDDLE_J, *RING_J, *PINKY_J)
 
-MAX_UNSCREW_STROKES = 18
-MAX_TIGHTEN_STROKES = 14
+# Current-limited pinches may advance only a fraction of the commanded arc.
+MAX_UNSCREW_STROKES = 35
+MAX_TIGHTEN_STROKES = 40
 TIME_SCALE = 1.15  # Crisp verified tempo for lift, detach, replace, and set-down
 SPIN_SCALE = 0.50  # 2x faster Thumb+Index cap spinning strokes (unscrew & re-tighten)
 
@@ -347,8 +348,10 @@ class BottleCapController:
       return p
 
     # 1. Position Thumb + Index squarely opposite each other and pinch the unscrewed cap firmly
-    yield from self._seg('Phase 3: Positioning Thumb + Index to lift cap off', pinch_at([0, 0, 0], 0.036), 0.25)
-    yield from self._seg('Phase 3: Firmly pinching detached cap with Thumb + Index', pinch_at([0, 0, 0], 0.0152), 0.25)
+    # With limited thumb torque, allow both pads to settle before releasing the threads.
+    pinch_time = 0.50 if m.actuator(jnt_to_act("orca_right_thumb_mcp")).forcerange[1] < 0.30 else 0.25
+    yield from self._seg('Phase 3: Positioning Thumb + Index to lift cap off', pinch_at([0, 0, 0], 0.036), pinch_time)
+    yield from self._seg('Phase 3: Firmly pinching detached cap with Thumb + Index', pinch_at([0, 0, 0], 0.0152), pinch_time)
 
     # 2. Detach cap from bottle threads -> true 6-DOF free body under -9.81 m/s^2 gravity!
     if self.weld_id >= 0:

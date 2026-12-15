@@ -242,21 +242,25 @@ def add_rj45_station(spec: mujoco.MjSpec) -> None:
   for i in range(14):
     pos = [0.0375, 0.0, -0.0003] if i == 0 else [seg_len, 0.0, 0.0]
     seg_name = f'rj45_cable_{i}'
-    seg = parent.add_body(name=seg_name, pos=pos)
+    # Route even a bare mj_resetData down and left. Match hinge references
+    # to the body rotation while keeping the straight spring rest pose.
+    pitch, yaw = (10., 0.) if i < 6 else (0., -12.)
+    seg = parent.add_body(name=seg_name, pos=pos, euler=[0., pitch, yaw])
     pitch_k = 0.055 if i == 0 else (0.030 if i == 1 else (0.016 if i == 2 else 0.008))
     yaw_k = 0.018 if i == 0 else (0.010 if i == 1 else (0.005 if i == 2 else 0.0025))
     yaw_fl = 0.0020 if i <= 2 else 0.0012
     if i == 0:
       seg.add_joint(
-          name='rj45_cab_roll_0', type=mujoco.mjtJoint.mjJNT_HINGE, axis=[1, 0, 0],
+          name='rj45_cab_roll_0', type=mujoco.mjtJoint.mjJNT_HINGE,
+          axis=[np.cos(np.radians(pitch)), 0, np.sin(np.radians(pitch))],
           limited=True, range=[-65.0, 65.0], stiffness=0.065, damping=0.010, armature=0.001,
       )
     seg.add_joint(
-        name=f'rj45_cab_y_{i}', type=mujoco.mjtJoint.mjJNT_HINGE, axis=[0, 1, 0],
+        name=f'rj45_cab_y_{i}', ref=pitch, type=mujoco.mjtJoint.mjJNT_HINGE, axis=[0, 1, 0],
         limited=True, range=[-60.0, 60.0], stiffness=pitch_k, damping=0.006, armature=0.0008,
     )
     seg.add_joint(
-        name=f'rj45_cab_z_{i}', type=mujoco.mjtJoint.mjJNT_HINGE, axis=[0, 0, 1],
+        name=f'rj45_cab_z_{i}', ref=yaw, type=mujoco.mjtJoint.mjJNT_HINGE, axis=[0, 0, 1],
         limited=True, range=[-65.0, 65.0], stiffness=yaw_k, damping=0.007, frictionloss=yaw_fl, armature=0.0008,
     )
     seg.add_geom(
@@ -289,12 +293,10 @@ def reset_workpiece(m: mujoco.MjModel, d: mujoco.MjData) -> None:
   rj = m.joint('rj45_cab_roll_0')
   d.qpos[rj.qposadr[0]] = 0.0
   d.qvel[rj.dofadr[0]] = 0.0
-  # Bend down from the boot, then curve left before the rotary table.
   for i in range(14):
-    pitch, yaw = (10., 0.) if i < 6 else (0., -12.)
-    for ax, angle in (('y', pitch), ('z', yaw)):
+    for ax in ('y', 'z'):
       j = m.joint(f'rj45_cab_{ax}_{i}')
-      d.qpos[j.qposadr[0]] = np.radians(angle)
+      d.qpos[j.qposadr[0]] = m.qpos0[j.qposadr[0]]
       d.qvel[j.dofadr[0]] = 0.0
   mujoco.mj_forward(m, d)
 

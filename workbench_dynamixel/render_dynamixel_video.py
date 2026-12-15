@@ -353,19 +353,21 @@ def main():
   # Direct transition from Screwdriver clear pose straight into Bottle — NO Home detour!
   dxl.set_group_currents({'thumb': 820.0, 'index': 820.0, 'middle': 820.0, 'ring': 820.0, 'pinky': 820.0})
   state.update({'station': '3/5  Bottle Cap', 'subphase': 'Direct transition to bottle', 'speed': 3.0, 'limit_label': '820 mA', 'cam': 'bottle_close'})
-  bw.control.TIME_SCALE = 1.15
-  bw.control.SPIN_SCALE = 0.50
-  init_h = {j: float(d.qpos[c.qhand[j]]) for j in c.joints}
-  snapped_b = False
-  for phase, _idx, q_arm, hand in bw.job_commands(c, d, init_h):
-    state['subphase'] = f'Bottle: {phase}'
-    c.command(d, q_arm, hand)
-    step_and_record()
-    if not snapped_b and (not bool(d.eq_active[m.equality('cap_thread_weld').id])):
+  bw.reset_workpiece(m, d)
+  bottle_seq = json.loads((WORKSHOP / 'trajectories/simulation/waypoints_bottle.json').read_text())
+  thread = 'Thread engaged'
+  for idx, point in enumerate(bottle_seq):
+    if point['name'] == 'Home':
+      continue
+    if point.get('cap_event'):
+      thread = bw.cap_transition(m, d, point['cap_event']) or thread
+      if thread not in ('Detached', 'Reseated'):
+        print(f'[3/5 Bottle] {thread}', flush=True)
+    # Glide smoothly to the overhead Open hand pose first so the arm never sweeps through the bottle.
+    dur = max(1.2, float(point['duration'])) if idx == 0 else float(point['duration'])
+    glide_to(np.asarray(point['q_arm']), point['hand'], dur, f"Bottle: {point['name']} · {thread}")
+    if point['name'] == 'Hold cap':
       snap_keyframe('bottle')
-      snapped_b = True
-  if not snapped_b:
-    snap_keyframe('bottle')
   print(f'[3/5 Bottle] reattach={bool(d.eq_active[m.equality("cap_thread_weld").id])} final={float(np.degrees(d.joint("cap_hinge").qpos[0])):.1f}deg frames={frames}', flush=True)
 
   # ==================== 4/5 DEWALT DRILL (550/350 mA, 1.5x) ====================
@@ -391,18 +393,27 @@ def main():
   print(f'[4/5 Drill] frames={frames}', flush=True)
 
   # ==================== 5/5 RJ45 SWITCH (350 mA, 1.5x) ====================
-  # Direct lift over drill into RJ45 Transit -> Unplug -> Hold -> Flat 90-deg Replug!
+  # Play the tuned 34-point RJ45 unplug + replug sequence with cable clearance.
   dxl.set_group_currents({'thumb': 350.0, 'index': 350.0, 'middle': 350.0, 'ring': 350.0, 'pinky': 350.0})
-  state.update({'station': '5/5  RJ45 Switch', 'subphase': 'Waypoint 1/11: Transit', 'speed': 1.5, 'limit_label': '350 mA', 'cam': 'rj45_close'})
-  for lbl, qa, hd in rctl.job_commands(c, m, d):
-    if 'Home' in lbl:
-      break  # transition directly from RJ45 Retreat -> Thumbs Up!
-    state['subphase'] = lbl
+  rj_path = WORKSHOP / 'trajectories' / cfg.waypoint_folder('rj45') / 'waypoints_rj45.json'
+  rj_seq = json.loads(rj_path.read_text(encoding='utf-8'))
+  state.update({'station': '5/5  RJ45 Switch', 'subphase': rj_seq[0]['name'], 'speed': 1.5, 'limit_label': '350 mA', 'cam': 'rj45_close'})
+  q_cur = np.asarray(d.ctrl[c.uarm], float).copy()
+  h_cur = {j: float(d.ctrl[c.uhand[j]]) for j in c.joints}
+  for idx, wp in enumerate(rj_seq):
+    q_t = np.asarray(wp['q_arm'], float)
+    h_t = {j: float(wp['hand'][j]) for j in c.joints}
+    state['subphase'] = f'{idx + 1}/{len(rj_seq)}: {wp["name"]}'
     state['cam'] = 'rj45_close'
-    c.command(d, qa, hd)
-    step_and_record()
-    if ': Hold' in lbl and 'rj45' not in keyframes:
+    dur = max(0.8, float(wp['duration'])) if idx == 0 else float(wp['duration'])
+    n = max(1, round(dur / dt))
+    for k in range(1, n + 1):
+      s = bench.cell.smooth(k / n)
+      c.command(d, q_cur + s * (q_t - q_cur), {j: h_cur[j] + s * (h_t[j] - h_cur[j]) for j in c.joints})
+      step_and_record()
+    if ('Pull' in wp['name'] or 'Hold' in wp['name']) and 'rj45' not in keyframes:
       snap_keyframe('rj45')
+    q_cur, h_cur = q_t, h_t
   for _ in range(round(0.4 / dt)):
     step_and_record()
   mt = rw.rj45_metrics(m, d)

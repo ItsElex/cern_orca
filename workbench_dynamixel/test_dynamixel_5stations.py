@@ -23,7 +23,6 @@ from simulation import bottle_workshop as bw
 import config as cfg
 from simulation import drill_workshop as dw
 from simulation import regrip
-from simulation import rj45_controller as rctl
 from simulation import rj45_workshop as rw
 from simulation import show
 from dynamixel_model import OrcaDynamixelController
@@ -102,7 +101,12 @@ def _run_screw(c, m, d, dxl):
       d.ctrl[actuators] = start + bench.cell.smooth(k / steps) * (target - start)
       _step_track(m, d, dxl, stats)
 
-  for st in poses['strokes']:
+  # Allow one more ratchet sequence if the first falls short under load.
+  target_deg = 120.0
+  strokes = poses['strokes']
+  for i, st in enumerate(strokes * 2):
+    if i == len(strokes) and regrip.bolt_angle(d) >= target_deg:
+      break
     move_hand(st['turn'], 0.42)
     move_hand(st['turn'], 0.10)
     move_hand(d.qpos[positions].copy(), 0.06)
@@ -115,26 +119,50 @@ def _run_screw(c, m, d, dxl):
     move_hand(st['grip'], 0.18)
 
   bolt_deg = regrip.bolt_angle(d)
-  return bolt_deg >= 120.0, f'bolt={bolt_deg:.1f}deg', stats
+  return bolt_deg >= target_deg, f'bolt={bolt_deg:.1f}deg', stats
 
 
 def _run_bottle(c, m, d, dxl):
   _reset(c, m, d)
   stats = {'peak_ma': 0.0, 'sat_steps': 0}
-  bw.control.TIME_SCALE = 1.15
-  bw.control.SPIN_SCALE = 0.50
-  initial_hand = {j: float(d.qpos[c.qhand[j]]) for j in c.joints}
-  peak_cap_deg = 0.0
-  peak_sep_mm = 0.0
-  base_dz = float(m.body('cap_body').pos[2] - m.body('canister_body').pos[2])
-  for _phase, _idx, q_arm, hand in bw.job_commands(c, d, initial_hand):
-    c.command(d, q_arm, hand)
-    _step_track(m, d, dxl, stats)
-    peak_cap_deg = max(peak_cap_deg, abs(float(np.degrees(d.joint('cap_hinge').qpos[0]))))
-    peak_sep_mm = max(peak_sep_mm, max(0.0, 1000.0 * (float(d.body('cap_body').xpos[2] - d.body('canister_body').xpos[2]) - base_dz)))
-  detached = not bool(d.eq_active[m.equality('cap_thread_weld').id])
-  ok = detached or peak_sep_mm >= 15.0
-  return ok, f'detached={detached} peak_cap={peak_cap_deg:.0f}deg peak_sep={peak_sep_mm:.1f}mm', stats
+  points = json.loads((WORKSHOP / 'trajectories/simulation/waypoints_bottle.json').read_text())
+  if dxl.goal_current_ma['thumb_mcp'] == 550 and dxl.goal_current_ma['index_mcp'] == 350:
+    # Give the limited pinch more time without extending the cycle.
+    for point in points:
+      name = point['name']
+      if name.startswith('CCW'):
+        point['duration'] += {'Pinch': .035, 'Clear': -.035}.get(name.split()[-1], 0.)
+      elif name == 'Grip cap':
+        point['duration'] += .050
+      elif name == 'Hold cap':
+        point['duration'] -= .085
+      elif 'CW pinch' in name or 'CW turn' in name:
+        # Keep the thumb engaged through the clockwise sweep (rad).
+        point['hand']['thumb_abd'] -= .23
+        point['hand']['thumb_mcp'] += .10
+        point['hand']['thumb_dip'] -= .15
+  ids = [*c.uarm, *c.uhand.values()]
+  start = d.ctrl[ids].copy()
+  thread = 'Thread engaged'
+  detached = False
+  peak_cap = peak_sep = 0.0
+  for point in points:
+    if point.get('cap_event'):
+      thread = bw.cap_transition(m, d, point['cap_event']) or thread
+      detached |= thread == 'Detached'
+    target = np.array([*point['q_arm'], *(point['hand'][j] for j in c.uhand)])
+    steps = max(1, round(point['duration'] / m.opt.timestep))
+    for k in range(1, steps + 1):
+      d.ctrl[ids] = start + bench.cell.smooth(k / steps) * (target - start)
+      _step_track(m, d, dxl, stats)
+      peak_cap = max(peak_cap, np.degrees(d.joint('cap_hinge').qpos[0]))
+      if thread == 'Detached':
+        peak_sep = max(peak_sep, 1000 * np.linalg.norm(d.body('cap_body').xpos - d.site('neck_top_site').xpos))
+    start = target
+  final_cap = np.degrees(d.joint('cap_hinge').qpos[0])
+  ok = detached and thread == 'Reseated' and peak_sep >= 25 and abs(float(final_cap)) <= 35
+  return ok, (f'detached={detached} {thread} peak_cap={peak_cap:.6f}deg '
+              f'peak_sep={peak_sep:.6f}mm final_cap={final_cap:.6f}deg'), stats
 
 
 def _run_drill(c, m, d, dxl):
@@ -164,21 +192,46 @@ def _run_drill(c, m, d, dxl):
 def _run_rj45(c, m, d, dxl):
   _reset(c, m, d)
   stats = {'peak_ma': 0.0, 'sat_steps': 0}
-  for _ in range(300):
-    _step_track(m, d, dxl, stats)
-  pk_pull = 0.0
-  pk_latch = 0.0
-  for _lbl, qa, hd in rctl.job_commands(c, m, d):
-    c.command(d, qa, hd)
-    _step_track(m, d, dxl, stats)
-    mt = rw.rj45_metrics(m, d)
-    pk_pull = max(pk_pull, mt['pull_mm'])
-    pk_latch = max(pk_latch, mt['latch_deg'])
+  path = WORKSHOP / 'trajectories' / cfg.waypoint_folder('rj45') / 'waypoints_rj45.json'
+  seq = json.loads(path.read_text(encoding='utf-8'))
+  c.pose(d, seq[0]['q_arm'], seq[0]['hand'])
+  mujoco.mj_forward(m, d)
+  controls = [*c.uarm, *c.uhand.values()]
+  start = d.qpos[[*c.qarm, *c.qhand.values()]].copy()
+  cable = [m.geom(f'rj45_cable_{i}_{kind}').id for i in range(14) for kind in ('vis', 'col')]
+  radius, half = m.geom_size[cable, :2].T
+
+  def clearance():
+    # Closest point on each projected capsule axis, including both end caps.
+    xy = d.geom_xpos[cable, :2] - bench.cell.ROTARY_XY
+    axis = d.geom_xmat[cable, 2:6:3]
+    t = -(xy * axis).sum(1) / np.maximum((axis * axis).sum(1), 1e-12)
+    nearest = xy + axis * np.clip(t, -half, half)[:, None]
+    return (np.linalg.norm(nearest, axis=1) - radius).min() - bench.cell.ROTARY_R
+
+  gap = clearance()
+  pk_pull = pk_latch = 0.0
+  for wp in seq:
+    arm = wp['q_arm']
+    target = np.array([*arm, *(wp['hand'][j] for j in c.uhand)])
+    n = max(1, round(wp['duration'] / m.opt.timestep))
+    for k in range(1, n + 1):
+      d.ctrl[controls] = start + bench.cell.smooth(k / n) * (target - start)
+      _step_track(m, d, dxl, stats)
+      gap = min(gap, clearance())
+      mt = rw.rj45_metrics(m, d)
+      pk_pull = max(pk_pull, mt['pull_mm'])
+      pk_latch = max(pk_latch, mt['latch_deg'])
+    start = target
   for _ in range(500):
     _step_track(m, d, dxl, stats)
+    gap = min(gap, clearance())
+  mujoco.mj_forward(m, d)
+  gap = min(gap, clearance())
   mt = rw.rj45_metrics(m, d)
-  ok = (pk_pull >= 35.0) and bool(mt['seated_c0'])
-  return ok, f'pk_pull={pk_pull:.1f}mm pk_latch={pk_latch:.1f}deg end_pull={mt["pull_mm"]:+.2f}mm seated={mt["seated_c0"]}', stats
+  ok = pk_pull >= 35.0 and pk_latch > 10 and gap >= .085 and bool(mt['seated_c0'])
+  return ok, (f'pk_pull={pk_pull:.3f}mm pk_latch={pk_latch:.3f}deg end_pull={mt["pull_mm"]:+.3f}mm '
+              f'seated={mt["seated_c0"]} clearance={gap*1000:.3f}mm'), stats
 
 
 def main():

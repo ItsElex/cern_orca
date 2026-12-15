@@ -1,6 +1,7 @@
 """Offline RJ45 cycle and cable routing, independent of editor drafts."""
 import unittest
 
+import mujoco
 import numpy as np
 
 import motion_editor as editor
@@ -24,15 +25,18 @@ class RJ45Replay(unittest.TestCase):
             nearest = start + axis * np.clip(distance, 0, 2*half_length)[:, None]
             return np.linalg.norm(nearest, axis=1).min() - editor.bench.cell.ROTARY_R - radius
 
+        data = mujoco.MjData(cell.model)
+        mujoco.mj_forward(cell.model, data)
+        gap = clearance(np.column_stack((data.xpos[cable], data.xquat[cable])))
         initial = [scene['bodies'][i] for i in cable]
-        gap = clearance([b['xyz'] + b['quat'] for b in initial])
+        gap = min(gap, clearance([b['xyz'] + b['quat'] for b in initial]))
         peak_latch = 0
         for frame in editor.simulate(cell, cable, 'rj45', points):
             gap = min(gap, clearance(frame['bodies']))
             peak_latch = max(peak_latch, frame['latch_deg'])
             if frame['t'] < .1:
                 self.assertFalse(frame['reseated'])
-        self.assertGreater(gap, .02)
+        self.assertGreaterEqual(gap, .085)
         self.assertGreater(peak_latch, 10)
         self.assertGreater(frame['peak_pull_mm'], 35)
         self.assertTrue(frame['reseated'], frame['info'])
