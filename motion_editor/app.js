@@ -55,14 +55,16 @@ function change(action){
 function switchTask(k){
   pause()
   if(task)task.index=idx
-  if(k==='rj45')$('view').value='Station'
-  else if(key==='rj45'&&$('view').value==='Station')$('view').value='Workbench'
+  const isRj=k==='rj45'||k==='rj45_frontal'
+  const wasRj=key==='rj45'||key==='rj45_frontal'
+  if(isRj)$('view').value='Station'
+  else if(wasRj&&$('view').value==='Station')$('view').value='Workbench'
   key=k
   task=tasks[k]
   motorPanel()
   Object.values(tasks).forEach(item=>item.tab.classList.toggle('chosen',item===task))
   $('capField').hidden=k!=='bottle'
-  $('extra').value=k==='thumbs_up'?k:''
+  $('extra').value=(k==='thumbs_up'||k==='rj45_frontal')?k:''
   rebuild(task.index)
   view?.focus($('view').value,key)
 }
@@ -546,7 +548,7 @@ async function init(){
       }
     }
     let tab
-    if(k==='thumbs_up'){
+    if(k==='thumbs_up'||k==='rj45_frontal'){
       tab=new Option(item.label,k)
       extra.add(tab)
     }else{

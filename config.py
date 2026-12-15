@@ -55,7 +55,7 @@ if _layout.exists():
 
 def waypoint_folder(task):
   """Select the offline profile. Hardware loaders use their own paths."""
-  return 'simulation' if task in ('bottle', 'rj45') else 'combined'
+  return 'simulation' if task in ('bottle', 'rj45', 'rj45_frontal') else 'combined'
 
 
 def extra(spec):

@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parent
 UI = ROOT / 'motion_editor'
 DRAFTS = ROOT / 'motion_drafts'
 TASKS = {'cut': 'Cable cutting', 'screw': 'Screwdriver', 'bottle': 'Bottle cap',
-         'drill': 'Drill', 'rj45': 'RJ45', 'thumbs_up': 'Thumbs up'}
+         'drill': 'Drill', 'rj45': 'RJ45', 'rj45_frontal': 'RJ45 frontal', 'thumbs_up': 'Thumbs up'}
 LOCK = threading.Lock()
 
 
@@ -118,7 +118,7 @@ def save(key, body, hand):
 
 
 def motor_specs(key):
-    limits = dxl.task_group_currents(key)
+    limits = dxl.task_group_currents('rj45' if key == 'rj45_frontal' else key)
     return [dict(joint=j, id=dxl.JOINT_TO_MOTOR_ID[j],
                  limit=dxl.XC430_STALL_CURRENT_MA if j == 'wrist' else limits[j.split('_')[0]])
             for j in dxl.ALL_JOINTS_ORDERED]
@@ -129,7 +129,7 @@ def simulate(cell, bodies, key, points):
     # The controller changes torque limits and inertia. Keep concurrent runs isolated.
     m = copy.copy(cell.model)
     motors = dxl.OrcaDynamixelController(cell, model=m)
-    motors.set_group_currents(dxl.task_group_currents(key))
+    motors.set_group_currents(dxl.task_group_currents('rj45' if key == 'rj45_frontal' else key))
     force_ids = [motors.act_id[j] for j in motors.joints]
     peak_torque = np.zeros(len(force_ids))
     d = mj.MjData(m)
@@ -170,7 +170,7 @@ def simulate(cell, bodies, key, points):
                 peak_lift = max(peak_lift, (d.body('dewalt_drill').xpos[2]-z0)*1000)
                 peak_trigger = max(peak_trigger, d.joint('dewalt_trigger_slide').qpos[0]*1000)
                 info = f'Peak lift {peak_lift:.0f} mm · Trigger {peak_trigger:.1f} mm'
-            elif key == 'rj45':
+            elif key in ('rj45', 'rj45_frontal'):
                 metrics = rj45_workshop.rj45_metrics(m, d)
                 peak_pull = max(peak_pull, metrics['pull_mm'])
                 metrics.update(peak_pull_mm=peak_pull, reseated=peak_pull > 18 and metrics['seated_c0'])

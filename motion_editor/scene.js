@@ -78,7 +78,7 @@ export async function makeView(model, element) {
   const wrist = () => nodes[6].getWorldPosition(new T.Vector3())
   let preset='Workbench', key='cut'
   const table=model.table
-  const stations={cut:[.51,.07,.19],screw:[.3,.085,.14],drill:[.22,.3,.14],bottle:[0,-.17,.23],rj45:[-.04,.228,.14],thumbs_up:[.16,.04,.32]}
+  const stations={cut:[.51,.07,.19],screw:[.3,.085,.14],drill:[.22,.3,.14],bottle:[0,-.17,.23],rj45:[-.04,.228,.14],rj45_frontal:[-.04,.228,.14],thumbs_up:[.16,.04,.32]}
   function focus(name,task) {
     preset=name
     key=task
@@ -86,7 +86,7 @@ export async function makeView(model, element) {
     const offset=vec([-.72,1.22,.69]).multiplyScalar(Math.max(1,1.1/camera.aspect))
     if(name==='Station'){
       target.set(...stations[key]); target.z+=table
-      if(key==='rj45')offset.set(-.19,-.15,.085)
+      if(key==='rj45'||key==='rj45_frontal')offset.set(-.19,-.15,.085)
       else offset.set(.19,.44,.21)
     } else if(name==='Hand'){
       target.copy(wrist());offset.set(.21,.32,.11)
