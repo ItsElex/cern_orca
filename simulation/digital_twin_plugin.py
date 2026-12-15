@@ -4,7 +4,7 @@ Streams live 125 Hz joint angles from the physical UR5 CB3 (TCP port 30003, 100%
 and optionally live 17-DOF joint angles from ORCA Hand v2 (orca_core), with a 1-click toggle
 to replay any verified `waypoints_*.json` task (arm + all 17 hand joints) in the same 3D scene.
 
-Start via: ~/Projects/ORCA/orca/bin/python digital_twin.py [--ip 172.31.1.148] [--port 8797]
+Start via: ~/Projects/orca/bin/python digital_twin.py [--ip 172.31.1.148] [--port 8797]
 """
 from __future__ import annotations
 

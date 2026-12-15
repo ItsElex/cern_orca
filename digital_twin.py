@@ -2,10 +2,10 @@
 """Launch the UR5 CB3 + ORCA Hand v2 Real-Time Digital Twin in MuJoCo Studio (clean Dark Mode).
 
 Usage:
-  ~/Projects/ORCA/orca/bin/python digital_twin.py                # Web Viewer @ http://127.0.0.1:8797
-  ~/Projects/ORCA/orca/bin/python digital_twin.py --port 8798    # Custom port
-  ~/Projects/ORCA/orca/bin/python digital_twin.py --native       # Native OpenGL desktop window
-  ~/Projects/ORCA/orca/bin/python digital_twin.py --orca         # Also stream live orca_core hand joints
+  ~/Projects/orca/bin/python digital_twin.py                     # Web Viewer @ http://127.0.0.1:8797
+  ~/Projects/orca/bin/python digital_twin.py --port 8798         # Custom port
+  ~/Projects/orca/bin/python digital_twin.py --native            # Native OpenGL desktop window
+  ~/Projects/orca/bin/python digital_twin.py --orca              # Also stream live orca_core hand joints
 """
 import argparse
 import os

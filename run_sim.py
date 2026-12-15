@@ -2,9 +2,9 @@
 """Launch the full 5-station Dynamixel Workbench simulation in MuJoCo Studio.
 
 Usage:
-  ~/Projects/ORCA/orca/bin/python run_sim.py              # Web viewer on http://127.0.0.1:8797
-  ~/Projects/ORCA/orca/bin/python run_sim.py --port 8799  # Custom port
-  ~/Projects/ORCA/orca/bin/python run_sim.py --native     # Native OpenGL window
+  ~/Projects/orca/bin/python run_sim.py                   # Web viewer on http://127.0.0.1:8797
+  ~/Projects/orca/bin/python run_sim.py --port 8799       # Custom port
+  ~/Projects/orca/bin/python run_sim.py --native          # Native OpenGL window
 """
 from __future__ import annotations
 

@@ -7,7 +7,7 @@ sudo apt update
 sudo apt install git python3.12-venv curl libgl1 libegl1 libglfw3 desktop-file-utils xdg-utils libnotify-bin
 ```
 
-For the transfer archive run `bash install.sh` from the extracted orca-ubuntu folder. This puts the entire working tree including hidden Git history in ~/cern_orca, creates ~/Projects/ORCA/orca and installs the offline app for your user. It refuses to replace an existing checkout or unrelated environment. Run it without sudo. Use a private transfer device. The archive includes local project history and robot network configuration.
+For the transfer archive run `bash install.sh` from the extracted orca-ubuntu folder. This puts the entire working tree including hidden Git history in ~/cern_orca, creates ~/Projects/orca and installs the offline app for your user. It refuses to replace an existing checkout or unrelated environment. Run it without sudo. Use a private transfer device. The archive includes local project history and robot network configuration.
 
 If setup stops after copying the project, fix the reported issue and retry from the extracted orca-ubuntu directory with the command below.
 
@@ -23,7 +23,7 @@ Search Applications for **ORCA Motion Editor**. Run RJ45 and Bottle cap using Si
 
 ```bash
 cd ~/cern_orca
-source ~/Projects/ORCA/orca/bin/activate
+source ~/Projects/orca/bin/activate
 git status -sb
 python -B -m unittest discover -s tests
 python -B run_sim.py

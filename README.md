@@ -14,7 +14,7 @@ UR5 CB3 and right ORCA Hand v2.1 feasibility study for tool use and in-hand mani
 | Install the separate UR5 control and twin launcher | `python install_app.py` |
 | Run the offline tests, including the bottle cycle | `python -B -m unittest discover -s tests` |
 
-Use the project Python environment with MuJoCo and NumPy. On this workstation the interpreter is `~/Projects/ORCA/orca/bin/python`. Studio requires a MuJoCo build with `mujoco.studio`. Fabrication and rendering tools use additional packages including SciPy, trimesh, manifold3d, Pillow, imageio and Matplotlib.
+Use the project Python environment with MuJoCo and NumPy. On this workstation the interpreter is `~/Projects/orca/bin/python`. Studio requires a MuJoCo build with `mujoco.studio`. Fabrication and rendering tools use additional packages including SciPy, trimesh, manifold3d, Pillow, imageio and Matplotlib.
 
 ## Where things live
 

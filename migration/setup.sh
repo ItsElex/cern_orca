@@ -2,7 +2,7 @@
 # Run as the desktop user. Never launches the live twin or a robot client.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-envdir="$HOME/Projects/ORCA/orca"
+envdir="$HOME/Projects/orca"
 python="${ORCA_BOOTSTRAP_PYTHON:-python3.12}"
 "$python" -c 'import sys, platform; assert sys.version_info[:2] == (3,12) and platform.machine() == "x86_64"'
 if [[ -e "$envdir" && ! -f "$envdir/.cern-orca-ubuntu" ]]; then

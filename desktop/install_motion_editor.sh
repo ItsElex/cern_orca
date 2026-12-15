@@ -2,7 +2,7 @@
 # Install a user-local Linux launcher for the offline motion editor.
 set -eu
 root="$(cd "$(dirname "$0")/.." && pwd)"
-python="${ORCA_PYTHON:-$HOME/Projects/ORCA/orca/bin/python}"
+python="${ORCA_PYTHON:-$HOME/Projects/orca/bin/python}"
 data="${XDG_DATA_HOME:-$HOME/.local/share}"
 id=orca-motion-editor
 launcher="$HOME/.local/bin/$id"
