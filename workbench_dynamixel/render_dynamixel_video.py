@@ -349,10 +349,10 @@ def main():
       step_and_record()
   print(f'[2/5 Screw] bolt={regrip.bolt_angle(d):.1f}deg obj_dxy={((d.body("object").xpos[:2]-obj0[:2])*1000).round(1)}mm frames={frames}', flush=True)
 
-  # ==================== 3/5 BOTTLE CAP (820 mA, 3.0x) ====================
+  # ==================== 3/5 BOTTLE CAP (750 mA, 3.0x) ====================
   # Direct transition from Screwdriver clear pose straight into Bottle — NO Home detour!
-  dxl.set_group_currents({'thumb': 820.0, 'index': 820.0, 'middle': 820.0, 'ring': 820.0, 'pinky': 820.0})
-  state.update({'station': '3/5  Bottle Cap', 'subphase': 'Direct transition to bottle', 'speed': 3.0, 'limit_label': '820 mA', 'cam': 'bottle_close'})
+  dxl.set_group_currents({'thumb': 750.0, 'index': 750.0, 'middle': 750.0, 'ring': 750.0, 'pinky': 750.0})
+  state.update({'station': '3/5  Bottle Cap', 'subphase': 'Direct transition to bottle', 'speed': 3.0, 'limit_label': '750 mA', 'cam': 'bottle_close'})
   bw.reset_workpiece(m, d)
   bottle_seq = json.loads((WORKSHOP / 'trajectories/simulation/waypoints_bottle.json').read_text())
   thread = 'Thread engaged'
@@ -366,6 +366,8 @@ def main():
     # Glide smoothly to the overhead Open hand pose first so the arm never sweeps through the bottle.
     dur = max(1.2, float(point['duration'])) if idx == 0 else float(point['duration'])
     glide_to(np.asarray(point['q_arm']), point['hand'], dur, f"Bottle: {point['name']} · {thread}")
+    if idx == 0:
+      glide_to(np.asarray(point['q_arm']), point['hand'], 0.30, f"Bottle: Settle · {thread}")
     if point['name'] == 'Hold cap':
       snap_keyframe('bottle')
   print(f'[3/5 Bottle] reattach={bool(d.eq_active[m.equality("cap_thread_weld").id])} final={float(np.degrees(d.joint("cap_hinge").qpos[0])):.1f}deg frames={frames}', flush=True)
