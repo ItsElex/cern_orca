@@ -1,4 +1,6 @@
 """Eleven-port frontal pinch experiment. Run with MUJOCO_GL=egl."""
+import argparse
+from unittest.mock import patch
 from collections import Counter
 import json
 import os
@@ -13,6 +15,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 from simulation import bench, rj45_workshop as rw
 from vendor.skill.real import ROM_DEG, to_real
+from workbench_dynamixel.test_sim2real_gauntlet import CASES
 from workbench_dynamixel.test_dynamixel_5stations import _reset, OrcaDynamixelController
 
 PORTS = {('R' if i < 0 else 'L')+str(abs(i)): i for i in range(-5,6) if i}
@@ -73,7 +76,9 @@ def crowded():
     return c
 
 
-def replay(c, seq, current):
+def replay(c, seq, current, bias=0.):
+    delta = np.deg2rad(bias)
+    hand = list(c.uhand.values())
     m = c.model
     dxl = OrcaDynamixelController(c, default_finger_current_ma=current, wrist_pwm_frac=1., model=m)
     dxl.set_group_currents({j: 350 if current == 550 and j == 'index' else current
@@ -100,7 +105,11 @@ def replay(c, seq, current):
         n = max(1,round(wp['duration']/m.opt.timestep))
         for k in range(1,n+1):
             d.ctrl[controls] = start + bench.cell.smooth(k/n)*(target-start)
+            if bias:
+                d.ctrl[hand] += delta
             mj.mj_step(m,d)
+            if bias:
+                d.ctrl[hand] -= delta
             bench.update(m,d)
             xy = d.geom_xpos[cable,:2]-bench.cell.ROTARY_XY
             axis = d.geom_xmat[cable,2:6:3]
@@ -128,7 +137,8 @@ def replay(c, seq, current):
     mj.mj_forward(m,d)
     end = rw.rj45_metrics(m,d)
     brushes = sum(count for (name, _), count in hits.items() if "_cable_" in name)
-    passed = (sum(hits.values()) == brushes and peak >= 35 and latch > 10 and end["seated_c0"]
+    passed = (not d.warning.number.any() and np.isfinite(d.qpos).all()
+              and sum(hits.values()) == brushes and peak >= 35 and latch > 10 and end["seated_c0"]
               and abs(end["pull_mm"]) < 1 and gap >= .085)
     print(current, "PASS" if passed else "FAIL", dict(robot=sum(hits.values()), rigid=sum(hits.values())-brushes, neighbor_cable=brushes,
           closest_contact_mm=closest[0]*1000 if hits else None, pair=closest[1], cable=sum(passive.values()),
@@ -158,6 +168,31 @@ def validate(c, seq):
                 raise ValueError(w['name'], j, v)
 
 
+def trial(c, seq, x=0., y=0., friction=1., mass=1., bias=0.):
+    m = c.model
+    fields = (m.body_pos, m.qpos0, m.geom_friction, m.body_mass, m.body_inertia)
+    saved = [a.copy() for a in fields]
+    try:
+        if x or y:
+            for name in ('rj45_switch', 'rj45_plug', *PORTS):
+                m.body(name).pos[:2] += (x, y)
+            q = m.joint('rj45_plug_free').qposadr[0]
+            m.qpos0[q:q+2] += (x, y)
+        m.geom_friction[:, 0] *= friction
+        payload = m.body_rootid == m.body('rj45_plug').id
+        m.body_mass[payload] *= mass
+        m.body_inertia[payload] *= mass
+        if x or y or mass != 1:
+            mj.mj_setConst(m, mj.MjData(m))
+        with patch.object(rw, 'RJ45_ORIGIN', rw.RJ45_ORIGIN + (x, y, 0.)):
+            return replay(c, seq, 550, bias)[1]
+    finally:
+        for field, value in zip(fields, saved):
+            field[:] = value
+        if x or y or mass != 1:
+            mj.mj_setConst(m, mj.MjData(m))
+
+
 def render(m, frame):
     d = mj.MjData(m)
     d.qpos[:] = frame
@@ -178,9 +213,19 @@ def render(m, frame):
     out.save(ROOT/'renders/rj45_frontal_comparison.png')
 
 if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--gauntlet", action="store_true", help="Run the ten grip_550mA rack trials")
+    args = parser.parse_args()
     cell = crowded()
     waypoints = json.loads(FRONTAL.read_text())
     validate(cell,waypoints)
+    if args.gauntlet:
+        score = 0
+        for label, params in CASES.items():
+            print(label, end=" ", flush=True)
+            score += trial(cell, waypoints, **params)
+        print(f"grip_550mA {score}/{len(CASES)}")
+        sys.exit(int(score != len(CASES)))
     results = [replay(cell,waypoints,current) for current in (300,550,750)]
     render(cell.model,results[1][0])
     sys.exit(int(not all(ok for _,ok in results)))
