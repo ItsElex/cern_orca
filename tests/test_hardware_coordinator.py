@@ -97,15 +97,46 @@ class HardwareCoordinatorTest(unittest.TestCase):
         self.assertEqual(rc, 0, buf.getvalue())
         self.assertIn('[OFFLINE DRY-RUN COMPLETE]', buf.getvalue())
 
-  def test_main_mocked_run_sequence(self):
+  def test_direct_ur5_client_safety_and_dry_close(self):
+    fake_state = {
+        'q': [0.1, -1.5, 1.2, -0.5, -1.2, 2.0],
+        'qd': [0.0] * 6,
+        'robot_mode': 7,
+        'robot_mode_name': 'RUNNING',
+        'safety_mode': 1,
+        'safety_mode_name': 'NORMAL',
+    }
+    with (
+        patch.object(coord.ur5_direct, 'read_rt_state', return_value=fake_state),
+        patch.object(coord.ur5_direct, 'movej_blocking') as mock_movej,
+        patch.object(coord.ur5_direct, 'stop_ur5') as mock_stop,
+    ):
+      client = coord.DirectUr5Client(ip='172.31.1.148')
+      self.assertEqual(client.get_joint_positions(), fake_state['q'])
+      # Dry-run close (not armed) must NOT send stopj
+      client.close()
+      mock_stop.assert_not_called()
+
+      # Live sequence: lock_control arms, set_profile_limits clamps, move_joints delegates, close stops
+      client.lock_control()
+      client.set_profile_limits(0.15)
+      self.assertAlmostEqual(client.vel, 0.12, places=4)
+      self.assertAlmostEqual(client.acc, 0.225, places=4)
+      client.move_joints(fake_state['q'])
+      mock_movej.assert_called_once_with('172.31.1.148', fake_state['q'], vel=0.12, acc=0.225, timeout_s=60.0)
+      client.close()
+      mock_stop.assert_called_once_with('172.31.1.148')
+
+  def test_main_mocked_run_sequence_direct_default_and_crf(self):
     fake_ur5 = MagicMock()
     fake_ur5.get_joint_positions.return_value = [0.0] * 6
     fake_orca = MagicMock()
     fake_orca.get_summary.return_value = 'ORCA Hand: peak=120mA total=400mA'
 
+    # Default backend is direct TCP (no CRF server)
     buf = io.StringIO()
     with (
-        patch.object(coord, 'CrfUr5Client', return_value=fake_ur5) as mock_ur5_cls,
+        patch.object(coord, 'DirectUr5Client', return_value=fake_ur5) as mock_direct_cls,
         patch.object(coord, 'OrcaHandBridge', return_value=fake_orca) as mock_orca_cls,
         patch.object(coord.time, 'sleep', return_value=None),
         redirect_stdout(buf),
@@ -113,7 +144,7 @@ class HardwareCoordinatorTest(unittest.TestCase):
       rc = coord.main(['--task', 'waypoints_thumbs_up.json', '--run', '--speed-scale', '0.15'])
 
     self.assertEqual(rc, 0, buf.getvalue())
-    mock_ur5_cls.assert_called_once_with(host='127.0.0.1', port=9001)
+    mock_direct_cls.assert_called_once_with(ip=coord.ur5_direct.DEFAULT_UR5_IP)
     mock_orca_cls.assert_called_once_with(model_path=None, dry_run=False)
     fake_ur5.lock_control.assert_called_once()
     fake_ur5.set_profile_limits.assert_called_once_with(0.15)
@@ -122,6 +153,20 @@ class HardwareCoordinatorTest(unittest.TestCase):
     self.assertEqual(fake_orca.command_hand_rad.call_count, 5)
     fake_ur5.close.assert_called_once()
     fake_orca.close.assert_called_once()
+
+    # Optional --backend crf still works
+    fake_ur5.reset_mock()
+    fake_orca.reset_mock()
+    buf = io.StringIO()
+    with (
+        patch.object(coord, 'CrfUr5Client', return_value=fake_ur5) as mock_crf_cls,
+        patch.object(coord, 'OrcaHandBridge', return_value=fake_orca),
+        patch.object(coord.time, 'sleep', return_value=None),
+        redirect_stdout(buf),
+    ):
+      rc = coord.main(['--task', 'waypoints_thumbs_up.json', '--backend', 'crf', '--run', '--speed-scale', '0.15'])
+    self.assertEqual(rc, 0, buf.getvalue())
+    mock_crf_cls.assert_called_once_with(host='127.0.0.1', port=9001)
 
 
 if __name__ == '__main__':

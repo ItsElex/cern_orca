@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
-"""Safety-first coordinator bridging CRF URPathFollowerPoint (UR5 CB3) and orca_core (ORCA Hand v2).
+"""Safety-first coordinator bridging UR5 CB3 (Direct TCP or CRF) and orca_core (ORCA Hand v2).
 
-Talks directly to the prebuilt CRF TCP/JSON server (Pattern A, zero C++ changes):
-  /home/elex/Projects/Master/cpproboticframework/bin/URPathFollowerPoint \
-      --configuration <path/to/UR5.json> --port 9001
+Backends:
+  --backend direct (DEFAULT): Direct UR5 TCP ports 30002/30003 (zero CRF server needed).
+  --backend crf             : Optional CERN CRF URPathFollowerPoint TCP/JSON server (port 9001).
 
-and to the physical ORCA Hand v2 via orcahand/orca_core (Mode 5 current_based_position).
+ORCA Hand v2 connects via orcahand/orca_core (Mode 5 current_based_position).
 
 Examples:
   # 1. Offline dry run (no hardware/sockets needed — validates waypoints, ROM, preset)
   python hardware/crf_orca_coordinator.py --task waypoints_bottle.json --dry-run --offline
 
   # 2. Read-only live dry run (DEFAULT — zero motion! Checks live UR5 q_arm vs waypoints)
-  python hardware/crf_orca_coordinator.py --task waypoints_thumbs_up.json --dry-run
+  python hardware/crf_orca_coordinator.py --task waypoints_thumbs_up.json --ur5-ip 172.31.1.148 --dry-run
 
   # 3. Arm-only step-by-step test at 15% speed (press Enter before every waypoint)
   python hardware/crf_orca_coordinator.py --task waypoints_thumbs_up.json --arm-only --step-by-step --speed-scale 0.15
@@ -20,8 +20,11 @@ Examples:
   # 4. Hand-only test at gentle 300 mA
   python hardware/crf_orca_coordinator.py --task waypoints_thumbs_up.json --hand-only --step-by-step --max-current-ma 300
 
-  # 5. Full arm + hand step-by-step test
+  # 5. Full arm + hand step-by-step test (Direct TCP, zero CRF)
   python hardware/crf_orca_coordinator.py --task waypoints_drill.json --step-by-step --speed-scale 0.20
+
+  # 6. Optional CRF backend
+  python hardware/crf_orca_coordinator.py --task waypoints_drill.json --backend crf --host 127.0.0.1 --port 9001 --step-by-step
 """
 from __future__ import annotations
 
@@ -34,6 +37,11 @@ import struct
 import sys
 import time
 from typing import Any
+
+try:
+  from hardware import ur5_slow_move as ur5_direct
+except ImportError:
+  import ur5_slow_move as ur5_direct  # type: ignore
 
 JSON_PACKET_TYPE = 801
 SYNC_BYTES = b'~~~~~~'
@@ -68,6 +76,45 @@ def _recv_exact(sock: socket.socket, n: int) -> bytes:
       raise ConnectionError('CRF TCP socket closed by server')
     buf.extend(chunk)
   return bytes(buf)
+
+
+class DirectUr5Client:
+  """Direct UR5 CB3 TCP client (ports 30003 RT telemetry + 30002 URScript movej/stopj)."""
+
+  def __init__(self, ip: str = ur5_direct.DEFAULT_UR5_IP, timeout_s: float = 3.0):
+    self.ip = ip
+    self.timeout_s = timeout_s
+    self.vel = 0.12
+    self.acc = 0.225
+    self._armed = False
+    # Passive connectivity check on port 30003 (zero motion)
+    self._last_state = ur5_direct.read_rt_state(self.ip, timeout_s=self.timeout_s)
+
+  def get_joint_positions(self) -> list[float]:
+    self._last_state = ur5_direct.read_rt_state(self.ip, timeout_s=self.timeout_s)
+    return [float(x) for x in self._last_state['q']]
+
+  def lock_control(self) -> dict[str, Any]:
+    st = ur5_direct.read_rt_state(self.ip, timeout_s=self.timeout_s)
+    ur5_direct.check_safety(st)
+    self._armed = True
+    return st
+
+  def set_profile_limits(self, speed_scale: float) -> None:
+    s = max(0.05, min(float(speed_scale), 1.0))
+    self.vel = round(max(ur5_direct.MIN_VEL_RAD_S, min(0.80 * s, ur5_direct.MAX_VEL_RAD_S)), 4)
+    self.acc = round(max(ur5_direct.MIN_ACC_RAD_S2, min(1.50 * s, ur5_direct.MAX_ACC_RAD_S2)), 4)
+
+  def move_joints(self, q_rad: list[float], timeout_s: float = 60.0) -> None:
+    ur5_direct.movej_blocking(self.ip, q_rad, vel=self.vel, acc=self.acc, timeout_s=timeout_s)
+
+  def soft_stop(self) -> None:
+    ur5_direct.stop_ur5(self.ip)
+
+  def close(self) -> None:
+    if self._armed:
+      self.soft_stop()
+      self._armed = False
 
 
 class CrfUr5Client:
@@ -331,15 +378,19 @@ def _infer_preset(task_path: Path, override_ma: float | None) -> float | dict[st
 
 
 def main(argv: list[str] | None = None) -> int:
-  ap = argparse.ArgumentParser(description='CRF UR5 + orca_core ORCA Hand v2 Waypoint Coordinator')
+  ap = argparse.ArgumentParser(description='UR5 CB3 (Direct TCP or CRF) + orca_core ORCA Hand v2 Coordinator')
   ap.add_argument('--task', required=True, help='Path to waypoints_*.json (e.g. waypoints_thumbs_up.json)')
-  ap.add_argument('--host', default='127.0.0.1', help='CRF URPathFollowerPoint host (default: 127.0.0.1)')
-  ap.add_argument('--port', type=int, default=9001, help='CRF URPathFollowerPoint TCP port (default: 9001)')
+  ap.add_argument('--backend', choices=('direct', 'crf'), default='direct',
+                  help='UR5 transport: direct TCP 30002/30003 (default) or CERN CRF server')
+  ap.add_argument('--ur5-ip', default=ur5_direct.DEFAULT_UR5_IP,
+                  help=f'UR5 IP for --backend direct (default: {ur5_direct.DEFAULT_UR5_IP})')
+  ap.add_argument('--host', default='127.0.0.1', help='CRF URPathFollowerPoint host for --backend crf (default: 127.0.0.1)')
+  ap.add_argument('--port', type=int, default=9001, help='CRF URPathFollowerPoint TCP port for --backend crf (default: 9001)')
   ap.add_argument('--orca-model', default=None, help='Optional orca_core model path (e.g. models/v2/orcahand-right)')
   ap.add_argument('--speed-scale', type=float, default=0.15, help='UR5 speed scale 0.05..1.0 (default: 0.15 = 15%%)')
   ap.add_argument('--max-current-ma', type=float, default=None, help='Override XC330 Goal Current (mA) for all fingers')
-  ap.add_argument('--arm-only', action='store_true', help='Only connect/command UR5 via CRF (skip orca_core)')
-  ap.add_argument('--hand-only', action='store_true', help='Only connect/command ORCA Hand via orca_core (skip CRF)')
+  ap.add_argument('--arm-only', action='store_true', help='Only connect/command UR5 (skip orca_core)')
+  ap.add_argument('--hand-only', action='store_true', help='Only connect/command ORCA Hand via orca_core (skip UR5)')
   ap.add_argument('--offline', action='store_true', help='Offline dry-run: validate waypoints/ROM/preset with zero TCP/USB connections')
   mode = ap.add_mutually_exclusive_group()
   mode.add_argument('--dry-run', action='store_true', help='Read-only check: connect, compare live state, ZERO motion (default)')
@@ -357,7 +408,7 @@ def main(argv: list[str] | None = None) -> int:
   errors = validate_waypoints(wps)
   cur_limit = _infer_preset(task_path, args.max_current_ma)
   mode_label = 'OFFLINE DRY-RUN' if args.offline else ('DRY-RUN' if args.dry_run else ('STEP' if args.step_by_step else 'RUN'))
-  print(f'Loaded {len(wps)} waypoints from {task_path} | mode={mode_label}')
+  print(f'Loaded {len(wps)} waypoints from {task_path} | backend={args.backend.upper()} | mode={mode_label}')
   print(f'UR5 speed_scale={args.speed_scale:.2f} | XC330 current preset={cur_limit}')
 
   if errors:
@@ -373,14 +424,18 @@ def main(argv: list[str] | None = None) -> int:
       print(f'  [{i:2d}/{len(wps)}] {w["name"]:22s} dur={w.get("duration", 0.5):.2f}s | q_arm(deg)={qd}')
     return 0
 
-  ur5: CrfUr5Client | None = None
+  ur5: DirectUr5Client | CrfUr5Client | None = None
   orca: OrcaHandBridge | None = None
   try:
     if not args.hand_only:
-      ur5 = CrfUr5Client(host=args.host, port=args.port)
+      if args.backend == 'direct':
+        ur5 = DirectUr5Client(ip=args.ur5_ip)
+        print(f'Connected to UR5 directly at {args.ur5_ip} (ports 30002/30003)')
+      else:
+        ur5 = CrfUr5Client(host=args.host, port=args.port)
+        print(f'Connected to CRF UR5 at {args.host}:{args.port}')
       q_live = ur5.get_joint_positions()
       q_deg = [round(math.degrees(x), 2) for x in q_live]
-      print(f'Connected to CRF UR5 at {args.host}:{args.port}')
       print(f'  Live UR5 q_arm (deg): {q_deg}')
       if wps:
         wp0_deg = [round(math.degrees(x), 2) for x in wps[0]['q_arm']]
