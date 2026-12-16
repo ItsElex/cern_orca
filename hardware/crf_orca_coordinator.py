@@ -456,7 +456,10 @@ def main(argv: list[str] | None = None) -> int:
 
     if not args.arm_only:
       if args.hand_backend == 'crf':
-        from hardware.crf_orca_hand_point import CrfOrcaHandClient
+        try:
+          from hardware.crf_orca_hand_point import CrfOrcaHandClient
+        except ImportError:
+          from crf_orca_hand_point import CrfOrcaHandClient  # type: ignore
         orca = CrfOrcaHandClient(host=args.hand_host, port=args.hand_port, dry_run=args.dry_run)
         print(f'Connected to CRF OrcaHandPoint at {args.hand_host}:{args.hand_port}.', orca.get_summary())
       else:
