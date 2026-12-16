@@ -8,16 +8,19 @@ Talks directly to the prebuilt CRF TCP/JSON server (Pattern A, zero C++ changes)
 and to the physical ORCA Hand v2 via orcahand/orca_core (Mode 5 current_based_position).
 
 Examples:
-  # 1. Read-only dry run (DEFAULT — zero motion! Checks live UR5 q_arm vs waypoints)
+  # 1. Offline dry run (no hardware/sockets needed — validates waypoints, ROM, preset)
+  python hardware/crf_orca_coordinator.py --task waypoints_bottle.json --dry-run --offline
+
+  # 2. Read-only live dry run (DEFAULT — zero motion! Checks live UR5 q_arm vs waypoints)
   python hardware/crf_orca_coordinator.py --task waypoints_thumbs_up.json --dry-run
 
-  # 2. Arm-only step-by-step test at 15% speed (press Enter before every waypoint)
+  # 3. Arm-only step-by-step test at 15% speed (press Enter before every waypoint)
   python hardware/crf_orca_coordinator.py --task waypoints_thumbs_up.json --arm-only --step-by-step --speed-scale 0.15
 
-  # 3. Hand-only test at gentle 300 mA
+  # 4. Hand-only test at gentle 300 mA
   python hardware/crf_orca_coordinator.py --task waypoints_thumbs_up.json --hand-only --step-by-step --max-current-ma 300
 
-  # 4. Full arm + hand step-by-step test
+  # 5. Full arm + hand step-by-step test
   python hardware/crf_orca_coordinator.py --task waypoints_drill.json --step-by-step --speed-scale 0.20
 """
 from __future__ import annotations
@@ -242,13 +245,17 @@ class OrcaHandBridge:
         pass
 
 
-def sim_hand_rad_to_real_deg(hand_rad: dict[str, float]) -> dict[str, float]:
-  """Convert MuJoCo hand targets (rad) to clamped orca_core hardware angles (deg)."""
+def _load_orca_real():
   skill_dir = str(Path(__file__).resolve().parents[1] / 'vendor' / 'skill')
   if skill_dir not in sys.path:
     sys.path.insert(0, skill_dir)
   import real as orca_real  # type: ignore
+  return orca_real
 
+
+def sim_hand_rad_to_real_deg(hand_rad: dict[str, float]) -> dict[str, float]:
+  """Convert MuJoCo hand targets (rad) to clamped orca_core hardware angles (deg)."""
+  orca_real = _load_orca_real()
   raw_deg = orca_real.to_real({j: float(v) for j, v in hand_rad.items()})
   clamped: dict[str, float] = {}
   for j, deg in raw_deg.items():
@@ -258,6 +265,59 @@ def sim_hand_rad_to_real_deg(hand_rad: dict[str, float]) -> dict[str, float]:
     else:
       clamped[j] = float(deg)
   return clamped
+
+
+def resolve_task_path(task: str) -> Path:
+  """Resolve a trajectory path across exact path, trajectories/combined, and trajectories/simulation."""
+  p = Path(task)
+  if p.exists():
+    return p
+  repo_root = Path(__file__).resolve().parents[1]
+  if p.name == task:
+    for sub in ('simulation', 'combined'):
+      cand = repo_root / 'trajectories' / sub / task
+      if cand.exists():
+        return cand
+  raise FileNotFoundError(
+      f'Task file not found: {task!r} (searched exact path, trajectories/combined/, trajectories/simulation/)'
+  )
+
+
+def validate_waypoints(wps: list[dict[str, Any]], rom_tol_deg: float = 0.05) -> list[str]:
+  """Validate waypoint structure, UR5 joint limits, durations, and ORCA hardware ROM."""
+  errors: list[str] = []
+  if not isinstance(wps, list) or not wps:
+    return ['Waypoint list is empty']
+
+  orca_real = _load_orca_real()
+  ur5_lim = 2.0 * math.pi
+  for idx, w in enumerate(wps, 1):
+    nm = w.get('name', f'wp_{idx}')
+    q_arm = w.get('q_arm')
+    if not isinstance(q_arm, list) or len(q_arm) != 6:
+      errors.append(f'WP[{idx}] {nm}: q_arm must have 6 floats')
+    else:
+      for j, val in enumerate(q_arm):
+        if not isinstance(val, (int, float)) or not math.isfinite(val):
+          errors.append(f'WP[{idx}] {nm}: q_arm[{j}] is non-finite ({val})')
+        elif abs(float(val)) > ur5_lim:
+          errors.append(f'WP[{idx}] {nm}: q_arm[{j}]={val:.3f} rad exceeds +/-2*pi')
+
+    dur = w.get('duration', 0.5)
+    if not isinstance(dur, (int, float)) or not math.isfinite(dur) or float(dur) <= 0.0:
+      errors.append(f'WP[{idx}] {nm}: invalid duration ({dur})')
+
+    hand = w.get('hand')
+    if isinstance(hand, dict):
+      raw_deg = orca_real.to_real({k: float(v) for k, v in hand.items()})
+      for j, deg in raw_deg.items():
+        if not math.isfinite(deg):
+          errors.append(f'WP[{idx}] {nm}: hand[{j}] is non-finite')
+        elif j in orca_real.ROM_DEG:
+          lo, hi = orca_real.ROM_DEG[j]
+          if deg < lo - rom_tol_deg or deg > hi + rom_tol_deg:
+            errors.append(f'WP[{idx}] {nm}: hand[{j}]={deg:.2f} deg outside ROM [{lo:.2f}, {hi:.2f}]')
+  return errors
 
 
 def _infer_preset(task_path: Path, override_ma: float | None) -> float | dict[str, float]:
@@ -270,7 +330,7 @@ def _infer_preset(task_path: Path, override_ma: float | None) -> float | dict[st
   return 350.0
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
   ap = argparse.ArgumentParser(description='CRF UR5 + orca_core ORCA Hand v2 Waypoint Coordinator')
   ap.add_argument('--task', required=True, help='Path to waypoints_*.json (e.g. waypoints_thumbs_up.json)')
   ap.add_argument('--host', default='127.0.0.1', help='CRF URPathFollowerPoint host (default: 127.0.0.1)')
@@ -280,22 +340,38 @@ def main() -> int:
   ap.add_argument('--max-current-ma', type=float, default=None, help='Override XC330 Goal Current (mA) for all fingers')
   ap.add_argument('--arm-only', action='store_true', help='Only connect/command UR5 via CRF (skip orca_core)')
   ap.add_argument('--hand-only', action='store_true', help='Only connect/command ORCA Hand via orca_core (skip CRF)')
+  ap.add_argument('--offline', action='store_true', help='Offline dry-run: validate waypoints/ROM/preset with zero TCP/USB connections')
   mode = ap.add_mutually_exclusive_group()
   mode.add_argument('--dry-run', action='store_true', help='Read-only check: connect, compare live state, ZERO motion (default)')
   mode.add_argument('--step-by-step', action='store_true', help='Prompt before EVERY waypoint (recommended for bringup)')
   mode.add_argument('--run', action='store_true', help='Execute full waypoint sequence continuously')
-  args = ap.parse_args()
+  args = ap.parse_args(argv)
 
-  if not (args.dry_run or args.step_by_step or args.run):
+  if args.offline:
+    args.dry_run = True
+  elif not (args.dry_run or args.step_by_step or args.run):
     args.dry_run = True
 
-  task_path = Path(args.task)
-  if not task_path.exists() and task_path.name == args.task:
-    task_path = Path(__file__).resolve().parents[1] / 'trajectories' / 'combined' / args.task
+  task_path = resolve_task_path(args.task)
   wps: list[dict[str, Any]] = json.loads(task_path.read_text(encoding='utf-8'))
+  errors = validate_waypoints(wps)
   cur_limit = _infer_preset(task_path, args.max_current_ma)
-  print(f'Loaded {len(wps)} waypoints from {task_path.name} | mode={"DRY-RUN" if args.dry_run else ("STEP" if args.step_by_step else "RUN")}')
+  mode_label = 'OFFLINE DRY-RUN' if args.offline else ('DRY-RUN' if args.dry_run else ('STEP' if args.step_by_step else 'RUN'))
+  print(f'Loaded {len(wps)} waypoints from {task_path} | mode={mode_label}')
   print(f'UR5 speed_scale={args.speed_scale:.2f} | XC330 current preset={cur_limit}')
+
+  if errors:
+    print(f'\n[VALIDATION FAILED] {len(errors)} issue(s) found:')
+    for err in errors:
+      print(f'  - {err}')
+    return 1
+
+  if args.offline:
+    print('\n[OFFLINE DRY-RUN COMPLETE] Zero hardware connections, zero motion. Waypoints verified:')
+    for i, w in enumerate(wps, 1):
+      qd = [round(math.degrees(x), 1) for x in w['q_arm']]
+      print(f'  [{i:2d}/{len(wps)}] {w["name"]:22s} dur={w.get("duration", 0.5):.2f}s | q_arm(deg)={qd}')
+    return 0
 
   ur5: CrfUr5Client | None = None
   orca: OrcaHandBridge | None = None

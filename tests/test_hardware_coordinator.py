@@ -1,7 +1,9 @@
 """Offline unit tests for hardware/crf_orca_coordinator.py (no hardware required)."""
+import io
+from contextlib import redirect_stdout
 from pathlib import Path
 import unittest
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, patch
 
 from hardware import crf_orca_coordinator as coord
 
@@ -55,6 +57,71 @@ class HardwareCoordinatorTest(unittest.TestCase):
     sent = bridge.hand.set_joint_pos.call_args[0][0]
     self.assertLess(sent['index_abd'], 0.0)
     self.assertAlmostEqual(sent['thumb_mcp'], 103.93, places=2)
+
+  def test_resolve_task_path_combined_and_simulation(self):
+    self.assertEqual(coord.resolve_task_path('waypoints_drill.json').parent.name, 'combined')
+    self.assertEqual(coord.resolve_task_path('waypoints_thumbs_up.json').parent.name, 'combined')
+    self.assertEqual(coord.resolve_task_path('waypoints_bottle.json').parent.name, 'simulation')
+    self.assertEqual(coord.resolve_task_path('waypoints_rj45_frontal.json').parent.name, 'simulation')
+    with self.assertRaises(FileNotFoundError):
+      coord.resolve_task_path('waypoints_does_not_exist.json')
+
+  def test_validate_waypoints_catches_bad_arm_and_rom(self):
+    self.assertTrue(coord.validate_waypoints([]))
+    bad = [{
+        'name': 'Bad',
+        'q_arm': [0.0, float('nan'), 0.0, 0.0, 0.0, 7.0],
+        'duration': -0.1,
+        'hand': {'thumb_abd': 1.5},  # 85.9 deg > 53.97 deg ROM
+    }]
+    errs = coord.validate_waypoints(bad)
+    self.assertTrue(any('non-finite' in e for e in errs))
+    self.assertTrue(any('2*pi' in e for e in errs))
+    self.assertTrue(any('duration' in e for e in errs))
+    self.assertTrue(any('thumb_abd' in e for e in errs))
+
+  def test_main_offline_dry_run_all_production_tasks(self):
+    tasks = (
+        'waypoints_cut.json',
+        'waypoints_screw.json',
+        'waypoints_bottle.json',
+        'waypoints_drill.json',
+        'waypoints_rj45_frontal.json',
+        'waypoints_thumbs_up.json',
+    )
+    for task in tasks:
+      with self.subTest(task=task):
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+          rc = coord.main(['--task', task, '--dry-run', '--offline'])
+        self.assertEqual(rc, 0, buf.getvalue())
+        self.assertIn('[OFFLINE DRY-RUN COMPLETE]', buf.getvalue())
+
+  def test_main_mocked_run_sequence(self):
+    fake_ur5 = MagicMock()
+    fake_ur5.get_joint_positions.return_value = [0.0] * 6
+    fake_orca = MagicMock()
+    fake_orca.get_summary.return_value = 'ORCA Hand: peak=120mA total=400mA'
+
+    buf = io.StringIO()
+    with (
+        patch.object(coord, 'CrfUr5Client', return_value=fake_ur5) as mock_ur5_cls,
+        patch.object(coord, 'OrcaHandBridge', return_value=fake_orca) as mock_orca_cls,
+        patch.object(coord.time, 'sleep', return_value=None),
+        redirect_stdout(buf),
+    ):
+      rc = coord.main(['--task', 'waypoints_thumbs_up.json', '--run', '--speed-scale', '0.15'])
+
+    self.assertEqual(rc, 0, buf.getvalue())
+    mock_ur5_cls.assert_called_once_with(host='127.0.0.1', port=9001)
+    mock_orca_cls.assert_called_once_with(model_path=None, dry_run=False)
+    fake_ur5.lock_control.assert_called_once()
+    fake_ur5.set_profile_limits.assert_called_once_with(0.15)
+    fake_orca.set_current_limit.assert_called_once_with(300.0)
+    self.assertEqual(fake_ur5.move_joints.call_count, 5)
+    self.assertEqual(fake_orca.command_hand_rad.call_count, 5)
+    fake_ur5.close.assert_called_once()
+    fake_orca.close.assert_called_once()
 
 
 if __name__ == '__main__':
