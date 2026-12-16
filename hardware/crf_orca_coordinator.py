@@ -314,19 +314,26 @@ def sim_hand_rad_to_real_deg(hand_rad: dict[str, float]) -> dict[str, float]:
   return clamped
 
 
-def resolve_task_path(task: str) -> Path:
-  """Resolve a trajectory path across exact path, trajectories/combined, and trajectories/simulation."""
+def resolve_task_path(task: str, calibrated: bool = False) -> Path:
+  """Resolve a trajectory path. With calibrated=True, requires trajectories/calibrated/<task>."""
   p = Path(task)
+  repo_root = Path(__file__).resolve().parents[1]
+  if calibrated:
+    cand = repo_root / 'trajectories' / 'calibrated' / p.name
+    if cand.exists():
+      return cand
+    raise FileNotFoundError(
+        f'Calibrated task file not found: {cand} (run hardware/calibrate_bench.py first)'
+    )
   if p.exists():
     return p
-  repo_root = Path(__file__).resolve().parents[1]
   if p.name == task:
     for sub in ('simulation', 'combined'):
       cand = repo_root / 'trajectories' / sub / task
       if cand.exists():
         return cand
   raise FileNotFoundError(
-      f'Task file not found: {task!r} (searched exact path, trajectories/combined/, trajectories/simulation/)'
+      f'Task file not found: {task!r} (searched exact path, trajectories/simulation/, trajectories/combined/)'
   )
 
 
@@ -392,6 +399,7 @@ def main(argv: list[str] | None = None) -> int:
   ap.add_argument('--arm-only', action='store_true', help='Only connect/command UR5 (skip orca_core)')
   ap.add_argument('--hand-only', action='store_true', help='Only connect/command ORCA Hand via orca_core (skip UR5)')
   ap.add_argument('--offline', action='store_true', help='Offline dry-run: validate waypoints/ROM/preset with zero TCP/USB connections')
+  ap.add_argument('--calibrated', action='store_true', help='Load bench-calibrated trajectory from trajectories/calibrated/')
   mode = ap.add_mutually_exclusive_group()
   mode.add_argument('--dry-run', action='store_true', help='Read-only check: connect, compare live state, ZERO motion (default)')
   mode.add_argument('--step-by-step', action='store_true', help='Prompt before EVERY waypoint (recommended for bringup)')
@@ -403,7 +411,7 @@ def main(argv: list[str] | None = None) -> int:
   elif not (args.dry_run or args.step_by_step or args.run):
     args.dry_run = True
 
-  task_path = resolve_task_path(args.task)
+  task_path = resolve_task_path(args.task, calibrated=args.calibrated)
   wps: list[dict[str, Any]] = json.loads(task_path.read_text(encoding='utf-8'))
   errors = validate_waypoints(wps)
   cur_limit = _infer_preset(task_path, args.max_current_ma)

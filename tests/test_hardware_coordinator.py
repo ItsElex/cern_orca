@@ -65,6 +65,19 @@ class HardwareCoordinatorTest(unittest.TestCase):
     self.assertEqual(coord.resolve_task_path('waypoints_rj45_frontal.json').parent.name, 'simulation')
     with self.assertRaises(FileNotFoundError):
       coord.resolve_task_path('waypoints_does_not_exist.json')
+    with self.assertRaises(FileNotFoundError):
+      coord.resolve_task_path('waypoints_does_not_exist.json', calibrated=True)
+
+    # --calibrated resolves strictly to trajectories/calibrated/<name>
+    import tempfile
+    with tempfile.TemporaryDirectory() as tmp:
+      cal_dir = Path(tmp) / 'trajectories' / 'calibrated'
+      cal_dir.mkdir(parents=True)
+      sample = cal_dir / 'waypoints_bottle.json'
+      sample.write_text('[]', encoding='utf-8')
+      fake_file = Path(tmp) / 'hardware' / 'crf_orca_coordinator.py'
+      with patch.object(coord, '__file__', str(fake_file)):
+        self.assertEqual(coord.resolve_task_path('waypoints_bottle.json', calibrated=True), sample)
 
   def test_validate_waypoints_catches_bad_arm_and_rom(self):
     self.assertTrue(coord.validate_waypoints([]))
