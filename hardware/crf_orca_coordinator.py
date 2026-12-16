@@ -477,8 +477,8 @@ def main(argv: list[str] | None = None) -> int:
         ans = input(f'\n[{i}/{len(wps)}] {nm} (q_deg={q_deg}) -> [Enter]=go, [s]=softStop, [q]=quit: ').strip().lower()
         if ans == 's':
           if ur5: ur5.soft_stop()
-          print('Sent softStop.')
-          continue
+          print('Sent softStop — aborting sequence.')
+          break
         if ans == 'q':
           print('Aborted by user.')
           break
