@@ -280,7 +280,7 @@ def main(argv: list[str] | None = None) -> int:
           while viewer.is_running():
             with cell.wb.lock:
               viewer.sync()
-            time.sleep(1.0 / 30.0)
+            time.sleep(1.0 / 60.0)
       else:
         threading.Event().wait()
     except KeyboardInterrupt:

@@ -181,6 +181,28 @@ class HardwareCoordinatorTest(unittest.TestCase):
     self.assertEqual(rc, 0, buf.getvalue())
     mock_crf_cls.assert_called_once_with(host='127.0.0.1', port=9001)
 
+  def test_continuous_mode_and_guardrail(self):
+    # --continuous without --run must fail argparse guardrail
+    with self.assertRaises(SystemExit):
+      coord.main(['--task', 'waypoints_thumbs_up.json', '--step-by-step', '--continuous'])
+
+    fake_ur5 = MagicMock()
+    fake_ur5.get_joint_positions.return_value = [0.0] * 6
+    fake_orca = MagicMock()
+    fake_orca.get_summary.return_value = ''
+    buf = io.StringIO()
+    with (
+        patch.object(coord, 'DirectUr5Client', return_value=fake_ur5),
+        patch.object(coord, 'OrcaHandBridge', return_value=fake_orca),
+        patch.object(coord.time, 'sleep') as mock_sleep,
+        redirect_stdout(buf),
+    ):
+      rc = coord.main(['--task', 'waypoints_thumbs_up.json', '--run', '--continuous', '--speed-scale', '0.4'])
+    self.assertEqual(rc, 0, buf.getvalue())
+    self.assertEqual(fake_ur5.move_joints.call_count, 5)
+    self.assertEqual(fake_orca.command_hand_rad.call_count, 5)
+    mock_sleep.assert_not_called()
+
 
 if __name__ == '__main__':
   unittest.main()

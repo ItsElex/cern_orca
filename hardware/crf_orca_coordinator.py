@@ -404,6 +404,8 @@ def main(argv: list[str] | None = None) -> int:
   ap.add_argument('--hand-only', action='store_true', help='Only connect/command ORCA Hand via orca_core (skip UR5)')
   ap.add_argument('--offline', action='store_true', help='Offline dry-run: validate waypoints/ROM/preset with zero TCP/USB connections')
   ap.add_argument('--calibrated', action='store_true', help='Load bench-calibrated trajectory from trajectories/calibrated/')
+  ap.add_argument('--continuous', action='store_true',
+                  help='Coordinated arm+hand motion without inter-waypoint pauses (use with --run only after safe bring-up)')
   mode = ap.add_mutually_exclusive_group()
   mode.add_argument('--dry-run', action='store_true', help='Read-only check: connect, compare live state, ZERO motion (default)')
   mode.add_argument('--step-by-step', action='store_true', help='Prompt before EVERY waypoint (recommended for bringup)')
@@ -414,6 +416,9 @@ def main(argv: list[str] | None = None) -> int:
     args.dry_run = True
   elif not (args.dry_run or args.step_by_step or args.run):
     args.dry_run = True
+
+  if args.continuous and not args.run:
+    ap.error('--continuous can only be used with --run (after verifying safe --step-by-step bring-up)')
 
   task_path = resolve_task_path(args.task, calibrated=args.calibrated)
   wps: list[dict[str, Any]] = json.loads(task_path.read_text(encoding='utf-8'))
@@ -496,14 +501,31 @@ def main(argv: list[str] | None = None) -> int:
           break
 
       print(f'-> [{i}/{len(wps)}] {nm} (dur={dur:.2f}s)')
-      # Move arm first & verify PID position error <= 0.005 rad before closing hand on fixtures
-      if ur5 is not None:
+      if args.continuous and ur5 is not None and orca is not None and 'hand' in w:
+        # Smooth production mode: command arm and hand concurrently with no extra dwell
+        import threading
+        errs: list[Exception] = []
+        def _run_hand(hand_cmd=w['hand']):
+          try:
+            orca.command_hand_rad(hand_cmd)
+          except Exception as exc:
+            errs.append(exc)
+        t_hand = threading.Thread(target=_run_hand, daemon=True)
+        t_hand.start()
         ur5.move_joints(q_arm)
-      if orca is not None and 'hand' in w:
-        orca.command_hand_rad(w['hand'])
-        time.sleep(min(1.5, max(0.25, dur)))
-      elif ur5 is None:
-        time.sleep(dur)
+        t_hand.join()
+        if errs:
+          raise errs[0]
+      else:
+        # Safety-first bring-up mode: move arm & verify PID <= 0.005 rad before closing hand
+        if ur5 is not None:
+          ur5.move_joints(q_arm)
+        if orca is not None and 'hand' in w:
+          orca.command_hand_rad(w['hand'])
+          if not args.continuous:
+            time.sleep(min(1.5, max(0.25, dur)))
+        elif ur5 is None and not args.continuous:
+          time.sleep(dur)
       if orca is not None:
         print('  ', orca.get_summary())
 
