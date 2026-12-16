@@ -254,12 +254,22 @@ def main(argv: list[str] | None = None) -> int:
   ap.add_argument('--host', default='127.0.0.1')
   ap.add_argument('--arm-port', type=int, default=9001)
   ap.add_argument('--hand-port', type=int, default=9002)
+  ap.add_argument('--view', action='store_true', help='Open live 3D MuJoCo passive viewer while CRF servers run')
   args = ap.parse_args(argv)
 
   with VirtualCrfWorkbench(host=args.host, arm_port=args.arm_port, hand_port=args.hand_port) as cell:
     print(f'Virtual CRF Workbench ready | Arm={args.host}:{cell.arm_port} | ORCA Hand={args.host}:{cell.hand_port}', flush=True)
     try:
-      threading.Event().wait()
+      if args.view:
+        import time
+        import mujoco.viewer
+        with mujoco.viewer.launch_passive(cell.wb.model, cell.wb.data) as viewer:
+          while viewer.is_running():
+            with cell.wb.lock:
+              viewer.sync()
+            time.sleep(1.0 / 30.0)
+      else:
+        threading.Event().wait()
     except KeyboardInterrupt:
       print('\nShutting down Virtual CRF Workbench.')
   return 0
