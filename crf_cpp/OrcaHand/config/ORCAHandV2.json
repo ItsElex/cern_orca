@@ -1,0 +1,42 @@
+{
+  "name": "ORCAHandV2.1-right",
+  "protocol_version": 2.0,
+  "port": "/dev/ttyUSB0",
+  "baudrate": 3000000,
+  "calibrated": false,
+  "position_ticks_per_rev": 4096,
+  "max_current_ma": 880.0,
+  "default_current_ma": 300.0,
+  "control_table": {
+    "OperatingMode": 11,
+    "TorqueEnable": 64,
+    "GoalCurrent": 102,
+    "GoalPosition": 116,
+    "PresentCurrent": 126,
+    "PresentPosition": 132
+  },
+  "operating_modes": {
+    "fingers": 5,
+    "wrist": 4
+  },
+  "flipped_abduction": ["index_abd", "middle_abd", "ring_abd", "pinky_abd"],
+  "joints": [
+    {"name": "wrist",      "id": 1,  "motor": "XC430-T240BB-T", "rom_deg": [-64.46, 38.51],  "motor_travel_deg": 156.18, "motor_zero_tick": 0, "motor_dir": 1, "grasp_open_deg": 0.0, "grasp_closed_deg": 0.0},
+    {"name": "thumb_cmc",  "id": 17, "motor": "XC330-T288-T",   "rom_deg": [-40.86, 29.43],  "motor_travel_deg": 59.0,   "motor_zero_tick": 0, "motor_dir": 1, "grasp_open_deg": 0.0, "grasp_closed_deg": 0.0},
+    {"name": "thumb_abd",  "id": 14, "motor": "XC330-T288-T",   "rom_deg": [-14.72, 53.97],  "motor_travel_deg": 56.0,   "motor_zero_tick": 0, "motor_dir": 1, "grasp_open_deg": 0.0, "grasp_closed_deg": 40.0},
+    {"name": "thumb_mcp",  "id": 15, "motor": "XC330-T288-T",   "rom_deg": [-21.26, 103.93], "motor_travel_deg": 115.0,  "motor_zero_tick": 0, "motor_dir": 1, "grasp_open_deg": 0.0, "grasp_closed_deg": 90.0},
+    {"name": "thumb_dip",  "id": 16, "motor": "XC330-T288-T",   "rom_deg": [-12.57, 106.29], "motor_travel_deg": 99.0,   "motor_zero_tick": 0, "motor_dir": 1, "grasp_open_deg": 0.0, "grasp_closed_deg": 90.0},
+    {"name": "index_abd",  "id": 4,  "motor": "XC330-T288-T",   "rom_deg": [-22.07, 28.64],  "motor_travel_deg": 43.0,   "motor_zero_tick": 0, "motor_dir": 1, "grasp_open_deg": 0.0, "grasp_closed_deg": 0.0},
+    {"name": "index_mcp",  "id": 3,  "motor": "XC330-T288-T",   "rom_deg": [-22.75, 103.69], "motor_travel_deg": 122.0,  "motor_zero_tick": 0, "motor_dir": 1, "grasp_open_deg": 0.0, "grasp_closed_deg": 90.0},
+    {"name": "index_pip",  "id": 2,  "motor": "XC330-T288-T",   "rom_deg": [-9.01, 106.43],  "motor_travel_deg": 100.0,  "motor_zero_tick": 0, "motor_dir": 1, "grasp_open_deg": 0.0, "grasp_closed_deg": 90.0},
+    {"name": "middle_abd", "id": 5,  "motor": "XC330-T288-T",   "rom_deg": [-28.6, 24.72],   "motor_travel_deg": 45.0,   "motor_zero_tick": 0, "motor_dir": 1, "grasp_open_deg": 0.0, "grasp_closed_deg": 0.0},
+    {"name": "middle_mcp", "id": 10, "motor": "XC330-T288-T",   "rom_deg": [-24.91, 100.0],  "motor_travel_deg": 129.0,  "motor_zero_tick": 0, "motor_dir": 1, "grasp_open_deg": 0.0, "grasp_closed_deg": 90.0},
+    {"name": "middle_pip", "id": 9,  "motor": "XC330-T288-T",   "rom_deg": [-12.5, 106.93],  "motor_travel_deg": 101.0,  "motor_zero_tick": 0, "motor_dir": 1, "grasp_open_deg": 0.0, "grasp_closed_deg": 90.0},
+    {"name": "ring_abd",   "id": 6,  "motor": "XC330-T288-T",   "rom_deg": [-27.31, 21.48],  "motor_travel_deg": 44.0,   "motor_zero_tick": 0, "motor_dir": 1, "grasp_open_deg": 0.0, "grasp_closed_deg": 0.0},
+    {"name": "ring_mcp",   "id": 7,  "motor": "XC330-T288-T",   "rom_deg": [-23.74, 101.55], "motor_travel_deg": 128.0,  "motor_zero_tick": 0, "motor_dir": 1, "grasp_open_deg": 0.0, "grasp_closed_deg": 90.0},
+    {"name": "ring_pip",   "id": 8,  "motor": "XC330-T288-T",   "rom_deg": [-12.8, 104.21],  "motor_travel_deg": 101.0,  "motor_zero_tick": 0, "motor_dir": 1, "grasp_open_deg": 0.0, "grasp_closed_deg": 90.0},
+    {"name": "pinky_abd",  "id": 13, "motor": "XC330-T288-T",   "rom_deg": [-30.86, 27.76],  "motor_travel_deg": 50.0,   "motor_zero_tick": 0, "motor_dir": 1, "grasp_open_deg": 0.0, "grasp_closed_deg": 0.0},
+    {"name": "pinky_mcp",  "id": 12, "motor": "XC330-T288-T",   "rom_deg": [-21.4, 100.76],  "motor_travel_deg": 110.0,  "motor_zero_tick": 0, "motor_dir": 1, "grasp_open_deg": 0.0, "grasp_closed_deg": 90.0},
+    {"name": "pinky_pip",  "id": 11, "motor": "XC330-T288-T",   "rom_deg": [-12.62, 108.4],  "motor_travel_deg": 97.0,   "motor_zero_tick": 0, "motor_dir": 1, "grasp_open_deg": 0.0, "grasp_closed_deg": 90.0}
+  ]
+}
