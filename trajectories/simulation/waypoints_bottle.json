@@ -95,12 +95,12 @@
   {
     "name": "Position palm",
     "q_arm": [
-      1.9247091635558182,
-      -1.8478415524456393,
-      2.4043789094056396,
-      -0.5421041786469472,
-      0.35372525334287436,
-      4.668848878915365
+      1.9191445474723487,
+      -1.8572510316519437,
+      2.4104543611512357,
+      -0.5385491055464603,
+      0.3481612266082607,
+      4.668613485824658
     ],
     "hand": {
       "wrist": 0.0,
@@ -126,12 +126,12 @@
   {
     "name": "Wrap bottle",
     "q_arm": [
-      1.9247091635558182,
-      -1.8478415524456393,
-      2.4043789094056396,
-      -0.5421041786469472,
-      0.35372525334287436,
-      4.668848878915365
+      1.9191445474723487,
+      -1.8572510316519437,
+      2.4104543611512357,
+      -0.5385491055464603,
+      0.3481612266082607,
+      4.668613485824658
     ],
     "hand": {
       "wrist": 0.0,
@@ -143,14 +143,14 @@
       "index_mcp": -0.25,
       "index_pip": 0.05,
       "middle_abd": 0.023,
-      "middle_mcp": 1.39,
-      "middle_pip": 1.57,
+      "middle_mcp": 1.45,
+      "middle_pip": 1.6300000000000001,
       "ring_abd": 0.003,
-      "ring_mcp": 1.41,
-      "ring_pip": 1.59,
+      "ring_mcp": 1.47,
+      "ring_pip": 1.6500000000000001,
       "pinky_abd": 0.111,
-      "pinky_mcp": 1.45,
-      "pinky_pip": 1.61
+      "pinky_mcp": 1.51,
+      "pinky_pip": 1.6700000000000002
     },
     "duration": 0.75
   },
@@ -174,14 +174,14 @@
       "index_mcp": -0.25,
       "index_pip": 0.05,
       "middle_abd": 0.023,
-      "middle_mcp": 1.22,
-      "middle_pip": 1.57,
+      "middle_mcp": 1.28,
+      "middle_pip": 1.6300000000000001,
       "ring_abd": 0.003,
-      "ring_mcp": 1.41,
-      "ring_pip": 1.59,
+      "ring_mcp": 1.47,
+      "ring_pip": 1.6500000000000001,
       "pinky_abd": 0.053,
-      "pinky_mcp": 1.45,
-      "pinky_pip": 1.61
+      "pinky_mcp": 1.51,
+      "pinky_pip": 1.6700000000000002
     },
     "duration": 0.862
   },
@@ -205,14 +205,14 @@
       "index_mcp": -0.25,
       "index_pip": 0.05,
       "middle_abd": 0.023,
-      "middle_mcp": 1.22,
-      "middle_pip": 1.57,
+      "middle_mcp": 1.28,
+      "middle_pip": 1.6300000000000001,
       "ring_abd": 0.003,
-      "ring_mcp": 1.41,
-      "ring_pip": 1.59,
+      "ring_mcp": 1.47,
+      "ring_pip": 1.6500000000000001,
       "pinky_abd": 0.053,
-      "pinky_mcp": 1.45,
-      "pinky_pip": 1.61
+      "pinky_mcp": 1.51,
+      "pinky_pip": 1.6700000000000002
     },
     "duration": 0.288
   },
@@ -237,14 +237,14 @@
       "index_mcp": 0.38009081044440746,
       "index_pip": 1.7119739736279824,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.27,
+      "middle_pip": 1.62,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.46,
+      "ring_pip": 1.6400000000000001,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.5,
+      "pinky_pip": 1.6600000000000001
     }
   },
   {
@@ -268,14 +268,14 @@
       "index_mcp": 0.6366884372698165,
       "index_pip": 1.7822925418056828,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.27,
+      "middle_pip": 1.62,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.46,
+      "ring_pip": 1.6400000000000001,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.5,
+      "pinky_pip": 1.6600000000000001
     }
   },
   {
@@ -299,14 +299,14 @@
       "index_mcp": 0.9657557567741827,
       "index_pip": 1.4098086940949754,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.27,
+      "middle_pip": 1.62,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.46,
+      "ring_pip": 1.6400000000000001,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.5,
+      "pinky_pip": 1.6600000000000001
     }
   },
   {
@@ -330,14 +330,14 @@
       "index_mcp": 1.359303828827284,
       "index_pip": 1.133512520081552,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.27,
+      "middle_pip": 1.62,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.46,
+      "ring_pip": 1.6400000000000001,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.5,
+      "pinky_pip": 1.6600000000000001
     }
   },
   {
@@ -361,14 +361,14 @@
       "index_mcp": 1.359303828827284,
       "index_pip": 0.42,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.27,
+      "middle_pip": 1.62,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.46,
+      "ring_pip": 1.6400000000000001,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.5,
+      "pinky_pip": 1.6600000000000001
     }
   },
   {
@@ -392,14 +392,14 @@
       "index_mcp": 0.25,
       "index_pip": 0.42,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.27,
+      "middle_pip": 1.62,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.46,
+      "ring_pip": 1.6400000000000001,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.5,
+      "pinky_pip": 1.6600000000000001
     }
   },
   {
@@ -423,14 +423,14 @@
       "index_mcp": 0.25,
       "index_pip": 0.5,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.27,
+      "middle_pip": 1.62,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.46,
+      "ring_pip": 1.6400000000000001,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.5,
+      "pinky_pip": 1.6600000000000001
     }
   },
   {
@@ -454,14 +454,14 @@
       "index_mcp": 0.31920210312232483,
       "index_pip": 1.7605158043496927,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.27,
+      "middle_pip": 1.62,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.46,
+      "ring_pip": 1.6400000000000001,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.5,
+      "pinky_pip": 1.6600000000000001
     }
   },
   {
@@ -485,14 +485,14 @@
       "index_mcp": 0.5871389891088434,
       "index_pip": 1.8280238327837803,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.27,
+      "middle_pip": 1.62,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.46,
+      "ring_pip": 1.6400000000000001,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.5,
+      "pinky_pip": 1.6600000000000001
     }
   },
   {
@@ -516,14 +516,14 @@
       "index_mcp": 0.9191177955045857,
       "index_pip": 1.4469542020968835,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.27,
+      "middle_pip": 1.62,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.46,
+      "ring_pip": 1.6400000000000001,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.5,
+      "pinky_pip": 1.6600000000000001
     }
   },
   {
@@ -547,14 +547,14 @@
       "index_mcp": 1.3233474784523869,
       "index_pip": 1.1694540000589044,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.27,
+      "middle_pip": 1.62,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.46,
+      "ring_pip": 1.6400000000000001,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.5,
+      "pinky_pip": 1.6600000000000001
     }
   },
   {
@@ -578,14 +578,14 @@
       "index_mcp": 1.3233474784523869,
       "index_pip": 0.42,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.27,
+      "middle_pip": 1.62,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.46,
+      "ring_pip": 1.6400000000000001,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.5,
+      "pinky_pip": 1.6600000000000001
     }
   },
   {
@@ -609,14 +609,14 @@
       "index_mcp": 0.25,
       "index_pip": 0.42,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.27,
+      "middle_pip": 1.62,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.46,
+      "ring_pip": 1.6400000000000001,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.5,
+      "pinky_pip": 1.6600000000000001
     }
   },
   {
@@ -640,14 +640,14 @@
       "index_mcp": 0.25,
       "index_pip": 0.5,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.27,
+      "middle_pip": 1.62,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.46,
+      "ring_pip": 1.6400000000000001,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.5,
+      "pinky_pip": 1.6600000000000001
     }
   },
   {
@@ -671,14 +671,14 @@
       "index_mcp": 0.2661797233029768,
       "index_pip": 1.7991831720176712,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.27,
+      "middle_pip": 1.62,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.46,
+      "ring_pip": 1.6400000000000001,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.5,
+      "pinky_pip": 1.6600000000000001
     }
   },
   {
@@ -702,14 +702,14 @@
       "index_mcp": 0.5572758279256502,
       "index_pip": 1.8488098233450734,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.27,
+      "middle_pip": 1.62,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.46,
+      "ring_pip": 1.6400000000000001,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.5,
+      "pinky_pip": 1.6600000000000001
     }
   },
   {
@@ -733,14 +733,14 @@
       "index_mcp": 0.8780270214294194,
       "index_pip": 1.4729289468051192,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.27,
+      "middle_pip": 1.62,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.46,
+      "ring_pip": 1.6400000000000001,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.5,
+      "pinky_pip": 1.6600000000000001
     }
   },
   {
@@ -764,14 +764,14 @@
       "index_mcp": 1.2943891453066585,
       "index_pip": 1.1848394014105672,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.27,
+      "middle_pip": 1.62,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.46,
+      "ring_pip": 1.6400000000000001,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.5,
+      "pinky_pip": 1.6600000000000001
     }
   },
   {
@@ -795,14 +795,14 @@
       "index_mcp": 1.2943891453066585,
       "index_pip": 0.42,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.27,
+      "middle_pip": 1.62,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.46,
+      "ring_pip": 1.6400000000000001,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.5,
+      "pinky_pip": 1.6600000000000001
     }
   },
   {
@@ -826,14 +826,14 @@
       "index_mcp": 0.25,
       "index_pip": 0.42,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.27,
+      "middle_pip": 1.62,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.46,
+      "ring_pip": 1.6400000000000001,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.5,
+      "pinky_pip": 1.6600000000000001
     }
   },
   {
@@ -857,14 +857,14 @@
       "index_mcp": 0.25,
       "index_pip": 0.5,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.27,
+      "middle_pip": 1.62,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.46,
+      "ring_pip": 1.6400000000000001,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.5,
+      "pinky_pip": 1.6600000000000001
     }
   },
   {
@@ -888,14 +888,14 @@
       "index_mcp": 0.2018876185971418,
       "index_pip": 1.8200003406996554,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.27,
+      "middle_pip": 1.62,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.46,
+      "ring_pip": 1.6400000000000001,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.5,
+      "pinky_pip": 1.6600000000000001
     }
   },
   {
@@ -919,14 +919,14 @@
       "index_mcp": 0.4994199793340303,
       "index_pip": 1.8488098233450734,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.27,
+      "middle_pip": 1.62,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.46,
+      "ring_pip": 1.6400000000000001,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.5,
+      "pinky_pip": 1.6600000000000001
     }
   },
   {
@@ -950,14 +950,14 @@
       "index_mcp": 0.8238727874431451,
       "index_pip": 1.4896997842097897,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.27,
+      "middle_pip": 1.62,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.46,
+      "ring_pip": 1.6400000000000001,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.5,
+      "pinky_pip": 1.6600000000000001
     }
   },
   {
@@ -981,14 +981,14 @@
       "index_mcp": 1.2413155459846146,
       "index_pip": 1.2056750253504431,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.27,
+      "middle_pip": 1.62,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.46,
+      "ring_pip": 1.6400000000000001,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.5,
+      "pinky_pip": 1.6600000000000001
     }
   },
   {
@@ -1012,14 +1012,14 @@
       "index_mcp": 1.2413155459846146,
       "index_pip": 0.42,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.27,
+      "middle_pip": 1.62,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.46,
+      "ring_pip": 1.6400000000000001,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.5,
+      "pinky_pip": 1.6600000000000001
     }
   },
   {
@@ -1043,14 +1043,14 @@
       "index_mcp": 0.25,
       "index_pip": 0.42,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.27,
+      "middle_pip": 1.62,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.46,
+      "ring_pip": 1.6400000000000001,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.5,
+      "pinky_pip": 1.6600000000000001
     }
   },
   {
@@ -1074,14 +1074,14 @@
       "index_mcp": 0.25,
       "index_pip": 0.5,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.27,
+      "middle_pip": 1.62,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.46,
+      "ring_pip": 1.6400000000000001,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.5,
+      "pinky_pip": 1.6600000000000001
     }
   },
   {
@@ -1105,14 +1105,14 @@
       "index_mcp": 0.1612579949997219,
       "index_pip": 1.8488098233450734,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.27,
+      "middle_pip": 1.62,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.46,
+      "ring_pip": 1.6400000000000001,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.5,
+      "pinky_pip": 1.6600000000000001
     }
   },
   {
@@ -1136,14 +1136,14 @@
       "index_mcp": 0.48398084068253966,
       "index_pip": 1.8488098233450734,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.27,
+      "middle_pip": 1.62,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.46,
+      "ring_pip": 1.6400000000000001,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.5,
+      "pinky_pip": 1.6600000000000001
     }
   },
   {
@@ -1167,14 +1167,14 @@
       "index_mcp": 0.7904816870791499,
       "index_pip": 1.5078043610043903,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.27,
+      "middle_pip": 1.62,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.46,
+      "ring_pip": 1.6400000000000001,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.5,
+      "pinky_pip": 1.6600000000000001
     }
   },
   {
@@ -1198,14 +1198,14 @@
       "index_mcp": 1.2132255461035228,
       "index_pip": 1.2161178007751703,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.27,
+      "middle_pip": 1.62,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.46,
+      "ring_pip": 1.6400000000000001,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.5,
+      "pinky_pip": 1.6600000000000001
     }
   },
   {
@@ -1229,14 +1229,14 @@
       "index_mcp": 1.2132255461035228,
       "index_pip": 0.42,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.27,
+      "middle_pip": 1.62,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.46,
+      "ring_pip": 1.6400000000000001,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.5,
+      "pinky_pip": 1.6600000000000001
     }
   },
   {
@@ -1260,14 +1260,14 @@
       "index_mcp": 0.25,
       "index_pip": 0.42,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.27,
+      "middle_pip": 1.62,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.46,
+      "ring_pip": 1.6400000000000001,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.5,
+      "pinky_pip": 1.6600000000000001
     }
   },
   {
@@ -1291,14 +1291,14 @@
       "index_mcp": 0.25,
       "index_pip": 0.5,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.27,
+      "middle_pip": 1.62,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.46,
+      "ring_pip": 1.6400000000000001,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.5,
+      "pinky_pip": 1.6600000000000001
     }
   },
   {
@@ -1322,14 +1322,14 @@
       "index_mcp": 0.10320313480892603,
       "index_pip": 1.8488098233450734,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.27,
+      "middle_pip": 1.62,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.46,
+      "ring_pip": 1.6400000000000001,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.5,
+      "pinky_pip": 1.6600000000000001
     }
   },
   {
@@ -1353,14 +1353,14 @@
       "index_mcp": 0.44657262449307067,
       "index_pip": 1.8488098233450734,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.27,
+      "middle_pip": 1.62,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.46,
+      "ring_pip": 1.6400000000000001,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.5,
+      "pinky_pip": 1.6600000000000001
     }
   },
   {
@@ -1384,14 +1384,14 @@
       "index_mcp": 0.7448306786904274,
       "index_pip": 1.5360897875684476,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.27,
+      "middle_pip": 1.62,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.46,
+      "ring_pip": 1.6400000000000001,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.5,
+      "pinky_pip": 1.6600000000000001
     }
   },
   {
@@ -1415,14 +1415,14 @@
       "index_mcp": 1.1302392786795064,
       "index_pip": 1.2726333317216725,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.27,
+      "middle_pip": 1.62,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.46,
+      "ring_pip": 1.6400000000000001,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.5,
+      "pinky_pip": 1.6600000000000001
     }
   },
   {
@@ -1446,14 +1446,14 @@
       "index_mcp": 1.1302392786795064,
       "index_pip": 0.42,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.27,
+      "middle_pip": 1.62,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.46,
+      "ring_pip": 1.6400000000000001,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.5,
+      "pinky_pip": 1.6600000000000001
     }
   },
   {
@@ -1477,14 +1477,14 @@
       "index_mcp": 0.25,
       "index_pip": 0.42,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.27,
+      "middle_pip": 1.62,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.46,
+      "ring_pip": 1.6400000000000001,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.5,
+      "pinky_pip": 1.6600000000000001
     }
   },
   {
@@ -1508,14 +1508,14 @@
       "index_mcp": 0.25,
       "index_pip": 0.5,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.27,
+      "middle_pip": 1.62,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.46,
+      "ring_pip": 1.6400000000000001,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.5,
+      "pinky_pip": 1.6600000000000001
     }
   },
   {
@@ -1539,14 +1539,14 @@
       "index_mcp": 0.07826278989026922,
       "index_pip": 1.8488098233450734,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.27,
+      "middle_pip": 1.62,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.46,
+      "ring_pip": 1.6400000000000001,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.5,
+      "pinky_pip": 1.6600000000000001
     }
   },
   {
@@ -1570,14 +1570,14 @@
       "index_mcp": 0.4247821612629365,
       "index_pip": 1.8488098233450734,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.27,
+      "middle_pip": 1.62,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.46,
+      "ring_pip": 1.6400000000000001,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.5,
+      "pinky_pip": 1.6600000000000001
     }
   },
   {
@@ -1601,14 +1601,14 @@
       "index_mcp": 0.7070379730435632,
       "index_pip": 1.5702694768621663,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.27,
+      "middle_pip": 1.62,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.46,
+      "ring_pip": 1.6400000000000001,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.5,
+      "pinky_pip": 1.6600000000000001
     }
   },
   {
@@ -1632,14 +1632,14 @@
       "index_mcp": 1.0699259257368083,
       "index_pip": 1.3211980094357512,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.27,
+      "middle_pip": 1.62,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.46,
+      "ring_pip": 1.6400000000000001,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.5,
+      "pinky_pip": 1.6600000000000001
     }
   },
   {
@@ -1663,14 +1663,14 @@
       "index_mcp": 1.0699259257368083,
       "index_pip": 0.42,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.27,
+      "middle_pip": 1.62,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.46,
+      "ring_pip": 1.6400000000000001,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.5,
+      "pinky_pip": 1.6600000000000001
     }
   },
   {
@@ -1694,14 +1694,14 @@
       "index_mcp": 0.25,
       "index_pip": 0.42,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.27,
+      "middle_pip": 1.62,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.46,
+      "ring_pip": 1.6400000000000001,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.5,
+      "pinky_pip": 1.6600000000000001
     }
   },
   {
@@ -1725,14 +1725,14 @@
       "index_mcp": 0.25,
       "index_pip": 0.5,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.27,
+      "middle_pip": 1.62,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.46,
+      "ring_pip": 1.6400000000000001,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.5,
+      "pinky_pip": 1.6600000000000001
     }
   },
   {
@@ -1756,14 +1756,14 @@
       "index_mcp": 0.05696466400864885,
       "index_pip": 1.8488098233450734,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.27,
+      "middle_pip": 1.62,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.46,
+      "ring_pip": 1.6400000000000001,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.5,
+      "pinky_pip": 1.6600000000000001
     }
   },
   {
@@ -1787,14 +1787,14 @@
       "index_mcp": 0.40923426918080485,
       "index_pip": 1.8488098233450734,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.27,
+      "middle_pip": 1.62,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.46,
+      "ring_pip": 1.6400000000000001,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.5,
+      "pinky_pip": 1.6600000000000001
     }
   },
   {
@@ -1818,14 +1818,14 @@
       "index_mcp": 0.6802143507980767,
       "index_pip": 1.587501078152157,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.27,
+      "middle_pip": 1.62,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.46,
+      "ring_pip": 1.6400000000000001,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.5,
+      "pinky_pip": 1.6600000000000001
     }
   },
   {
@@ -1849,14 +1849,14 @@
       "index_mcp": 1.0093701913215418,
       "index_pip": 1.3526683920036862,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.27,
+      "middle_pip": 1.62,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.46,
+      "ring_pip": 1.6400000000000001,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.5,
+      "pinky_pip": 1.6600000000000001
     }
   },
   {
@@ -1880,14 +1880,14 @@
       "index_mcp": 1.0093701913215418,
       "index_pip": 0.42,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.27,
+      "middle_pip": 1.62,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.46,
+      "ring_pip": 1.6400000000000001,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.5,
+      "pinky_pip": 1.6600000000000001
     }
   },
   {
@@ -1911,14 +1911,14 @@
       "index_mcp": 0.25,
       "index_pip": 0.42,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.27,
+      "middle_pip": 1.62,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.46,
+      "ring_pip": 1.6400000000000001,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.5,
+      "pinky_pip": 1.6600000000000001
     }
   },
   {
@@ -1942,14 +1942,14 @@
       "index_mcp": 0.25,
       "index_pip": 0.5,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.27,
+      "middle_pip": 1.62,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.46,
+      "ring_pip": 1.6400000000000001,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.5,
+      "pinky_pip": 1.6600000000000001
     }
   },
   {
@@ -1973,14 +1973,14 @@
       "index_mcp": 0.03728390351560613,
       "index_pip": 1.8488098233450734,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.27,
+      "middle_pip": 1.62,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.46,
+      "ring_pip": 1.6400000000000001,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.5,
+      "pinky_pip": 1.6600000000000001
     }
   },
   {
@@ -2004,14 +2004,14 @@
       "index_mcp": 0.39165938433693537,
       "index_pip": 1.8488098233450734,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.27,
+      "middle_pip": 1.62,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.46,
+      "ring_pip": 1.6400000000000001,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.5,
+      "pinky_pip": 1.6600000000000001
     }
   },
   {
@@ -2035,14 +2035,14 @@
       "index_mcp": 0.6541952393369678,
       "index_pip": 1.6018333140572099,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.27,
+      "middle_pip": 1.62,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.46,
+      "ring_pip": 1.6400000000000001,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.5,
+      "pinky_pip": 1.6600000000000001
     }
   },
   {
@@ -2066,14 +2066,14 @@
       "index_mcp": 0.943461273481716,
       "index_pip": 1.3834716163894267,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.27,
+      "middle_pip": 1.62,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.46,
+      "ring_pip": 1.6400000000000001,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.5,
+      "pinky_pip": 1.6600000000000001
     }
   },
   {
@@ -2097,14 +2097,14 @@
       "index_mcp": 0.943461273481716,
       "index_pip": 0.42,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.27,
+      "middle_pip": 1.62,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.46,
+      "ring_pip": 1.6400000000000001,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.5,
+      "pinky_pip": 1.6600000000000001
     }
   },
   {
@@ -2128,14 +2128,14 @@
       "index_mcp": 0.25,
       "index_pip": 0.42,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.27,
+      "middle_pip": 1.62,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.46,
+      "ring_pip": 1.6400000000000001,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.5,
+      "pinky_pip": 1.6600000000000001
     }
   },
   {
@@ -2159,14 +2159,14 @@
       "index_mcp": 0.25,
       "index_pip": 0.5,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.27,
+      "middle_pip": 1.62,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.46,
+      "ring_pip": 1.6400000000000001,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.5,
+      "pinky_pip": 1.6600000000000001
     }
   },
   {
@@ -2190,14 +2190,14 @@
       "index_mcp": 0.020436340799129406,
       "index_pip": 1.8488098233450734,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.27,
+      "middle_pip": 1.62,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.46,
+      "ring_pip": 1.6400000000000001,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.5,
+      "pinky_pip": 1.6600000000000001
     }
   },
   {
@@ -2221,14 +2221,14 @@
       "index_mcp": 0.3760109273826015,
       "index_pip": 1.8488098233450734,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.27,
+      "middle_pip": 1.62,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.46,
+      "ring_pip": 1.6400000000000001,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.5,
+      "pinky_pip": 1.6600000000000001
     }
   },
   {
@@ -2252,14 +2252,14 @@
       "index_mcp": 0.6316445632836182,
       "index_pip": 1.6127336185975905,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.27,
+      "middle_pip": 1.62,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.46,
+      "ring_pip": 1.6400000000000001,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.5,
+      "pinky_pip": 1.6600000000000001
     }
   },
   {
@@ -2283,14 +2283,14 @@
       "index_mcp": 0.9061434678774338,
       "index_pip": 1.4055808435026922,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.27,
+      "middle_pip": 1.62,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.46,
+      "ring_pip": 1.6400000000000001,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.5,
+      "pinky_pip": 1.6600000000000001
     }
   },
   {
@@ -2314,14 +2314,14 @@
       "index_mcp": 0.9061434678774338,
       "index_pip": 0.42,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.27,
+      "middle_pip": 1.62,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.46,
+      "ring_pip": 1.6400000000000001,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.5,
+      "pinky_pip": 1.6600000000000001
     }
   },
   {
@@ -2345,14 +2345,14 @@
       "index_mcp": 0.25,
       "index_pip": 0.42,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.27,
+      "middle_pip": 1.62,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.46,
+      "ring_pip": 1.6400000000000001,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.5,
+      "pinky_pip": 1.6600000000000001
     }
   },
   {
@@ -2376,14 +2376,14 @@
       "index_mcp": 0.25,
       "index_pip": 0.5,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.27,
+      "middle_pip": 1.62,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.46,
+      "ring_pip": 1.6400000000000001,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.5,
+      "pinky_pip": 1.6600000000000001
     }
   },
   {
@@ -2407,14 +2407,14 @@
       "index_mcp": 0.020436340799129406,
       "index_pip": 1.8488098233450734,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.27,
+      "middle_pip": 1.62,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.46,
+      "ring_pip": 1.6400000000000001,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.5,
+      "pinky_pip": 1.6600000000000001
     }
   },
   {
@@ -2438,14 +2438,14 @@
       "index_mcp": 0.3760109273826015,
       "index_pip": 1.8488098233450734,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.27,
+      "middle_pip": 1.62,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.46,
+      "ring_pip": 1.6400000000000001,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.5,
+      "pinky_pip": 1.6600000000000001
     }
   },
   {
@@ -2469,14 +2469,14 @@
       "index_mcp": 0.6316445632836182,
       "index_pip": 1.6127336185975905,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.27,
+      "middle_pip": 1.62,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.46,
+      "ring_pip": 1.6400000000000001,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.5,
+      "pinky_pip": 1.6600000000000001
     }
   },
   {
@@ -2500,14 +2500,14 @@
       "index_mcp": 0.9061434678774338,
       "index_pip": 1.4055808435026922,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.27,
+      "middle_pip": 1.62,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.46,
+      "ring_pip": 1.6400000000000001,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.5,
+      "pinky_pip": 1.6600000000000001
     }
   },
   {
@@ -2531,14 +2531,14 @@
       "index_mcp": 0.9061434678774338,
       "index_pip": 0.42,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.27,
+      "middle_pip": 1.62,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.46,
+      "ring_pip": 1.6400000000000001,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.5,
+      "pinky_pip": 1.6600000000000001
     }
   },
   {
@@ -2562,14 +2562,14 @@
       "index_mcp": 0.25,
       "index_pip": 0.42,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.27,
+      "middle_pip": 1.62,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.46,
+      "ring_pip": 1.6400000000000001,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.5,
+      "pinky_pip": 1.6600000000000001
     }
   },
   {
@@ -2592,14 +2592,14 @@
       "index_mcp": -0.25,
       "index_pip": 0.05,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.27,
+      "middle_pip": 1.62,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.46,
+      "ring_pip": 1.6400000000000001,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.5,
+      "pinky_pip": 1.6600000000000001
     },
     "duration": 0.518
   },
@@ -2624,14 +2624,14 @@
       "index_mcp": -0.016960901660819788,
       "index_pip": 1.807158226767978,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.27,
+      "middle_pip": 1.62,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.46,
+      "ring_pip": 1.6400000000000001,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.5,
+      "pinky_pip": 1.6600000000000001
     }
   },
   {
@@ -2655,19 +2655,19 @@
       "index_mcp": 0.5726102881334229,
       "index_pip": 1.8488098233450734,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.27,
+      "middle_pip": 1.62,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.46,
+      "ring_pip": 1.6400000000000001,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.5,
+      "pinky_pip": 1.6600000000000001
     }
   },
   {
     "name": "Lift cap",
-    "duration": 0.65,
+    "duration": 0.42,
     "q_arm": [
       1.906312384773939,
       -1.9972037960057014,
@@ -2686,20 +2686,20 @@
       "index_mcp": 0.5393121454794501,
       "index_pip": 1.8488098233450734,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.27,
+      "middle_pip": 1.62,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.46,
+      "ring_pip": 1.6400000000000001,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.5,
+      "pinky_pip": 1.6600000000000001
     },
     "cap_event": "release"
   },
   {
     "name": "Move aside",
-    "duration": 0.632,
+    "duration": 0.4,
     "q_arm": [
       1.906312384773939,
       -1.9972037960057014,
@@ -2710,27 +2710,27 @@
     ],
     "hand": {
       "wrist": -0.00045369872536183515,
-      "thumb_cmc": -0.6247052995251291,
-      "thumb_abd": 0.5409264115751201,
-      "thumb_mcp": 0.5872275357054793,
-      "thumb_dip": 0.9014984843983046,
-      "index_abd": 0.3187649370253572,
-      "index_mcp": 0.5694453628941395,
-      "index_pip": 1.16888082899151,
+      "thumb_cmc": -0.628019007025422,
+      "thumb_abd": 0.5273023960848621,
+      "thumb_mcp": 0.5729708735375385,
+      "thumb_dip": 1.0904720599971,
+      "index_abd": 0.33030196289281716,
+      "index_mcp": 0.5634187194112017,
+      "index_pip": 1.3048666278622227,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.27,
+      "middle_pip": 1.62,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.46,
+      "ring_pip": 1.6400000000000001,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.5,
+      "pinky_pip": 1.6600000000000001
     }
   },
   {
     "name": "Hold cap",
-    "duration": 0.805,
+    "duration": 0.24,
     "q_arm": [
       1.906312384773939,
       -1.9972037960057014,
@@ -2741,27 +2741,27 @@
     ],
     "hand": {
       "wrist": -0.00045369872536183515,
-      "thumb_cmc": -0.6247052995251291,
-      "thumb_abd": 0.5409264115751201,
-      "thumb_mcp": 0.5872275357054793,
-      "thumb_dip": 0.9014984843983046,
-      "index_abd": 0.3187649370253572,
-      "index_mcp": 0.5694453628941395,
-      "index_pip": 1.16888082899151,
+      "thumb_cmc": -0.628019007025422,
+      "thumb_abd": 0.5273023960848621,
+      "thumb_mcp": 0.5729708735375385,
+      "thumb_dip": 1.0904720599971,
+      "index_abd": 0.33030196289281716,
+      "index_mcp": 0.5634187194112017,
+      "index_pip": 1.3048666278622227,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.27,
+      "middle_pip": 1.62,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.46,
+      "ring_pip": 1.6400000000000001,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.5,
+      "pinky_pip": 1.6600000000000001
     }
   },
   {
     "name": "Return cap",
-    "duration": 0.632,
+    "duration": 0.27,
     "q_arm": [
       1.906312384773939,
       -1.9972037960057014,
@@ -2772,27 +2772,27 @@
     ],
     "hand": {
       "wrist": -0.00045369872536183515,
-      "thumb_cmc": -0.633264070612929,
-      "thumb_abd": 0.24485626124631177,
-      "thumb_mcp": 0.9079971225654895,
-      "thumb_dip": 1.4301506025095974,
-      "index_abd": 0.37645006636265693,
-      "index_mcp": 0.5844912641945883,
-      "index_pip": 1.8488098233450734,
+      "thumb_cmc": -0.40225289189967356,
+      "thumb_abd": -0.050940830737219694,
+      "thumb_mcp": 1.304240373014255,
+      "thumb_dip": 1.101364314841937,
+      "index_abd": 0.19440211001170932,
+      "index_mcp": 0.6522929291757915,
+      "index_pip": 1.6693876627055135,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.27,
+      "middle_pip": 1.62,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.46,
+      "ring_pip": 1.6400000000000001,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.5,
+      "pinky_pip": 1.6600000000000001
     }
   },
   {
     "name": "Seat cap",
-    "duration": 0.8,
+    "duration": 0.2,
     "q_arm": [
       1.906312384773939,
       -1.9972037960057014,
@@ -2803,22 +2803,22 @@
     ],
     "hand": {
       "wrist": -0.00045369872536183515,
-      "thumb_cmc": -0.3656102114082789,
-      "thumb_abd": 7.378836582763726e-05,
-      "thumb_mcp": 0.8246284545913248,
-      "thumb_dip": 1.5457175555796798,
-      "index_abd": 0.3592128073636335,
-      "index_mcp": 0.5563714515453089,
-      "index_pip": 1.7883344559073846,
+      "thumb_cmc": -0.20327224108172848,
+      "thumb_abd": -0.03935381563039767,
+      "thumb_mcp": 1.0329141364583536,
+      "thumb_dip": 1.7232587356772493,
+      "index_abd": 0.2924899298362169,
+      "index_mcp": 0.6796579089992397,
+      "index_pip": 1.8488098233450734,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.27,
+      "middle_pip": 1.62,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.46,
+      "ring_pip": 1.6400000000000001,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.5,
+      "pinky_pip": 1.6600000000000001
     }
   },
   {
@@ -2842,14 +2842,14 @@
       "index_mcp": 0.30677748695702256,
       "index_pip": 1.8488098233450734,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.27,
+      "middle_pip": 1.62,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.46,
+      "ring_pip": 1.6400000000000001,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.5,
+      "pinky_pip": 1.6600000000000001
     },
     "cap_event": "seat"
   },
@@ -2873,14 +2873,14 @@
       "index_mcp": -0.25,
       "index_pip": 0.05,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.25,
+      "middle_pip": 1.6,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.44,
+      "ring_pip": 1.62,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.48,
+      "pinky_pip": 1.6400000000000001
     },
     "duration": 0.288
   },
@@ -2905,14 +2905,14 @@
       "index_mcp": 0.8375806751264094,
       "index_pip": 1.0870753126415527,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.25,
+      "middle_pip": 1.6,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.44,
+      "ring_pip": 1.62,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.48,
+      "pinky_pip": 1.6400000000000001
     }
   },
   {
@@ -2936,14 +2936,14 @@
       "index_mcp": 0.8410017210694216,
       "index_pip": 1.522375104664651,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.25,
+      "middle_pip": 1.6,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.44,
+      "ring_pip": 1.62,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.48,
+      "pinky_pip": 1.6400000000000001
     }
   },
   {
@@ -2967,14 +2967,14 @@
       "index_mcp": 0.7131402891487026,
       "index_pip": 1.649694932765387,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.25,
+      "middle_pip": 1.6,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.44,
+      "ring_pip": 1.62,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.48,
+      "pinky_pip": 1.6400000000000001
     }
   },
   {
@@ -2998,14 +2998,14 @@
       "index_mcp": 0.5913711650751758,
       "index_pip": 1.7886064009942102,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.25,
+      "middle_pip": 1.6,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.44,
+      "ring_pip": 1.62,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.48,
+      "pinky_pip": 1.6400000000000001
     }
   },
   {
@@ -3029,14 +3029,14 @@
       "index_mcp": 0.5140384408389026,
       "index_pip": 1.8488098233450734,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.25,
+      "middle_pip": 1.6,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.44,
+      "ring_pip": 1.62,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.48,
+      "pinky_pip": 1.6400000000000001
     }
   },
   {
@@ -3060,14 +3060,14 @@
       "index_mcp": 0.09390008854929699,
       "index_pip": 1.8488098233450734,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.25,
+      "middle_pip": 1.6,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.44,
+      "ring_pip": 1.62,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.48,
+      "pinky_pip": 1.6400000000000001
     }
   },
   {
@@ -3091,14 +3091,14 @@
       "index_mcp": 0.5174395946534017,
       "index_pip": 1.4199169212977223,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.25,
+      "middle_pip": 1.6,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.44,
+      "ring_pip": 1.62,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.48,
+      "pinky_pip": 1.6400000000000001
     }
   },
   {
@@ -3122,14 +3122,14 @@
       "index_mcp": 0.8929854319421626,
       "index_pip": 1.054089574571776,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.25,
+      "middle_pip": 1.6,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.44,
+      "ring_pip": 1.62,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.48,
+      "pinky_pip": 1.6400000000000001
     }
   },
   {
@@ -3153,14 +3153,14 @@
       "index_mcp": 0.8909988810909024,
       "index_pip": 1.5055662660028644,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.25,
+      "middle_pip": 1.6,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.44,
+      "ring_pip": 1.62,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.48,
+      "pinky_pip": 1.6400000000000001
     }
   },
   {
@@ -3184,14 +3184,14 @@
       "index_mcp": 0.7690010999335617,
       "index_pip": 1.6248873262936547,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.25,
+      "middle_pip": 1.6,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.44,
+      "ring_pip": 1.62,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.48,
+      "pinky_pip": 1.6400000000000001
     }
   },
   {
@@ -3215,14 +3215,14 @@
       "index_mcp": 0.6518754255375592,
       "index_pip": 1.7681317600756883,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.25,
+      "middle_pip": 1.6,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.44,
+      "ring_pip": 1.62,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.48,
+      "pinky_pip": 1.6400000000000001
     }
   },
   {
@@ -3246,14 +3246,14 @@
       "index_mcp": 0.5733120373483136,
       "index_pip": 1.8488098233450734,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.25,
+      "middle_pip": 1.6,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.44,
+      "ring_pip": 1.62,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.48,
+      "pinky_pip": 1.6400000000000001
     }
   },
   {
@@ -3277,14 +3277,14 @@
       "index_mcp": 0.15696818914997024,
       "index_pip": 1.8488098233450734,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.25,
+      "middle_pip": 1.6,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.44,
+      "ring_pip": 1.62,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.48,
+      "pinky_pip": 1.6400000000000001
     }
   },
   {
@@ -3308,14 +3308,14 @@
       "index_mcp": 0.5174395946534017,
       "index_pip": 1.4199169212977223,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.25,
+      "middle_pip": 1.6,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.44,
+      "ring_pip": 1.62,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.48,
+      "pinky_pip": 1.6400000000000001
     }
   },
   {
@@ -3339,14 +3339,14 @@
       "index_mcp": 0.8929854319421626,
       "index_pip": 1.054089574571776,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.25,
+      "middle_pip": 1.6,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.44,
+      "ring_pip": 1.62,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.48,
+      "pinky_pip": 1.6400000000000001
     }
   },
   {
@@ -3370,14 +3370,14 @@
       "index_mcp": 0.8909988810909024,
       "index_pip": 1.5055662660028644,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.25,
+      "middle_pip": 1.6,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.44,
+      "ring_pip": 1.62,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.48,
+      "pinky_pip": 1.6400000000000001
     }
   },
   {
@@ -3401,14 +3401,14 @@
       "index_mcp": 0.7690010999335617,
       "index_pip": 1.6248873262936547,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.25,
+      "middle_pip": 1.6,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.44,
+      "ring_pip": 1.62,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.48,
+      "pinky_pip": 1.6400000000000001
     }
   },
   {
@@ -3432,14 +3432,14 @@
       "index_mcp": 0.6518754255375592,
       "index_pip": 1.7681317600756883,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.25,
+      "middle_pip": 1.6,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.44,
+      "ring_pip": 1.62,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.48,
+      "pinky_pip": 1.6400000000000001
     }
   },
   {
@@ -3463,14 +3463,14 @@
       "index_mcp": 0.5733120373483136,
       "index_pip": 1.8488098233450734,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.25,
+      "middle_pip": 1.6,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.44,
+      "ring_pip": 1.62,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.48,
+      "pinky_pip": 1.6400000000000001
     }
   },
   {
@@ -3494,14 +3494,14 @@
       "index_mcp": 0.15696818914997024,
       "index_pip": 1.8488098233450734,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.25,
+      "middle_pip": 1.6,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.44,
+      "ring_pip": 1.62,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.48,
+      "pinky_pip": 1.6400000000000001
     }
   },
   {
@@ -3525,14 +3525,14 @@
       "index_mcp": 0.5174395946534017,
       "index_pip": 1.4199169212977223,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.25,
+      "middle_pip": 1.6,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.44,
+      "ring_pip": 1.62,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.48,
+      "pinky_pip": 1.6400000000000001
     }
   },
   {
@@ -3556,14 +3556,14 @@
       "index_mcp": 0.8929854319421626,
       "index_pip": 1.054089574571776,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.25,
+      "middle_pip": 1.6,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.44,
+      "ring_pip": 1.62,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.48,
+      "pinky_pip": 1.6400000000000001
     }
   },
   {
@@ -3587,14 +3587,14 @@
       "index_mcp": 0.8909988810909024,
       "index_pip": 1.5055662660028644,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.25,
+      "middle_pip": 1.6,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.44,
+      "ring_pip": 1.62,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.48,
+      "pinky_pip": 1.6400000000000001
     }
   },
   {
@@ -3618,14 +3618,14 @@
       "index_mcp": 0.7690010999335617,
       "index_pip": 1.6248873262936547,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.25,
+      "middle_pip": 1.6,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.44,
+      "ring_pip": 1.62,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.48,
+      "pinky_pip": 1.6400000000000001
     }
   },
   {
@@ -3649,14 +3649,14 @@
       "index_mcp": 0.6518754255375592,
       "index_pip": 1.7681317600756883,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.25,
+      "middle_pip": 1.6,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.44,
+      "ring_pip": 1.62,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.48,
+      "pinky_pip": 1.6400000000000001
     }
   },
   {
@@ -3680,14 +3680,14 @@
       "index_mcp": 0.5733120373483136,
       "index_pip": 1.8488098233450734,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.25,
+      "middle_pip": 1.6,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.44,
+      "ring_pip": 1.62,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.48,
+      "pinky_pip": 1.6400000000000001
     }
   },
   {
@@ -3711,14 +3711,14 @@
       "index_mcp": 0.15696818914997024,
       "index_pip": 1.8488098233450734,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.25,
+      "middle_pip": 1.6,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.44,
+      "ring_pip": 1.62,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.48,
+      "pinky_pip": 1.6400000000000001
     }
   },
   {
@@ -3742,14 +3742,14 @@
       "index_mcp": 0.5174395946534017,
       "index_pip": 1.4199169212977223,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.25,
+      "middle_pip": 1.6,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.44,
+      "ring_pip": 1.62,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.48,
+      "pinky_pip": 1.6400000000000001
     }
   },
   {
@@ -3773,14 +3773,14 @@
       "index_mcp": 0.8929854319421626,
       "index_pip": 1.054089574571776,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.25,
+      "middle_pip": 1.6,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.44,
+      "ring_pip": 1.62,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.48,
+      "pinky_pip": 1.6400000000000001
     }
   },
   {
@@ -3804,14 +3804,14 @@
       "index_mcp": 0.8909988810909024,
       "index_pip": 1.5055662660028644,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.25,
+      "middle_pip": 1.6,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.44,
+      "ring_pip": 1.62,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.48,
+      "pinky_pip": 1.6400000000000001
     }
   },
   {
@@ -3835,14 +3835,14 @@
       "index_mcp": 0.7690010999335617,
       "index_pip": 1.6248873262936547,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.25,
+      "middle_pip": 1.6,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.44,
+      "ring_pip": 1.62,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.48,
+      "pinky_pip": 1.6400000000000001
     }
   },
   {
@@ -3866,14 +3866,14 @@
       "index_mcp": 0.6518754255375592,
       "index_pip": 1.7681317600756883,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.25,
+      "middle_pip": 1.6,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.44,
+      "ring_pip": 1.62,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.48,
+      "pinky_pip": 1.6400000000000001
     }
   },
   {
@@ -3897,14 +3897,14 @@
       "index_mcp": 0.5733120373483136,
       "index_pip": 1.8488098233450734,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.25,
+      "middle_pip": 1.6,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.44,
+      "ring_pip": 1.62,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.48,
+      "pinky_pip": 1.6400000000000001
     }
   },
   {
@@ -3928,14 +3928,14 @@
       "index_mcp": 0.15696818914997024,
       "index_pip": 1.8488098233450734,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.25,
+      "middle_pip": 1.6,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.44,
+      "ring_pip": 1.62,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.48,
+      "pinky_pip": 1.6400000000000001
     }
   },
   {
@@ -3959,14 +3959,14 @@
       "index_mcp": 0.5174395946534017,
       "index_pip": 1.4199169212977223,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.25,
+      "middle_pip": 1.6,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.44,
+      "ring_pip": 1.62,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.48,
+      "pinky_pip": 1.6400000000000001
     }
   },
   {
@@ -3990,14 +3990,14 @@
       "index_mcp": 0.8929854319421626,
       "index_pip": 1.054089574571776,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.25,
+      "middle_pip": 1.6,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.44,
+      "ring_pip": 1.62,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.48,
+      "pinky_pip": 1.6400000000000001
     }
   },
   {
@@ -4021,14 +4021,14 @@
       "index_mcp": 0.8909988810909024,
       "index_pip": 1.5055662660028644,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.25,
+      "middle_pip": 1.6,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.44,
+      "ring_pip": 1.62,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.48,
+      "pinky_pip": 1.6400000000000001
     }
   },
   {
@@ -4052,14 +4052,14 @@
       "index_mcp": 0.7690010999335617,
       "index_pip": 1.6248873262936547,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.25,
+      "middle_pip": 1.6,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.44,
+      "ring_pip": 1.62,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.48,
+      "pinky_pip": 1.6400000000000001
     }
   },
   {
@@ -4083,14 +4083,14 @@
       "index_mcp": 0.6518754255375592,
       "index_pip": 1.7681317600756883,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.25,
+      "middle_pip": 1.6,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.44,
+      "ring_pip": 1.62,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.48,
+      "pinky_pip": 1.6400000000000001
     }
   },
   {
@@ -4114,14 +4114,14 @@
       "index_mcp": 0.5733120373483136,
       "index_pip": 1.8488098233450734,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.25,
+      "middle_pip": 1.6,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.44,
+      "ring_pip": 1.62,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.48,
+      "pinky_pip": 1.6400000000000001
     }
   },
   {
@@ -4145,14 +4145,14 @@
       "index_mcp": 0.15696818914997024,
       "index_pip": 1.8488098233450734,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.25,
+      "middle_pip": 1.6,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.44,
+      "ring_pip": 1.62,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.48,
+      "pinky_pip": 1.6400000000000001
     }
   },
   {
@@ -4176,14 +4176,14 @@
       "index_mcp": 0.5174395946534017,
       "index_pip": 1.4199169212977223,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.25,
+      "middle_pip": 1.6,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.44,
+      "ring_pip": 1.62,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.48,
+      "pinky_pip": 1.6400000000000001
     }
   },
   {
@@ -4207,14 +4207,14 @@
       "index_mcp": 0.8929854319421626,
       "index_pip": 1.054089574571776,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.25,
+      "middle_pip": 1.6,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.44,
+      "ring_pip": 1.62,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.48,
+      "pinky_pip": 1.6400000000000001
     }
   },
   {
@@ -4238,14 +4238,14 @@
       "index_mcp": 0.8909988810909024,
       "index_pip": 1.5055662660028644,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.25,
+      "middle_pip": 1.6,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.44,
+      "ring_pip": 1.62,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.48,
+      "pinky_pip": 1.6400000000000001
     }
   },
   {
@@ -4269,14 +4269,14 @@
       "index_mcp": 0.7690010999335617,
       "index_pip": 1.6248873262936547,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.25,
+      "middle_pip": 1.6,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.44,
+      "ring_pip": 1.62,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.48,
+      "pinky_pip": 1.6400000000000001
     }
   },
   {
@@ -4300,14 +4300,14 @@
       "index_mcp": 0.6518754255375592,
       "index_pip": 1.7681317600756883,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.25,
+      "middle_pip": 1.6,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.44,
+      "ring_pip": 1.62,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.48,
+      "pinky_pip": 1.6400000000000001
     }
   },
   {
@@ -4331,14 +4331,14 @@
       "index_mcp": 0.5733120373483136,
       "index_pip": 1.8488098233450734,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.25,
+      "middle_pip": 1.6,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.44,
+      "ring_pip": 1.62,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.48,
+      "pinky_pip": 1.6400000000000001
     }
   },
   {
@@ -4362,14 +4362,14 @@
       "index_mcp": 0.15696818914997024,
       "index_pip": 1.8488098233450734,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.25,
+      "middle_pip": 1.6,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.44,
+      "ring_pip": 1.62,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.48,
+      "pinky_pip": 1.6400000000000001
     }
   },
   {
@@ -4393,14 +4393,14 @@
       "index_mcp": 0.5174395946534017,
       "index_pip": 1.4199169212977223,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.25,
+      "middle_pip": 1.6,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.44,
+      "ring_pip": 1.62,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.48,
+      "pinky_pip": 1.6400000000000001
     }
   },
   {
@@ -4424,14 +4424,14 @@
       "index_mcp": 0.8929854319421626,
       "index_pip": 1.054089574571776,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.25,
+      "middle_pip": 1.6,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.44,
+      "ring_pip": 1.62,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.48,
+      "pinky_pip": 1.6400000000000001
     }
   },
   {
@@ -4455,14 +4455,14 @@
       "index_mcp": 0.8909988810909024,
       "index_pip": 1.5055662660028644,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.25,
+      "middle_pip": 1.6,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.44,
+      "ring_pip": 1.62,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.48,
+      "pinky_pip": 1.6400000000000001
     }
   },
   {
@@ -4486,14 +4486,14 @@
       "index_mcp": 0.7690010999335617,
       "index_pip": 1.6248873262936547,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.25,
+      "middle_pip": 1.6,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.44,
+      "ring_pip": 1.62,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.48,
+      "pinky_pip": 1.6400000000000001
     }
   },
   {
@@ -4517,14 +4517,14 @@
       "index_mcp": 0.6518754255375592,
       "index_pip": 1.7681317600756883,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.25,
+      "middle_pip": 1.6,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.44,
+      "ring_pip": 1.62,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.48,
+      "pinky_pip": 1.6400000000000001
     }
   },
   {
@@ -4548,14 +4548,14 @@
       "index_mcp": 0.5733120373483136,
       "index_pip": 1.8488098233450734,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.25,
+      "middle_pip": 1.6,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.44,
+      "ring_pip": 1.62,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.48,
+      "pinky_pip": 1.6400000000000001
     }
   },
   {
@@ -4579,14 +4579,14 @@
       "index_mcp": 0.15696818914997024,
       "index_pip": 1.8488098233450734,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.25,
+      "middle_pip": 1.6,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.44,
+      "ring_pip": 1.62,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.48,
+      "pinky_pip": 1.6400000000000001
     }
   },
   {
@@ -4610,14 +4610,14 @@
       "index_mcp": 0.5174395946534017,
       "index_pip": 1.4199169212977223,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.25,
+      "middle_pip": 1.6,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.44,
+      "ring_pip": 1.62,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.48,
+      "pinky_pip": 1.6400000000000001
     }
   },
   {
@@ -4641,14 +4641,14 @@
       "index_mcp": 0.8929854319421626,
       "index_pip": 1.054089574571776,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.25,
+      "middle_pip": 1.6,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.44,
+      "ring_pip": 1.62,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.48,
+      "pinky_pip": 1.6400000000000001
     }
   },
   {
@@ -4672,14 +4672,14 @@
       "index_mcp": 0.8909988810909024,
       "index_pip": 1.5055662660028644,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.25,
+      "middle_pip": 1.6,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.44,
+      "ring_pip": 1.62,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.48,
+      "pinky_pip": 1.6400000000000001
     }
   },
   {
@@ -4703,14 +4703,14 @@
       "index_mcp": 0.7690010999335617,
       "index_pip": 1.6248873262936547,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.25,
+      "middle_pip": 1.6,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.44,
+      "ring_pip": 1.62,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.48,
+      "pinky_pip": 1.6400000000000001
     }
   },
   {
@@ -4734,14 +4734,14 @@
       "index_mcp": 0.6518754255375592,
       "index_pip": 1.7681317600756883,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.25,
+      "middle_pip": 1.6,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.44,
+      "ring_pip": 1.62,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.48,
+      "pinky_pip": 1.6400000000000001
     }
   },
   {
@@ -4765,14 +4765,14 @@
       "index_mcp": 0.5733120373483136,
       "index_pip": 1.8488098233450734,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.25,
+      "middle_pip": 1.6,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.44,
+      "ring_pip": 1.62,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.48,
+      "pinky_pip": 1.6400000000000001
     }
   },
   {
@@ -4796,14 +4796,14 @@
       "index_mcp": 0.15696818914997024,
       "index_pip": 1.8488098233450734,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.25,
+      "middle_pip": 1.6,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.44,
+      "ring_pip": 1.62,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.48,
+      "pinky_pip": 1.6400000000000001
     }
   },
   {
@@ -4827,14 +4827,14 @@
       "index_mcp": 0.5174395946534017,
       "index_pip": 1.4199169212977223,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.25,
+      "middle_pip": 1.6,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.44,
+      "ring_pip": 1.62,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.48,
+      "pinky_pip": 1.6400000000000001
     }
   },
   {
@@ -4858,14 +4858,14 @@
       "index_mcp": 0.8929854319421626,
       "index_pip": 1.054089574571776,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.25,
+      "middle_pip": 1.6,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.44,
+      "ring_pip": 1.62,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.48,
+      "pinky_pip": 1.6400000000000001
     }
   },
   {
@@ -4889,14 +4889,14 @@
       "index_mcp": 0.8909988810909024,
       "index_pip": 1.5055662660028644,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.25,
+      "middle_pip": 1.6,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.44,
+      "ring_pip": 1.62,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.48,
+      "pinky_pip": 1.6400000000000001
     }
   },
   {
@@ -4920,14 +4920,14 @@
       "index_mcp": 0.7690010999335617,
       "index_pip": 1.6248873262936547,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.25,
+      "middle_pip": 1.6,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.44,
+      "ring_pip": 1.62,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.48,
+      "pinky_pip": 1.6400000000000001
     }
   },
   {
@@ -4951,14 +4951,14 @@
       "index_mcp": 0.6518754255375592,
       "index_pip": 1.7681317600756883,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.25,
+      "middle_pip": 1.6,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.44,
+      "ring_pip": 1.62,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.48,
+      "pinky_pip": 1.6400000000000001
     }
   },
   {
@@ -4982,14 +4982,14 @@
       "index_mcp": 0.5733120373483136,
       "index_pip": 1.8488098233450734,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.25,
+      "middle_pip": 1.6,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.44,
+      "ring_pip": 1.62,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.48,
+      "pinky_pip": 1.6400000000000001
     }
   },
   {
@@ -5013,14 +5013,14 @@
       "index_mcp": 0.15696818914997024,
       "index_pip": 1.8488098233450734,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.25,
+      "middle_pip": 1.6,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.44,
+      "ring_pip": 1.62,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.48,
+      "pinky_pip": 1.6400000000000001
     }
   },
   {
@@ -5044,14 +5044,14 @@
       "index_mcp": 0.5174395946534017,
       "index_pip": 1.4199169212977223,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.25,
+      "middle_pip": 1.6,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.44,
+      "ring_pip": 1.62,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.48,
+      "pinky_pip": 1.6400000000000001
     }
   },
   {
@@ -5075,14 +5075,14 @@
       "index_mcp": 0.8929854319421626,
       "index_pip": 1.054089574571776,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.25,
+      "middle_pip": 1.6,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.44,
+      "ring_pip": 1.62,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.48,
+      "pinky_pip": 1.6400000000000001
     }
   },
   {
@@ -5106,14 +5106,14 @@
       "index_mcp": 0.8909988810909024,
       "index_pip": 1.5055662660028644,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.25,
+      "middle_pip": 1.6,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.44,
+      "ring_pip": 1.62,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.48,
+      "pinky_pip": 1.6400000000000001
     }
   },
   {
@@ -5137,14 +5137,14 @@
       "index_mcp": 0.7690010999335617,
       "index_pip": 1.6248873262936547,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.25,
+      "middle_pip": 1.6,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.44,
+      "ring_pip": 1.62,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.48,
+      "pinky_pip": 1.6400000000000001
     }
   },
   {
@@ -5168,14 +5168,14 @@
       "index_mcp": 0.6518754255375592,
       "index_pip": 1.7681317600756883,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.25,
+      "middle_pip": 1.6,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.44,
+      "ring_pip": 1.62,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.48,
+      "pinky_pip": 1.6400000000000001
     }
   },
   {
@@ -5199,14 +5199,14 @@
       "index_mcp": 0.5733120373483136,
       "index_pip": 1.8488098233450734,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.25,
+      "middle_pip": 1.6,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.44,
+      "ring_pip": 1.62,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.48,
+      "pinky_pip": 1.6400000000000001
     }
   },
   {
@@ -5230,14 +5230,14 @@
       "index_mcp": 0.15696818914997024,
       "index_pip": 1.8488098233450734,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.25,
+      "middle_pip": 1.6,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.44,
+      "ring_pip": 1.62,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.48,
+      "pinky_pip": 1.6400000000000001
     }
   },
   {
@@ -5261,14 +5261,14 @@
       "index_mcp": 0.5174395946534017,
       "index_pip": 1.4199169212977223,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.25,
+      "middle_pip": 1.6,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.44,
+      "ring_pip": 1.62,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.48,
+      "pinky_pip": 1.6400000000000001
     }
   },
   {
@@ -5292,14 +5292,14 @@
       "index_mcp": 0.8929854319421626,
       "index_pip": 1.054089574571776,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.25,
+      "middle_pip": 1.6,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.44,
+      "ring_pip": 1.62,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.48,
+      "pinky_pip": 1.6400000000000001
     }
   },
   {
@@ -5323,14 +5323,14 @@
       "index_mcp": 0.8909988810909024,
       "index_pip": 1.5055662660028644,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.25,
+      "middle_pip": 1.6,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.44,
+      "ring_pip": 1.62,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.48,
+      "pinky_pip": 1.6400000000000001
     }
   },
   {
@@ -5354,14 +5354,14 @@
       "index_mcp": 0.7690010999335617,
       "index_pip": 1.6248873262936547,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.25,
+      "middle_pip": 1.6,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.44,
+      "ring_pip": 1.62,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.48,
+      "pinky_pip": 1.6400000000000001
     }
   },
   {
@@ -5385,14 +5385,14 @@
       "index_mcp": 0.6518754255375592,
       "index_pip": 1.7681317600756883,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.25,
+      "middle_pip": 1.6,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.44,
+      "ring_pip": 1.62,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.48,
+      "pinky_pip": 1.6400000000000001
     }
   },
   {
@@ -5416,14 +5416,14 @@
       "index_mcp": 0.5733120373483136,
       "index_pip": 1.8488098233450734,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.25,
+      "middle_pip": 1.6,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.44,
+      "ring_pip": 1.62,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.48,
+      "pinky_pip": 1.6400000000000001
     }
   },
   {
@@ -5447,14 +5447,14 @@
       "index_mcp": 0.15696818914997024,
       "index_pip": 1.8488098233450734,
       "middle_abd": 0.02,
-      "middle_mcp": 1.21,
-      "middle_pip": 1.56,
+      "middle_mcp": 1.25,
+      "middle_pip": 1.6,
       "ring_abd": 0.0,
-      "ring_mcp": 1.4,
-      "ring_pip": 1.58,
+      "ring_mcp": 1.44,
+      "ring_pip": 1.62,
       "pinky_abd": 0.049999999999999996,
-      "pinky_mcp": 1.44,
-      "pinky_pip": 1.6
+      "pinky_mcp": 1.48,
+      "pinky_pip": 1.6400000000000001
     }
   },
   {
