@@ -394,6 +394,10 @@ def main(argv: list[str] | None = None) -> int:
   ap.add_argument('--host', default='127.0.0.1', help='CRF URPathFollowerPoint host for --backend crf (default: 127.0.0.1)')
   ap.add_argument('--port', type=int, default=9001, help='CRF URPathFollowerPoint TCP port for --backend crf (default: 9001)')
   ap.add_argument('--orca-model', default=None, help='Optional orca_core model path (e.g. models/v2/orcahand-right)')
+  ap.add_argument('--hand-backend', choices=('usb', 'crf'), default='usb',
+                  help='ORCA Hand transport: usb (direct orca_core, default) or crf (OrcaHandPoint TCP)')
+  ap.add_argument('--hand-host', default='127.0.0.1', help='CRF OrcaHandPoint host for --hand-backend crf (default: 127.0.0.1)')
+  ap.add_argument('--hand-port', type=int, default=9002, help='CRF OrcaHandPoint TCP port for --hand-backend crf (default: 9002)')
   ap.add_argument('--speed-scale', type=float, default=0.15, help='UR5 speed scale 0.05..1.0 (default: 0.15 = 15%%)')
   ap.add_argument('--max-current-ma', type=float, default=None, help='Override XC330 Goal Current (mA) for all fingers')
   ap.add_argument('--arm-only', action='store_true', help='Only connect/command UR5 (skip orca_core)')
@@ -433,7 +437,7 @@ def main(argv: list[str] | None = None) -> int:
     return 0
 
   ur5: DirectUr5Client | CrfUr5Client | None = None
-  orca: OrcaHandBridge | None = None
+  orca: Any = None
   try:
     if not args.hand_only:
       if args.backend == 'direct':
@@ -451,8 +455,13 @@ def main(argv: list[str] | None = None) -> int:
         print(f'  WP[1] {wps[0]["name"]} (deg): {wp0_deg}  (max joint delta = {max_diff:.1f} deg)')
 
     if not args.arm_only:
-      orca = OrcaHandBridge(model_path=args.orca_model, dry_run=args.dry_run)
-      print('Connected to ORCA Hand v2 via orca_core.', orca.get_summary())
+      if args.hand_backend == 'crf':
+        from hardware.crf_orca_hand_point import CrfOrcaHandClient
+        orca = CrfOrcaHandClient(host=args.hand_host, port=args.hand_port, dry_run=args.dry_run)
+        print(f'Connected to CRF OrcaHandPoint at {args.hand_host}:{args.hand_port}.', orca.get_summary())
+      else:
+        orca = OrcaHandBridge(model_path=args.orca_model, dry_run=args.dry_run)
+        print('Connected to ORCA Hand v2 via orca_core.', orca.get_summary())
 
     if args.dry_run:
       print('\n[DRY-RUN COMPLETE] Zero motion commanded. Waypoints verified:')
