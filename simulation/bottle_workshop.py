@@ -53,11 +53,32 @@ def add(spec):
     hinge.range = np.degrees(hinge.range)
   for name in ('workbench_pad', 'canister_body', 'cap_body'):
     spec.body(name).pos[:] += CENTER
-  # The raised center puck sits above the workshop's conservative
-  # rotary keep-out volume. The bottle is free on this parked support.
+  # Recess the cup so the recorded bottle base stays at TABLE_Z.
+  for name in ('pad_ring_outer', 'pad_ring_inner'):
+    spec.delete(spec.geom(name))
   spec.worldbody.add_geom(name='bottle_rotary_support', type=G.mjGEOM_CYLINDER,
-                          pos=[*ROTARY_XY, TABLE_Z - .030], size=[.031, .030, 0],
+                          pos=[*ROTARY_XY, TABLE_Z - .03125], size=[.031, .02875, 0],
                           rgba=[.20, .26, .30, 1], friction=[.8, .01, .001], condim=4)
+  cup = spec.worldbody.add_body(name='bottle_guide', pos=[*ROTARY_XY, TABLE_Z - .0025])
+  path = Path(__file__).resolve().parents[1] / 'fabrication/bottle_kit/04_bottle_guide_cup.stl'
+  spec.add_mesh(name='guide_print', file=str(path), scale=[.001] * 3)
+  cup.add_geom(visual, type=G.mjGEOM_MESH, meshname='guide_print', material='mat_cern_blue')
+  cup.add_geom(contact, name='cup_col_floor', type=G.mjGEOM_CYLINDER,
+               pos=[0, 0, .00125], size=[.0345, .00125, 0], priority=1,
+               friction=[.50, .005, .0005], condim=4, solref=[.004, 1.])
+  # Sweep each convex section of guide_cup() separately to keep the bore open.
+  step = math.tau / 24
+  for part, profile in (('wall', [(25.95, 2.5), (34.5, 2.5), (34.5, 8.5), (25.95, 8.5)]),
+                        ('flare', [(25.95, 8.5), (34.5, 8.5), (34.5, 13.2),
+                                   (33.7, 14.), (31.5, 14.)])):
+    vertices = [[r * math.cos(a), r * math.sin(a), z] for r, z in profile for a in (0., step)]
+    mesh = 'guide_' + part
+    spec.add_mesh(name=mesh, uservert=np.ravel(vertices) * .001)
+    for i in range(24):
+      a = i * step / 2
+      cup.add_geom(contact, name=f'cup_col_{part}_{i}', type=G.mjGEOM_MESH, meshname=mesh,
+                   quat=[math.cos(a), 0, 0, math.sin(a)], priority=1,
+                   friction=[.30, .005, .0005], solref=[.004, 1.])
 
 
 class Cell(bench.Cell):
