@@ -79,6 +79,42 @@ class VisionContactGraspTest(unittest.TestCase):
     self.assertEqual(res.status, 'MISSED_GRASP')
     self.assertLess(len(res.contacted_joints), 2)
 
+  def test_mid_approach_drill_bump_recovered_by_pbvs(self):
+    # Drill starts at nominal; AFTER initial look (while arm is mid-approach),
+    # someone bumps the drill + dock sideways by (+22 mm X, -14 mm Y)!
+    # Overhead PBVS or MISSED_GRASP -> Retract -> Re-localize recovers and completes the lift+trigger!
+    c = StereoWorkbenchCell()
+    d = mujoco.MjData(c.model)
+    rj45_workshop.reset_workpiece(c.model, d)
+    c.pose(d, c.home, {})
+    mujoco.mj_forward(c.model, d)
+    nom_xyz = vs.localize_target_3d(c, d, target='drill')['xyz_m']
+
+    bump = np.array([0.0, -0.110, 0.0], dtype=float)
+    bumped = {'done': False}
+
+    def inject_mid_motion_bump(stage: str, attempt: int, cell_ref, data_ref):
+      if stage == 'Reach' and not bumped['done']:
+        bumped['done'] = True
+        qadr = cell_ref.model.joint('dewalt_drill_free').qposadr[0]
+        data_ref.qpos[qadr:qadr + 3] += bump
+        vadr = cell_ref.model.joint('dewalt_drill_free').dofadr[0]
+        data_ref.qvel[vadr:vadr + 6] = 0.0
+        for gid in range(cell_ref.model.ngeom):
+          nm = cell_ref.model.geom(gid).name or ''
+          if 'dock' in nm.lower():
+            cell_ref.model.geom_pos[gid] += bump
+        mujoco.mj_forward(cell_ref.model, data_ref)
+
+    res = cg.run_vision_contact_drill(c, d, nominal_drill_xyz=nom_xyz, on_waypoint=inject_mid_motion_bump)
+    print(f'[Mid-Motion Bump Recovery] pbvs_updates={res["pbvs_updates_mm"]} attempts={res["attempts"]} '
+          f'status={res["contact"].status} lift={res["peak_lift_mm"]}mm trig={res["peak_trigger_mm"]}mm', flush=True)
+    self.assertTrue(res['pbvs_updates_mm'] or res['attempts'] >= 2, 'Expected PBVS update or retry after bump')
+    self.assertFalse(res['aborted'])
+    self.assertEqual(res['contact'].status, 'CONTACT_CONFIRMED')
+    self.assertGreaterEqual(res['peak_lift_mm'], 40.0)
+    self.assertGreaterEqual(res['peak_trigger_mm'], 4.0)
+
 
 if __name__ == '__main__':
   unittest.main()

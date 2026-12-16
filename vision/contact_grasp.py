@@ -35,7 +35,8 @@ def close_until_contact(
     watch_joints: tuple[str, ...] = ('middle_mcp', 'ring_mcp', 'pinky_mcp', 'thumb_mcp'),
     contact_ma: float = 200.0,
     min_stall_rad: float = 0.20,
-    min_contact_joints: int = 2,
+    min_contact_joints: int = 3,
+    require_thumb: bool = True,
     debounce_s: float = 0.02,
     jam_ma: float = 820.0,
     jam_s: float = 0.25,
@@ -110,7 +111,8 @@ def close_until_contact(
       if (float(hand_target.get(j, 0.0)) - float(data.qpos[cell.qhand[j]])) >= min_stall_rad
       and peak_ma.get(j, 0.0) >= contact_ma
   ]
-  status = 'CONTACT_CONFIRMED' if len(still_holding) >= min_contact_joints else 'MISSED_GRASP'
+  has_thumb = (not require_thumb) or ('thumb_mcp' in still_holding)
+  status = 'CONTACT_CONFIRMED' if (len(still_holding) >= min_contact_joints and has_thumb) else 'MISSED_GRASP'
   return ContactGraspResult(
       status=status,
       contacted_joints=sorted(still_holding),
@@ -123,66 +125,115 @@ def run_vision_contact_drill(
     cell: StereoWorkbenchCell,
     data: mujoco.MjData,
     nominal_drill_xyz: np.ndarray,
-    contact_ma: float = 140.0,
+    contact_ma: float = 200.0,
+    max_retries: int = 2,
+    on_waypoint: Any = None,
 ) -> dict[str, Any]:
-  """Full Vision -> Approach -> Current-Contact -> Lift+Trigger state machine for the DeWalt drill."""
+  """Closed-loop PBVS + XC330 Current/Stall Contact Recovery for the DeWalt drill.
+
+  1. Initial stereo localization -> IK retarget.
+  2. Mid-approach PBVS re-check at 'Reach' (before arm occludes overhead cameras) -> live IK update.
+  3. Close fingers with XC330 current + tracking-stall contact detection.
+  4. On MISSED_GRASP, open hand -> retract to Home -> re-localize -> retry (up to max_retries).
+  5. On CONTACT_CONFIRMED, proceed with Lift + Trigger + Return.
+  """
   motors = dxl.OrcaDynamixelController(cell, model=cell.model)
   motors.set_group_currents(dxl.task_group_currents('drill'))
 
-  # 1. Overhead stereo RGB localization
-  loc = vs.localize_target_3d(cell, data, target='drill')
-  delta_est = loc['xyz_m'] - nominal_drill_xyz
-  delta_est[2] = 0.0
+  wps_nom = json.loads((ROOT / 'trajectories' / 'combined' / 'waypoints_drill.json').read_text(encoding='utf-8'))
+  names = [w['name'] for w in wps_nom]
+  reach_idx = names.index('Reach')
+  grasp_idx = next((i for i, n in enumerate(names) if 'grasp' in n.lower() and 'pre' not in n.lower()), 4)
 
-  # 2. IK-retarget drill waypoints using ONLY stereo estimate
-  wps = json.loads((ROOT / 'trajectories' / 'combined' / 'waypoints_drill.json').read_text(encoding='utf-8'))
-  servoed = vs.retarget_trajectory_xyz(cell, wps, delta_est, start_name='Pre-Grasp', end_name='Retreat')
-
-  # 3. Execute approach waypoints up to the grasp closure waypoint
   controls = [*cell.uarm, *cell.uhand.values()]
   positions = [*cell.qarm, *cell.qhand.values()]
-  cell.pose(data, servoed[0]['q_arm'], servoed[0]['hand'])
+
+  def _glide(start_q: np.ndarray, wp: dict[str, Any]) -> np.ndarray:
+    tgt = np.array([*wp['q_arm'], *(wp['hand'][n] for n in cell.uhand)])
+    steps = max(1, round(float(wp['duration']) / cell.model.opt.timestep))
+    for k in range(1, steps + 1):
+      data.ctrl[controls] = start_q + bench.cell.smooth(k / steps) * (tgt - start_q)
+      mujoco.mj_step(cell.model, data)
+    return tgt
+
+  cell.pose(data, wps_nom[0]['q_arm'], wps_nom[0]['hand'])
   mujoco.mj_forward(cell.model, data)
   z0 = float(data.body('dewalt_drill').xpos[2])
   start = data.qpos[positions].copy()
 
-  names = [w['name'] for w in servoed]
-  # Find the grasp closure waypoint ('Grasp' or first closing waypoint before 'Lift')
-  grasp_idx = next((i for i, n in enumerate(names) if 'grasp' in n.lower() and 'pre' not in n.lower()), 4)
+  pbvs_updates: list[list[float]] = []
+  attempts = 0
+  contact_res: ContactGraspResult | None = None
+  servoed = wps_nom
+  delta_est = np.zeros(3, dtype=float)
 
-  for i in range(grasp_idx):
-    p = servoed[i]
-    tgt = np.array([*p['q_arm'], *(p['hand'][n] for n in cell.uhand)])
-    steps = max(1, round(p['duration'] / cell.model.opt.timestep))
-    for k in range(1, steps + 1):
-      data.ctrl[controls] = start + bench.cell.smooth(k / steps) * (tgt - start)
-      mujoco.mj_step(cell.model, data)
-    start = tgt
+  for attempt in range(max_retries + 1):
+    attempts = attempt + 1
+    # 1. Overhead stereo RGB localization (unoccluded at Home)
+    loc = vs.localize_target_3d(cell, data, target='drill')
+    delta_est = loc['xyz_m'] - nominal_drill_xyz
+    delta_est[2] = 0.0
+    servoed = vs.retarget_trajectory_xyz(cell, wps_nom, delta_est, start_name='Pre-Grasp', end_name='Retreat')
 
-  # 4. Close fingers with XC330 current + tracking-stall contact detection
-  grasp_wp = servoed[grasp_idx]
-  prev_wp = servoed[grasp_idx - 1]
-  contact_res = close_until_contact(
-      cell, data, motors,
-      q_arm=grasp_wp['q_arm'],
-      q_arm_start=prev_wp['q_arm'],
-      hand_start=prev_wp['hand'],
-      hand_target=grasp_wp['hand'],
-      contact_ma=contact_ma,
-      duration_s=float(grasp_wp['duration']),
-  )
+    # 2. Move Home -> Reach
+    for i in range(reach_idx + 1):
+      start = _glide(start, servoed[i])
+    if on_waypoint is not None:
+      on_waypoint('Reach', attempt, cell, data)
 
+    # 3. Mid-approach PBVS re-check (gracefully ignore if forearm occludes one camera)
+    try:
+      loc_mid = vs.localize_target_3d(cell, data, target='drill')
+      delta_mid = loc_mid['xyz_m'] - nominal_drill_xyz
+      delta_mid[2] = 0.0
+      correction_mm = float(np.linalg.norm(delta_mid[:2] - delta_est[:2])) * 1000.0
+      if loc_mid['reproj_px'] <= 5.0 and 1.5 <= correction_mm <= 65.0:
+        delta_est = delta_mid
+        pbvs_updates.append([round(float(delta_est[0] * 1000.0), 1), round(float(delta_est[1] * 1000.0), 1)])
+        servoed = vs.retarget_trajectory_xyz(cell, wps_nom, delta_est, start_name='Pre-Grasp', end_name='Retreat')
+    except RuntimeError:
+      pass
+
+    # 4. Move Pre-Grasp -> Approach
+    for i in range(reach_idx + 1, grasp_idx):
+      start = _glide(start, servoed[i])
+
+    # 5. Close fingers with XC330 current + tracking-stall contact detection
+    grasp_wp = servoed[grasp_idx]
+    prev_wp = servoed[grasp_idx - 1]
+    contact_res = close_until_contact(
+        cell, data, motors,
+        q_arm=grasp_wp['q_arm'],
+        q_arm_start=prev_wp['q_arm'],
+        hand_start=prev_wp['hand'],
+        hand_target=grasp_wp['hand'],
+        contact_ma=contact_ma,
+        duration_s=float(grasp_wp['duration']),
+    )
+
+    if contact_res.status == 'CONTACT_CONFIRMED':
+      break
+
+    # Recovery: open fingers and retract to Home so overhead cameras can re-localize cleanly
+    if attempt < max_retries:
+      open_wp = {'q_arm': grasp_wp['q_arm'], 'hand': {j: 0.0 for j in cell.uhand}, 'duration': 0.35}
+      start = _glide(np.array([*grasp_wp['q_arm'], *(grasp_wp['hand'][n] for n in cell.uhand)]), open_wp)
+      start = _glide(start, wps_nom[0])
+
+  assert contact_res is not None
   if contact_res.status != 'CONTACT_CONFIRMED':
     return {
         'delta_est_mm': (delta_est * 1000.0).tolist(),
+        'pbvs_updates_mm': pbvs_updates,
+        'attempts': attempts,
         'contact': contact_res,
         'aborted': True,
         'peak_lift_mm': 0.0,
         'peak_trigger_mm': 0.0,
     }
 
-  # 5. Contact confirmed -> preserve full commanded grip preload into Lift + Trigger + Return
-  start = np.array([*grasp_wp['q_arm'], *(grasp_wp['hand'][n] for n in cell.uhand)])
+  # 6. Contact confirmed -> preserve full commanded grip preload into Lift + Trigger + Return
+  start = np.array([*servoed[grasp_idx]['q_arm'], *(servoed[grasp_idx]['hand'][n] for n in cell.uhand)])
   peak_lift = 0.0
   peak_trig = 0.0
   for p in servoed[grasp_idx + 1:]:
@@ -197,6 +248,8 @@ def run_vision_contact_drill(
 
   return {
       'delta_est_mm': (delta_est * 1000.0).tolist(),
+      'pbvs_updates_mm': pbvs_updates,
+      'attempts': attempts,
       'contact': contact_res,
       'aborted': False,
       'peak_lift_mm': round(peak_lift, 1),
