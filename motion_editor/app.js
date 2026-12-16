@@ -24,6 +24,13 @@ let model,tasks,key,task,view,rows,sliders,times,total,idx,t,playing=false,frame
 let hand=false,loop=false,path=false,scale=180/Math.PI
 const angles=p=>[...p.q_arm,...model.hand.map(k=>p.hand[k])]
 const outside=(x,i)=>x<model.joints[i].limits[0]-1e-6||x>model.joints[i].limits[1]+1e-6
+const outsideHw=(x,i)=>!!model.hw_limits&&model.hw_limits[i]&&(x<model.hw_limits[i][0]-1e-4||x>model.hw_limits[i][1]+1e-4)
+const MAX_ARM_VEL=2.0
+function segSpeed(points,i){
+  if(i<=0)return 0
+  const prev=points[i-1].q_arm, curr=points[i].q_arm, dur=Math.max(1e-6,points[i].duration)
+  return Math.max(...curr.map((v,j)=>Math.abs(v-prev[j])))/dur
+}
 const dirty=item=>JSON.stringify(item.points)!==JSON.stringify(item.base)
 function fileState(){
   for(const item of Object.values(tasks)) item.tab.classList.toggle('dirty',dirty(item))
@@ -203,9 +210,18 @@ function rebuild(index){
   rows=task.points.map((p,i)=>{
     const row=document.createElement('button')
     row.className='row'
-    const warn=angles(p).some(outside)
+    const q=angles(p)
+    const badModel=q.some(outside)
+    const badHw=q.some(outsideHw)
+    const vel=segSpeed(task.points,i)
+    const fast=vel>MAX_ARM_VEL
+    const warn=badModel||badHw||fast
     row.classList.toggle('warn',warn)
-    row.title=p.name+(warn?' · Outside model range':'')
+    const notes=[]
+    if(badModel)notes.push('Outside model range')
+    if(badHw)notes.push('Outside ORCA HW ROM')
+    if(fast)notes.push('Fast UR5 move ('+vel.toFixed(2)+' rad/s)')
+    row.title=p.name+(notes.length?' · '+notes.join(' · '):'')
     for(const text of [format(i+1),pretty(p.name),p.duration.toFixed(3).replace(/0$/,'')]){
       const cell=document.createElement('span')
       cell.textContent=text
@@ -260,9 +276,34 @@ function draw(force=false){
     $('down').disabled=$('next').disabled=i===times.length-1
     $('remove').disabled=times.length===1
     $('revert').disabled=!task.base[i]
-    const bad=q.flatMap((x,n)=>outside(x,n)?[arm[n]||model.hand[n-6]]:[])
-    $('warning').hidden=!bad.length
-    $('warning').textContent='Outside model range · '+bad.join(', ')
+    const badModel=q.flatMap((x,n)=>outside(x,n)?[arm[n]||model.hand[n-6]]:[])
+    const badHw=q.flatMap((x,n)=>outsideHw(x,n)?[arm[n]||model.hand[n-6]]:[])
+    const vel=segSpeed(task.points,i)
+    const msgs=[]
+    if(badModel.length)msgs.push('Outside model range · '+badModel.join(', '))
+    if(badHw.length)msgs.push('Outside HW ROM · '+badHw.join(', '))
+    if(vel>MAX_ARM_VEL)msgs.push('Fast UR5 move · '+vel.toFixed(2)+' rad/s (> '+MAX_ARM_VEL.toFixed(1)+')')
+    $('warning').hidden=!msgs.length
+    $('warning').replaceChildren()
+    if(msgs.length){
+      const span=document.createElement('span')
+      span.textContent=msgs.join('  |  ')
+      $('warning').append(span)
+      if(badHw.some(name=>!arm.includes(name))){
+        const btn=document.createElement('button')
+        btn.className='clampBtn'
+        btn.textContent='Clamp HW ROM'
+        btn.onclick=()=>change(points=>{
+          const h=points[idx].hand
+          model.hand.forEach((joint,k)=>{
+            const [lo,hi]=model.hw_limits[k+6]
+            h[joint]=Math.max(lo,Math.min(hi,h[joint]))
+          })
+          status('Clamped waypoint '+format(idx+1)+' to ORCA hardware ROM')
+        })
+        $('warning').append(btn)
+      }
+    }
   }
   if(showingTcp){
     if(!tcpBusy)refreshTcp(pose.slice(0,6))
@@ -271,7 +312,7 @@ function draw(force=false){
     num.value=+value.toFixed(scale===1?5:3)
     range.value=value
     paint(range)
-    range.parentNode.classList.toggle('warn',outside(pose[n],n))
+    range.parentNode.classList.toggle('warn',outside(pose[n],n)||outsideHw(pose[n],n))
   }
 }
 function setTcpInputs(tcp){

@@ -80,7 +80,9 @@ input:not([type=range]){border:1px solid #dce1e6;border-radius:6px;padding:8px;c
 .joint input[type=number]{font:13px var(--mono);padding:6px;text-align:right}
 .joint input[type=range]{grid-column:span 2}
 .joint.warn input[type=number]{color:#a65500;border-color:#da9d54}
-#warning{padding:12px 18px;font-size:12px;background:#fff3dc;color:#874800}
+#warning:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;font-size:12px;background:#fff3dc;color:#874800}
+.clampBtn{padding:4px 8px;font-size:11px;font-weight:600;border:1px solid #d59a4e;background:#fffaf0;color:#874800;flex:none}
+.clampBtn:hover{background:#ffe8be}
 footer{padding:0 18px;gap:18px;border-top:1px solid var(--line);font-size:12px;color:var(--sub)}
 .offline{display:flex;align-items:center;gap:7px;color:var(--ink)}
 .offline:before{content:'';width:7px;height:7px;border-radius:50%;background:#4070da}

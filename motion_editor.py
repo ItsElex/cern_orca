@@ -16,6 +16,7 @@ import numpy as np
 
 from simulation import bench
 from simulation import rj45_workshop
+from vendor.skill import real as orca_real
 from workbench_dynamixel import dynamixel_model as dxl
 from simulation.bottle_workshop import cap_transition
 
@@ -25,6 +26,15 @@ DRAFTS = ROOT / 'motion_drafts'
 TASKS = {'cut': 'Cable cutting', 'screw': 'Screwdriver', 'bottle': 'Bottle cap',
          'drill': 'Drill', 'rj45': 'RJ45', 'rj45_frontal': 'RJ45 frontal', 'thumbs_up': 'Thumbs up'}
 LOCK = threading.Lock()
+
+
+def hardware_limits(hand):
+    """UR5 +/-2*pi and ORCA v2 hardware ROM_DEG expressed in simulation sign (rad)."""
+    lim = [[-2.0 * math.pi, 2.0 * math.pi] for _ in range(6)]
+    for joint in hand:
+        lo, hi = orca_real.limits(joint, margin_deg=0.0)
+        lim.append([lo, hi])
+    return lim
 
 
 def build_scene(cell):
@@ -75,7 +85,9 @@ def build_scene(cell):
             data.extend(m.mesh_vert[a:a+n].astype('<f4').tobytes())
             data.extend(m.mesh_face[f:f+count].astype('<u4').tobytes())
         shapes.append(shape)
-    return dict(joints=joints, bodies=bodies, hand=list(cell.qhand), shapes=shapes, table=bench.T), bytes(data)
+    hand_names = list(cell.qhand)
+    return dict(joints=joints, hw_limits=hardware_limits(hand_names), bodies=bodies,
+                hand=hand_names, shapes=shapes, table=bench.T), bytes(data)
 
 
 def validate(points, hand):

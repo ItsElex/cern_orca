@@ -79,3 +79,21 @@ class MotionEditorTest(unittest.TestCase):
             self.assertAlmostEqual(expected, actual, delta=0.1)
         bad = editor.tcp_ik(self.cell, q0, [5000.0, 5000.0, 5000.0], fk['rpy_deg'])
         self.assertIn('error', bad)
+
+    def test_hardware_rom_limits_in_scene(self):
+        hw = self.scene['hw_limits']
+        self.assertEqual(len(hw), 23)
+        for lo, hi in hw:
+            self.assertLess(lo, hi)
+        # Flipped abduction joint (index_abd): ROM_DEG (-22.07, 28.64) -> sim (-28.64, +22.07) deg
+        idx = 6 + self.hand.index('index_abd')
+        self.assertAlmostEqual(hw[idx][0], -28.64 * 3.141592653589793 / 180.0, places=4)
+        self.assertAlmostEqual(hw[idx][1], 22.07 * 3.141592653589793 / 180.0, places=4)
+        # Every production task must stay within ORCA hardware ROM
+        for key in ('cut', 'screw', 'bottle', 'drill', 'rj45_frontal', 'thumbs_up'):
+            for wp in editor.read_task(key)['points']:
+                for k, joint in enumerate(self.hand):
+                    lo, hi = hw[6 + k]
+                    v = wp['hand'][joint]
+                    self.assertGreaterEqual(v, lo - 2e-4, f'{key}:{wp["name"]}:{joint}')
+                    self.assertLessEqual(v, hi + 2e-4, f'{key}:{wp["name"]}:{joint}')
