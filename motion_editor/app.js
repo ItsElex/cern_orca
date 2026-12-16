@@ -61,6 +61,7 @@ function change(action){
 }
 function switchTask(k){
   pause()
+  lastSimFrames=[]
   if(task)task.index=idx
   const isRj=k==='rj45'||k==='rj45_frontal'
   const wasRj=key==='rj45'||key==='rj45_frontal'
@@ -75,7 +76,7 @@ function switchTask(k){
   rebuild(task.index)
   view?.focus($('view').value,key)
 }
-let request, frames=[], specs, motorRows=[], showingMotors=false, showingTcp=false, tcpReq=0, tcpBusy=false, tcpQueued=null
+let request, frames=[], lastSimFrames=[], specs, motorRows=[], showingMotors=false, showingTcp=false, tcpReq=0, tcpBusy=false, tcpQueued=null
 const tcpAxes=[
   ['X (mm)',-800,800,0.5],['Y (mm)',-800,800,0.5],['Z (mm)',600,1800,0.5],
   ['Roll (°)',-180,180,0.5],['Pitch (°)',-180,180,0.5],['Yaw (°)',-180,180,0.5]
@@ -186,6 +187,7 @@ async function run(){
       }
     }
     if(!frames.length||frames.at(-1).t<total-1e-6)throw Error('Incomplete simulation')
+    lastSimFrames=frames.map(f=>({t:f.t,bodies:f.bodies}))
     request=null
     $('play').disabled=false
     $('seek').disabled=false
@@ -256,8 +258,9 @@ function draw(force=false){
   const fraction=u*u*(3-2*u)
   const q=angles(target), from=angles(task.points[i-1]||target)
   const sample=frames.length?(frames.find(f=>f.t>=t)||frames.at(-1)):null
+  const ghost=!sample&&lastSimFrames.length?(lastSimFrames.find(f=>f.t>=t)||lastSimFrames.at(-1)):null
   const pose=sample?.q || q.map((v,j)=>from[j]+(v-from[j])*fraction)
-  view?.show(pose,sample?.bodies)
+  view?.show(pose,sample?.bodies||ghost?.bodies)
   if(showingMotors)showCurrents(sample)
   if(sample)$('physics').textContent=(request?'MuJoCo '+Math.round(100*sample.t/total)+'%':'MuJoCo')+' · '+sample.info
   $('seek').value=t
