@@ -43,8 +43,9 @@ from workbench_dynamixel import dynamixel_model as dxl
 class SharedMuJoCoWorkbench:
   """Thread-safe MuJoCo 5-station workbench shared between CRF Arm and CRF Hand servers."""
 
-  def __init__(self, initial_q_arm: list[float] | None = None) -> None:
+  def __init__(self, initial_q_arm: list[float] | None = None, realtime: bool = False) -> None:
     self.lock = threading.Lock()
+    self.realtime = realtime
     self.cell = rj45_workshop.Cell()
     self.model = self.cell.model
     self.data = mujoco.MjData(self.model)
@@ -80,6 +81,24 @@ class SharedMuJoCoWorkbench:
     rj = rj45_workshop.rj45_metrics(self.model, self.data)
     self.peak_rj45_pull_mm = max(self.peak_rj45_pull_mm, float(rj['pull_mm']))
 
+  def _step_smooth(self, ctrl_idx, start: np.ndarray, tgt: np.ndarray, steps: int) -> None:
+    import time
+    chunk = 16  # ~16 ms sim chunks so 30-60 FPS passive viewer sees smooth motion
+    t0 = time.monotonic()
+    for k in range(1, steps + 1):
+      u = bench.cell.smooth(k / steps)
+      self.data.ctrl[ctrl_idx] = start + u * (tgt - start)
+      self._step_once()
+      if self.realtime and (k % chunk == 0 or k == steps):
+        self.lock.release()
+        try:
+          target_wall = t0 + k * self.model.opt.timestep
+          rem = target_wall - time.monotonic()
+          if rem > 0:
+            time.sleep(rem)
+        finally:
+          self.lock.acquire()
+
   def move_arm_to(self, q_target: list[float], max_vel: float = 0.8) -> None:
     tgt = np.asarray(q_target, dtype=float)
     with self.lock:
@@ -87,10 +106,7 @@ class SharedMuJoCoWorkbench:
       dq = float(np.max(np.abs(tgt - start)))
       dur = max(0.08, min(1.0, dq / max(0.25, float(max_vel))))
       steps = max(1, round(dur / self.model.opt.timestep))
-      for k in range(1, steps + 1):
-        u = bench.cell.smooth(k / steps)
-        self.data.ctrl[self.cell.uarm] = start + u * (tgt - start)
-        self._step_once()
+      self._step_smooth(self.cell.uarm, start, tgt, steps)
       for _ in range(40):
         if float(np.max(np.abs(self.data.qpos[self.cell.qarm] - tgt))) <= 0.004:
           break
@@ -127,10 +143,7 @@ class SharedMuJoCoWorkbench:
       dq_hand = float(np.max(np.abs(tgt - start)))
       dur = 0.01 if dq_hand < 1e-4 else duration_s
       steps = max(1, round(dur / self.model.opt.timestep))
-      for k in range(1, steps + 1):
-        u = bench.cell.smooth(k / steps)
-        self.data.ctrl[uhand] = start + u * (tgt - start)
-        self._step_once()
+      self._step_smooth(uhand, start, tgt, steps)
 
   def get_arm_positions(self) -> list[float]:
     with self.lock:
@@ -221,8 +234,8 @@ class VirtualCrfWorkbench:
   """Context manager running both CRF Arm + CRF Hand TCP servers on one shared MuJoCo scene."""
 
   def __init__(self, host: str = '127.0.0.1', arm_port: int = 9001, hand_port: int = 9002,
-               initial_q_arm: list[float] | None = None) -> None:
-    self.wb = SharedMuJoCoWorkbench(initial_q_arm=initial_q_arm)
+               initial_q_arm: list[float] | None = None, realtime: bool = False) -> None:
+    self.wb = SharedMuJoCoWorkbench(initial_q_arm=initial_q_arm, realtime=realtime)
     self.arm_srv = arm_pt.Ur5SimPointServer((host, arm_port))
     self.arm_srv.manager = _WorkbenchArmManager(self.wb)
     self.hand_srv = hand_pt.OrcaHandPointServer((host, hand_port), _WorkbenchHandBackend(self.wb))
@@ -257,7 +270,7 @@ def main(argv: list[str] | None = None) -> int:
   ap.add_argument('--view', action='store_true', help='Open live 3D MuJoCo passive viewer while CRF servers run')
   args = ap.parse_args(argv)
 
-  with VirtualCrfWorkbench(host=args.host, arm_port=args.arm_port, hand_port=args.hand_port) as cell:
+  with VirtualCrfWorkbench(host=args.host, arm_port=args.arm_port, hand_port=args.hand_port, realtime=args.view) as cell:
     print(f'Virtual CRF Workbench ready | Arm={args.host}:{cell.arm_port} | ORCA Hand={args.host}:{cell.hand_port}', flush=True)
     try:
       if args.view:
