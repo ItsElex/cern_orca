@@ -395,25 +395,39 @@ def main():
   print(f'[4/5 Drill] frames={frames}', flush=True)
 
   # ==================== 5/5 RJ45 SWITCH (350 mA, 1.5x) ====================
-  # Play the tuned 34-point RJ45 unplug + replug sequence with cable clearance.
+  # Play the pure frontal RJ45 unplug + replug sequence with cable clearance.
   dxl.set_group_currents({'thumb': 350.0, 'index': 350.0, 'middle': 350.0, 'ring': 350.0, 'pinky': 350.0})
-  rj_path = WORKSHOP / 'trajectories' / cfg.waypoint_folder('rj45') / 'waypoints_rj45.json'
+  rj_path = WORKSHOP / 'trajectories' / 'simulation' / 'waypoints_rj45_frontal.json'
   rj_seq = json.loads(rj_path.read_text(encoding='utf-8'))
-  state.update({'station': '5/5  RJ45 Switch', 'subphase': rj_seq[0]['name'], 'speed': 1.5, 'limit_label': '350 mA', 'cam': 'rj45_close'})
+  state.update({'station': '5/5  RJ45 Switch', 'subphase': 'Approach (High Arc)', 'speed': 1.5, 'limit_label': '350 mA', 'cam': 'rj45_close'})
   q_cur = np.asarray(d.ctrl[c.uarm], float).copy()
   h_cur = {j: float(d.ctrl[c.uhand[j]]) for j in c.joints}
+  # High-arc transition from Drill Home to Frontal RJ45 Approach 80 so the wrist clears the switch & plug.
+  q_wp0 = np.asarray(rj_seq[0]['q_arm'], float)
+  h_wp0 = {j: float(rj_seq[0]['hand'][j]) for j in c.joints}
+  q_high = q_wp0.copy()
+  q_high[1], q_high[2] = -1.75, 1.45
+  for q_t, dur in ((q_high, 1.0), (q_wp0, 0.8)):
+    n = max(1, round(dur / dt))
+    for k in range(1, n + 1):
+      s = bench.cell.smooth(k / n)
+      c.command(d, q_cur + s * (q_t - q_cur), {j: h_cur[j] + s * (h_wp0[j] - h_cur[j]) for j in c.joints})
+      step_and_record()
+    q_cur, h_cur = q_t, h_wp0
+  for _ in range(round(0.25 / dt)):
+    step_and_record()
   for idx, wp in enumerate(rj_seq):
     q_t = np.asarray(wp['q_arm'], float)
     h_t = {j: float(wp['hand'][j]) for j in c.joints}
     state['subphase'] = f'{idx + 1}/{len(rj_seq)}: {wp["name"]}'
     state['cam'] = 'rj45_close'
-    dur = max(0.8, float(wp['duration'])) if idx == 0 else float(wp['duration'])
+    dur = float(wp['duration'])
     n = max(1, round(dur / dt))
     for k in range(1, n + 1):
       s = bench.cell.smooth(k / n)
       c.command(d, q_cur + s * (q_t - q_cur), {j: h_cur[j] + s * (h_t[j] - h_cur[j]) for j in c.joints})
       step_and_record()
-    if ('Pull' in wp['name'] or 'Hold' in wp['name']) and 'rj45' not in keyframes:
+    if ('Pull 52' in wp['name'] or 'Hold' in wp['name']) and 'rj45' not in keyframes:
       snap_keyframe('rj45')
     q_cur, h_cur = q_t, h_t
   for _ in range(round(0.4 / dt)):
