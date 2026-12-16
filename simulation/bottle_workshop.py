@@ -237,10 +237,27 @@ def cap_transition(m, d, event):
   if event == 'seat' and not d.eq_active[weld]:
     can = d.body('canister_body').xmat.reshape(3, 3)
     cap = d.body('cap_body')
+    cap_mat = cap.xmat.reshape(3, 3)
     offset = can.T @ (cap.xpos - d.site('neck_top_site').xpos)
-    cosine = np.dot(can[:, 2], cap.xmat.reshape(3, 3)[:, 2])
-    if (np.linalg.norm(offset[:2]) < .010 and -.002 <= offset[2] <= .018
-        and cosine > math.cos(math.radians(28))):
+    cosine = np.dot(can[:, 2], cap_mat[:, 2])
+    # Strict physical lead-in tolerances: cap must sit squarely on top of neck (no snap-cheating)
+    if (np.linalg.norm(offset[:2]) < .003 and .006 <= offset[2] <= .011
+        and cosine > math.cos(math.radians(8))):
+      # Sync the massless thread carrier to the cap's actual yaw so engaging the thread
+      # does not snap/twist the cap in mid-air.
+      rel = can.T @ cap_mat
+      actual_yaw = math.atan2(float(rel[1, 0]), float(rel[0, 0]))
+      hinge = d.joint('cap_hinge')
+      slide = d.joint('cap_slide')
+      h0 = float(hinge.qpos[0])
+      delta_yaw = math.atan2(math.sin(actual_yaw - h0), math.cos(actual_yaw - h0))
+      lo, hi = m.jnt_range[m.joint('cap_hinge').id]
+      h_sync = float(np.clip(h0 + delta_yaw, lo, hi))
+      hinge.qpos[0] = h_sync
+      slide.qpos[0] = h_sync * (source.CAP_PITCH_M_PER_REV / math.tau)
+      hinge.qvel[0] = 0.0
+      slide.qvel[0] = 0.0
+      mujoco.mj_kinematics(m, d)
       d.eq_active[weld] = 1
       return 'Reseated'
     return 'Missed seat'
