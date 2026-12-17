@@ -80,6 +80,7 @@ def reset_bottle_and_run_task(
   reset_performed = False
   contact_res: cg.ContactGraspResult | None = None
   err_after_reset_mm = err_before_mm
+  stage2_start_idx = 0
 
   # 2. Stage 1: Pick-and-Reset into the self-aligning blue guide cup if outside threshold
   if err_before_mm > reset_threshold_mm:
@@ -92,6 +93,7 @@ def reset_bottle_and_run_task(
     i_lift = names.index('Lift bottle')
     i_seat = names.index('Seat bottle')
     i_open = names.index('Open palm')
+    i_retract = names.index('Retract')
 
     # Approach displaced bottle on rotary table
     for idx in range(1, i_wrap):
@@ -139,10 +141,11 @@ def reset_bottle_and_run_task(
     q_above_cup = _ik_shift(wps[i_lift]['q_arm'], carry_comp)
     start = _glide(start, q_above_cup, wps[i_lift]['hand'], 0.90, label='STAGE 1: CARRY OVER BLUE GUIDE CUP')
 
-    # Lower straight into the flared self-aligning guide cup and run the canonical
-    # Seat bottle -> Uncurl -> Open palm -> Retract -> Settle -> Home release sequence!
+    # Lower straight into the flared self-aligning guide cup and release up to Retract
+    # (no need to travel all the way back to Home: stereo cameras are unoccluded at Retract
+    # and we can transition straight into Stage 2's Position palm approach!).
     seat_comp = np.array([-0.006, 0.0, 0.0], dtype=float)
-    for p_rel in wps[i_seat:]:
+    for p_rel in wps[i_seat:i_retract + 1]:
       q_t = (
           _ik_shift(p_rel['q_arm'], seat_comp)
           if p_rel['name'] in ('Seat bottle', 'Uncurl', 'Open palm')
@@ -152,22 +155,24 @@ def reset_bottle_and_run_task(
           start, q_t, p_rel['hand'], max(0.35, float(p_rel['duration'])),
           label=f"STAGE 1: RE-INDEX IN CUP · {p_rel['name']}",
       )
-    for _ in range(150):
+    for _ in range(75):
       mujoco.mj_step(cell.model, data)
       if on_step is not None:
         on_step('STAGE 1: SETTLE & STEREO RE-VERIFY')
 
-    # Re-verify bottle centering with overhead stereo cameras
+    # Re-verify bottle centering with overhead stereo cameras right from Retract
     loc_after = vs.localize_target_3d(cell, data, target='bottle_cap')
     err_after_reset_mm = float(np.linalg.norm(loc_after['xyz_m'][:2] - nominal_cap_xyz[:2])) * 1000.0
     if on_step is not None:
       on_step(f'STAGE 1 DONE: CENTERED TO {err_after_reset_mm:.2f} mm')
+    # Jump straight into Stage 2 approach (Position palm), skipping Home + Ready!
+    stage2_start_idx = i_pos
 
   # 3. Stage 2: Execute canonical 5-CCW + 5-CW bottle cap task!
   thread = 'Thread engaged'
   release_deg: float | None = None
   sep_mm = 0.0
-  for p in wps:
+  for p in wps[stage2_start_idx:]:
     if p.get('cap_event'):
       thread = bottle_workshop.cap_transition(cell.model, data, p['cap_event']) or thread
     tgt = np.array([*p['q_arm'], *(p['hand'][n] for n in cell.uhand)], dtype=float)
