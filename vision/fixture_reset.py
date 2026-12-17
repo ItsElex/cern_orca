@@ -24,6 +24,7 @@ def reset_bottle_and_run_task(
     nominal_cap_xyz: np.ndarray,
     reset_threshold_mm: float = 3.0,
     on_step: Callable[[str], None] | None = None,
+    detector: str = 'hsv',
 ) -> dict[str, Any]:
   """2-stage stereo re-indexing pipeline for a displaced/rotated bottle on the rotary table.
 
@@ -69,10 +70,23 @@ def reset_bottle_and_run_task(
       raise RuntimeError(f'IK failed for reset shift {delta_xyz}')
     return [float(v) for v in sol]
 
-  # 1. Overhead stereo localization at Home
+  # 1. Overhead stereo localization at Home (calibrate fixed gantry cameras ONCE at Home if ArUco)
   cell.pose(data, wps[0]['q_arm'], wps[0]['hand'])
   mujoco.mj_forward(cell.model, data)
-  loc_before = vs.localize_target_3d(cell, data, target='bottle_cap')
+  aruco_calib: tuple[np.ndarray, np.ndarray] | None = None
+  if detector == 'aruco':
+    from vision import aruco_markers
+    aruco_calib = aruco_markers.calibrate_stereo_gantry(cell, data)
+
+  def _localize_cap() -> dict[str, Any]:
+    if detector == 'aruco':
+      from vision import aruco_markers
+      return aruco_markers.localize_aruco_3d(
+          cell, data, marker_id=10, calib_extrinsics=aruco_calib
+      )
+    return vs.localize_target_3d(cell, data, target='bottle_cap')
+
+  loc_before = _localize_cap()
   delta_est = loc_before['xyz_m'] - nominal_cap_xyz
   err_before_mm = float(np.linalg.norm(delta_est[:2])) * 1000.0
   start = data.qpos[positions].copy()
@@ -161,7 +175,7 @@ def reset_bottle_and_run_task(
         on_step('STAGE 1: SETTLE & STEREO RE-VERIFY')
 
     # Re-verify bottle centering with overhead stereo cameras right from Retract
-    loc_after = vs.localize_target_3d(cell, data, target='bottle_cap')
+    loc_after = _localize_cap()
     err_after_reset_mm = float(np.linalg.norm(loc_after['xyz_m'][:2] - nominal_cap_xyz[:2])) * 1000.0
     if on_step is not None:
       on_step(f'STAGE 1 DONE: CENTERED TO {err_after_reset_mm:.2f} mm')

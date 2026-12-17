@@ -117,7 +117,10 @@ def add_stereo_gantry(spec: mujoco.MjSpec) -> None:
 class StereoWorkbenchCell(rj45_workshop.Cell):
   """Full 5-station workbench cell with the overhead stereo camera gantry mounted."""
 
-  def __init__(self) -> None:
+  def __init__(self, aruco: bool = False) -> None:
     super().__init__()
     add_stereo_gantry(self.spec)
+    if aruco:
+      from vision import aruco_markers
+      aruco_markers.add_aruco_markers(self.spec)
     self.model = self.spec.compile()
