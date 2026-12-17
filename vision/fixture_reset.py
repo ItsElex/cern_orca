@@ -4,7 +4,7 @@ from __future__ import annotations
 import json
 import math
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 import mujoco
 import numpy as np
@@ -23,6 +23,7 @@ def reset_bottle_and_run_task(
     data: mujoco.MjData,
     nominal_cap_xyz: np.ndarray,
     reset_threshold_mm: float = 3.0,
+    on_step: Callable[[str], None] | None = None,
 ) -> dict[str, Any]:
   """2-stage stereo re-indexing pipeline for a displaced/rotated bottle on the rotary table.
 
@@ -41,12 +42,20 @@ def reset_bottle_and_run_task(
   controls = [*cell.uarm, *cell.uhand.values()]
   positions = [*cell.qarm, *cell.qhand.values()]
 
-  def _glide(start_q: np.ndarray, q_arm: list[float] | np.ndarray, hand: dict[str, float], dur: float) -> np.ndarray:
+  def _glide(
+      start_q: np.ndarray,
+      q_arm: list[float] | np.ndarray,
+      hand: dict[str, float],
+      dur: float,
+      label: str = '',
+  ) -> np.ndarray:
     tgt = np.array([*q_arm, *(hand[n] for n in cell.uhand)], dtype=float)
     steps = max(1, round(float(dur) / cell.model.opt.timestep))
     for k in range(1, steps + 1):
       data.ctrl[controls] = start_q + bench.cell.smooth(k / steps) * (tgt - start_q)
       mujoco.mj_step(cell.model, data)
+      if on_step is not None:
+        on_step(label)
     return tgt
 
   def _ik_shift(q_nom: list[float], delta_xyz: np.ndarray) -> list[float]:
@@ -87,7 +96,10 @@ def reset_bottle_and_run_task(
     # Approach displaced bottle on rotary table
     for idx in range(1, i_wrap):
       q_t = _ik_shift(wps[idx]['q_arm'], delta_est)
-      start = _glide(start, q_t, wps[idx]['hand'], float(wps[idx]['duration']))
+      start = _glide(
+          start, q_t, wps[idx]['hand'], float(wps[idx]['duration']),
+          label=f"STAGE 1: STEREO APPROACH ({err_before_mm:.1f} mm offset) · {wps[idx]['name']}",
+      )
 
     # Power-wrap recovery grasp with XC330 current+stall confirmation
     q_wrap = _ik_shift(wps[i_wrap]['q_arm'], delta_est)
@@ -104,6 +116,8 @@ def reset_bottle_and_run_task(
         require_thumb=False,
         duration_s=float(wps[i_wrap]['duration']),
     )
+    if on_step is not None:
+      on_step(f"STAGE 1: CONTACT {contact_res.status} ({len(contact_res.contacted_joints)} fingers)")
     start = np.array([*q_wrap, *(wps[i_wrap]['hand'][n] for n in cell.uhand)], dtype=float)
     if contact_res.status != 'CONTACT_CONFIRMED':
       return {
@@ -117,13 +131,13 @@ def reset_bottle_and_run_task(
 
     # Lift displaced bottle clear of the guide cup rim (+25 mm extra Z clearance)
     q_lift_disp = _ik_shift(wps[i_lift]['q_arm'], delta_est + np.array([0.0, 0.0, 0.025]))
-    start = _glide(start, q_lift_disp, wps[i_lift]['hand'], 0.70)
+    start = _glide(start, q_lift_disp, wps[i_lift]['hand'], 0.70, label='STAGE 1: LIFT CLEAR OF CUP RIM')
 
     # Carry horizontally to directly above the blue guide cup center
     # (compensating for the ~20 mm +X palm-pull when wrapping a free bottle on the table)
     carry_comp = np.array([-0.020, 0.0, 0.025], dtype=float)
     q_above_cup = _ik_shift(wps[i_lift]['q_arm'], carry_comp)
-    start = _glide(start, q_above_cup, wps[i_lift]['hand'], 0.90)
+    start = _glide(start, q_above_cup, wps[i_lift]['hand'], 0.90, label='STAGE 1: CARRY OVER BLUE GUIDE CUP')
 
     # Lower straight into the flared self-aligning guide cup and run the canonical
     # Seat bottle -> Uncurl -> Open palm -> Retract -> Settle -> Home release sequence!
@@ -134,13 +148,20 @@ def reset_bottle_and_run_task(
           if p_rel['name'] in ('Seat bottle', 'Uncurl', 'Open palm')
           else p_rel['q_arm']
       )
-      start = _glide(start, q_t, p_rel['hand'], max(0.35, float(p_rel['duration'])))
+      start = _glide(
+          start, q_t, p_rel['hand'], max(0.35, float(p_rel['duration'])),
+          label=f"STAGE 1: RE-INDEX IN CUP · {p_rel['name']}",
+      )
     for _ in range(150):
       mujoco.mj_step(cell.model, data)
+      if on_step is not None:
+        on_step('STAGE 1: SETTLE & STEREO RE-VERIFY')
 
     # Re-verify bottle centering with overhead stereo cameras
     loc_after = vs.localize_target_3d(cell, data, target='bottle_cap')
     err_after_reset_mm = float(np.linalg.norm(loc_after['xyz_m'][:2] - nominal_cap_xyz[:2])) * 1000.0
+    if on_step is not None:
+      on_step(f'STAGE 1 DONE: CENTERED TO {err_after_reset_mm:.2f} mm')
 
   # 3. Stage 2: Execute canonical 5-CCW + 5-CW bottle cap task!
   thread = 'Thread engaged'
@@ -159,6 +180,9 @@ def reset_bottle_and_run_task(
           release_deg = math.degrees(float(data.joint('cap_hinge').qpos[0]))
         gap = float(np.linalg.norm(data.body('cap_body').xpos - data.site('neck_top_site').xpos)) * 1000.0
         sep_mm = max(sep_mm, gap)
+      if on_step is not None:
+        cap_deg = math.degrees(float(data.joint('cap_hinge').qpos[0]))
+        on_step(f"STAGE 2: 5-TURN BOTTLE ({thread}, {cap_deg:+.0f}°) · {p['name']}")
     start = tgt
 
   final_deg = math.degrees(float(data.joint('cap_hinge').qpos[0]))
