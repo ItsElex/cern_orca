@@ -62,10 +62,10 @@ def main() -> None:
   r_cam = mujoco.Renderer(cell.model, height=300, width=480)
   cam_main = mujoco.MjvCamera()
   cam_main.type = mujoco.mjtCamera.mjCAMERA_FREE
-  cam_main.lookat[:] = [0.04, -0.15, 1.18]
-  cam_main.distance = 0.72
-  cam_main.azimuth = 148.0
-  cam_main.elevation = -24.0
+  cam_main.lookat[:] = [0.02, -0.16, 1.19]
+  cam_main.distance = 0.62
+  cam_main.azimuth = -115.0
+  cam_main.elevation = -22.0
 
   font_hdr = _load_font(20)
   font_sub = _load_font(15)
