@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CERN ORCA Hand — Interactive Control Theory Classroom</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="rail" aria-label="Course curriculum">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 11V6a2 2 0 0 0-4 0v4" />
+            <path d="M14 10V4a2 2 0 0 0-4 0v6" />
+            <path d="M10 10.5V6a2 2 0 0 0-4 0v8" />
+            <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2a8 8 0 0 1-6.5-3.4L3 14.5a2 2 0 0 1 3-2.6L8 14" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">ORCA Control Lab</h1>
+          <p class="brand-sub">CERN Feasibility Study</p>
+        </div>
+      </div>
+
+      <div class="progress-box">
+        <div class="progress-row">
+          <span>Mastery checks</span>
+          <span class="progress-count" id="progress-count">0 / 6</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+      </div>
+
+      <nav class="module-nav" id="module-nav" aria-label="Modules"></nav>
+
+      <div class="rail-footer">
+        <span>Co-authored by Antigravity, Opus 5.5 &amp; Astra 6.3</span>
+        <code>16x XC330-T288-T + 1x XC430</code>
+      </div>
+    </aside>
+
+    <main class="workspace" id="workspace">
+      <header class="lesson-header">
+        <h2 class="lesson-title" id="lesson-title">Loading classroom...</h2>
+        <div class="lesson-meta">
+          <span class="meta-pill" id="lesson-step">Module 1 of 6</span>
+          <span class="meta-pill" id="lesson-duration">12 min</span>
+        </div>
+      </header>
+      <p class="lesson-lead" id="lesson-lead"></p>
+
+      <section class="lab-stage" aria-label="Interactive simulation bench">
+        <div class="lab-topbar">
+          <div class="lab-title-group">
+            <span class="lab-live-dot" aria-hidden="true"></span>
+            <span class="lab-title" id="lab-title">Live Simulation Bench</span>
+          </div>
+          <div class="lab-readout-strip" id="lab-readouts"></div>
+        </div>
+        <div class="lab-body">
+          <div class="canvas-wrap">
+            <canvas id="lab-canvas" width="840" height="390"></canvas>
+          </div>
+          <div class="lab-controls" id="lab-controls"></div>
+        </div>
+      </section>
+
+      <div class="content-grid">
+        <article class="prose-section">
+          <h3 class="section-heading">How it works</h3>
+          <p class="prose-text" id="lesson-intuition"></p>
+
+          <h3 class="section-heading">Governing equation</h3>
+          <div class="equation-box">
+            <div class="equation-code" id="lesson-equation"></div>
+          </div>
+
+          <h3 class="section-heading">Key takeaways</h3>
+          <ul class="takeaway-list" id="lesson-takeaways"></ul>
+        </article>
+
+        <div class="side-stack">
+          <section class="experiment-box">
+            <h3 class="section-heading">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 3h6" /><path d="M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3" />
+              </svg>
+              Try this on the bench above
+            </h3>
+            <p id="lesson-experiment"></p>
+          </section>
+
+          <section class="quiz-box" aria-label="Knowledge check">
+            <h3 class="section-heading">Check your understanding</h3>
+            <p class="quiz-question" id="quiz-question"></p>
+            <div class="quiz-options" id="quiz-options"></div>
+            <div class="quiz-feedback" id="quiz-feedback" hidden></div>
+          </section>
+        </div>
+      </div>
+
+      <footer class="lesson-footer">
+        <button type="button" class="btn btn-outline" id="btn-prev">Previous module</button>
+        <button type="button" class="btn btn-primary" id="btn-next">Next module</button>
+      </footer>
+    </main>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
