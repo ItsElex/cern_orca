@@ -22,6 +22,14 @@
           <h1 class="brand-title">ORCA Control Lab</h1>
           <p class="brand-sub">CERN Feasibility Study</p>
         </div>
+        <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Toggle dark mode" title="Toggle dark mode">
+          <svg id="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+          </svg>
+          <svg id="icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+            <circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+          </svg>
+        </button>
       </div>
 
       <div class="progress-box">
@@ -70,8 +78,19 @@
 
       <div class="content-grid">
         <article class="prose-section">
-          <h3 class="section-heading">How it works</h3>
+          <h3 class="section-heading">Intuition first</h3>
           <p class="prose-text" id="lesson-intuition"></p>
+
+          <div class="analogy-box" id="lesson-analogy-box">
+            <h4 class="analogy-title" id="lesson-analogy-title"></h4>
+            <p id="lesson-analogy-story"></p>
+          </div>
+
+          <h3 class="section-heading">Under the hood (Control theory deep dive)</h3>
+          <div id="lesson-deep-dive"></div>
+
+          <h3 class="section-heading prose-heading-gap">Inside the live control loop</h3>
+          <div class="loop-steps" id="lesson-loop"></div>
 
           <h3 class="section-heading">Governing equation</h3>
           <div class="equation-box">
@@ -80,6 +99,11 @@
 
           <h3 class="section-heading">Key takeaways</h3>
           <ul class="takeaway-list" id="lesson-takeaways"></ul>
+
+          <div class="cern-box">
+            <h3 class="section-heading">In our CERN ORCA project</h3>
+            <p id="lesson-cern" style="margin:0"></p>
+          </div>
         </article>
 
         <div class="side-stack">
@@ -98,6 +122,16 @@
             <p class="quiz-question" id="quiz-question"></p>
             <div class="quiz-options" id="quiz-options"></div>
             <div class="quiz-feedback" id="quiz-feedback" hidden></div>
+          </section>
+
+          <section class="info-panel" aria-label="Key terms and symbols">
+            <h3 class="section-heading">Symbols &amp; terms decoded</h3>
+            <dl class="glossary-list" id="lesson-glossary"></dl>
+          </section>
+
+          <section class="info-panel" aria-label="Bench troubleshooting">
+            <h3 class="section-heading">What breaks in real life</h3>
+            <div class="pitfall-list" id="lesson-pitfalls"></div>
           </section>
         </div>
       </div>

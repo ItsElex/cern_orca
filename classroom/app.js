@@ -83,15 +83,45 @@ const els = {
   labControls: document.getElementById('lab-controls'),
   canvas: document.getElementById('lab-canvas'),
   intuition: document.getElementById('lesson-intuition'),
+  analogyTitle: document.getElementById('lesson-analogy-title'),
+  analogyStory: document.getElementById('lesson-analogy-story'),
+  deepDive: document.getElementById('lesson-deep-dive'),
+  loop: document.getElementById('lesson-loop'),
   equation: document.getElementById('lesson-equation'),
   takeaways: document.getElementById('lesson-takeaways'),
+  cern: document.getElementById('lesson-cern'),
   experiment: document.getElementById('lesson-experiment'),
+  glossary: document.getElementById('lesson-glossary'),
+  pitfalls: document.getElementById('lesson-pitfalls'),
   quizQuestion: document.getElementById('quiz-question'),
   quizOptions: document.getElementById('quiz-options'),
   quizFeedback: document.getElementById('quiz-feedback'),
   btnPrev: document.getElementById('btn-prev'),
   btnNext: document.getElementById('btn-next'),
+  themeToggle: document.getElementById('theme-toggle'),
+  iconMoon: document.getElementById('icon-moon'),
+  iconSun: document.getElementById('icon-sun'),
 };
+
+function applyTheme(theme) {
+  const isDark = theme === 'dark';
+  document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+  els.iconMoon.hidden = isDark;
+  els.iconSun.hidden = !isDark;
+  els.themeToggle.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+  els.themeToggle.title = isDark ? 'Switch to light mode' : 'Switch to dark mode';
+  localStorage.setItem('orca_classroom_theme', isDark ? 'dark' : 'light');
+}
+
+(function initTheme() {
+  const saved = localStorage.getItem('orca_classroom_theme');
+  const preferred = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  applyTheme(saved || preferred);
+  els.themeToggle.addEventListener('click', () => {
+    const cur = document.documentElement.getAttribute('data-theme');
+    applyTheme(cur === 'dark' ? 'light' : 'dark');
+  });
+})();
 
 const ctx = els.canvas.getContext('2d');
 
@@ -468,10 +498,32 @@ function selectModule(idx) {
   els.lead.textContent = mod.lead;
   els.labTitle.textContent = LAB_TITLES[mod.id] || 'Live Simulation Bench';
   els.intuition.textContent = mod.intuition;
+  if (mod.realLifeExample) {
+    els.analogyTitle.textContent = `Real-life example · ${mod.realLifeExample.title}`;
+    els.analogyStory.textContent = mod.realLifeExample.story;
+  }
+  els.deepDive.innerHTML = (mod.deepDive || [])
+    .map((p) => `<p class="prose-text">${p}</p>`)
+    .join('');
+  els.loop.innerHTML = (mod.controlLoop || [])
+    .map((st, i) => `
+      <div class="loop-step">
+        <div class="loop-step-head"><span class="loop-num">${i + 1}</span><span>${st.stage}</span></div>
+        <p>${st.detail}</p>
+      </div>
+    `)
+    .join('');
   els.equation.textContent = mod.equationPlain;
   els.experiment.textContent = mod.experimentPrompt;
+  els.cern.textContent = mod.cernContext || '';
   els.takeaways.innerHTML = mod.keyTakeaways
     .map((t) => `<li>${SVG_BULLET}<span>${t}</span></li>`)
+    .join('');
+  els.glossary.innerHTML = (mod.glossary || [])
+    .map((g) => `<div class="glossary-item"><dt class="glossary-term">${g.term}</dt><dd class="glossary-def">${g.meaning}</dd></div>`)
+    .join('');
+  els.pitfalls.innerHTML = (mod.pitfalls || [])
+    .map((pf) => `<div class="pitfall-item"><p class="pitfall-symptom">${pf.symptom}</p><p class="pitfall-fix">${pf.causeAndFix}</p></div>`)
     .join('');
 
   els.btnPrev.disabled = state.activeIdx === 0;

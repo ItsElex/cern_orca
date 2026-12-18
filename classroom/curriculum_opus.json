@@ -1,1 +1,490 @@
-{"modules":[{"id":"tendon-spool-mechanics","shortTitle":"Tendons & Spools","title":"Tendon & Spool Mechanics: How Motor Current Becomes Finger Torque","durationMin":12,"lead":"The ORCA Hand has no motors inside its fingers. Instead, 16 Dynamixel XC330-T288-T motors in the palm and forearm, plus one larger XC430-T240BB-T for the wrist, pull on tendons, which work like bicycle brake cables. Each motor turns a small spool that winds its tendon in or lets it out, and the tendon bends a finger joint.","intuition":"Think of a fishing reel. Winding the reel pulls the line, and the line pulls the fish. Here the motor is the reel, the tendon is the line, and the finger joint is the fish. How hard the joint turns depends on three things. First is how hard the motor pulls, which is set by its electrical current I. Second is the gear ratio N_i, which is how much the motor turns compared to how much the joint turns. It is defined as motor travel divided by joint range of motion (ROM), and on ORCA it runs from about 0.84 to 1.52. A joint with N_i = 1.52 gets about 1.8 times more torque than a joint with N_i = 0.84 at the same current, but it moves more slowly. The third thing is friction. The tendon rubs on its guides, so only about 85% of the pull reaches the joint (efficiency eta = 0.85).","equationLatex":"\\tau_{\\text{joint},i} = \\eta \\, N_i \\, K_t \\, I_i, \\qquad N_i = \\frac{\\Delta\\theta_{\\text{motor},i}}{\\text{ROM}_i}, \\qquad \\eta = 0.85","equationPlain":"tau_joint_i = eta * N_i * K_t * I_i, where N_i = motor_travel_i / ROM_i (about 0.84 to 1.52) and eta = 0.85. K_t is the motor torque constant: torque per ampere, taken from the Dynamixel datasheet.","keyTakeaways":["Joint torque is directly proportional to motor current. Twice the current gives twice the joint torque, so current is the main control knob for grip strength.","The spool ratio N_i trades speed for strength. Joints with N_i near 1.52 are strong but slow, and joints near 0.84 are fast but weaker at the same current.","Tendon friction loses about 15% of the motor's effort (eta = 0.85). Every current budget later in the course has to cover that loss."],"experimentPrompt":"Set the motor current to 550 mA and move the N_i slider from 0.84 to 1.52. Watch the joint torque bar grow by about 1.8 times while the joint speed bar shrinks. Next, lower eta from 0.85 to 0.70 to see a worn or badly routed tendon. How much more current do you need to get the original torque back?","quiz":{"question":"Two ORCA finger joints get the same 550 mA. Joint A has N_i = 0.84 and joint B has N_i = 1.52. Which statement is true?","options":["Both joints produce the same torque because the current is the same.","Joint B produces about 1.8 times the torque of joint A but moves more slowly.","Joint A produces more torque because a smaller ratio means less friction."],"correctIndex":1,"explanation":"Torque follows tau = eta * N_i * K_t * I. With the same eta, K_t and I, torque scales with N_i, and 1.52 / 0.84 is about 1.81. The price of that extra torque is speed: the motor has to turn further for each radian the joint moves."}},{"id":"mode5-current-position-control","shortTitle":"Mode 5 & PD Control","title":"Mode 5 Current-Based Position Control: Soft Grasping With a Torque Ceiling","durationMin":15,"lead":"A Dynamixel motor can be told 'go to this angle' in several ways. ORCA uses Operating Mode 5, Current-Based Position Control. The motor still chases a target angle, but it may never draw more than a set current limit. That cap is what lets the hand hold a plastic cup without crushing it.","intuition":"Picture a spring pulling the finger toward its target angle, with a shock absorber that calms it down. That is a PD controller. The spring part (Kp, proportional gain) pushes harder the further the finger is from its target. The shock-absorber part (Kd, derivative gain) resists fast motion so the finger does not overshoot and wobble. An I (integral) term can be added to remove a small steady error, which gives PID. In pure position mode the motor uses all of its strength until it reaches the target. If the target is inside an object, it keeps squeezing at full stall torque and the object breaks. Mode 5 adds a ceiling. Whatever the spring wants, the output is clipped to +/- tau_max, the torque the current limit I_lim allows. Once the finger touches the object, it presses with a bounded, predictable force, like a person holding an egg.","equationLatex":"\\tau = \\operatorname{clip}\\!\\Big(K_p\\,(q_{\\text{cmd}} - q) - K_d\\,\\dot q,\\; -\\tau_{\\max}(I_{\\lim}),\\; +\\tau_{\\max}(I_{\\lim})\\Big), \\qquad \\tau_{\\max} = \\eta\\,N_i\\,K_t\\,I_{\\lim}","equationPlain":"tau = clip( Kp*(q_cmd - q) - Kd*q_dot , -tau_max(I_lim), +tau_max(I_lim) ), where tau_max = eta * N_i * K_t * I_lim. Here q_cmd is the target angle, q is the actual angle and q_dot is the joint speed.","keyTakeaways":["Pure position control does not care about force. If the target is inside an object, the motor pushes at full stall torque, which crushes soft objects and strains tendons.","Mode 5 keeps the position target but caps the current, so the contact force cannot exceed tau_max(I_lim). The grasp becomes soft and compliant, meaning it gives way under load instead of fighting.","Kp sets how stiffly the finger tracks its target, and Kd sets how much fast motion is damped. The current limit is a separate safety ceiling that applies whatever the gains are."],"experimentPrompt":"Command a fingertip to close 0.5 rad past the surface of a soft foam cylinder. First run it in pure position mode and watch the contact force rise until the foam collapses. Then switch to Mode 5 with I_lim = 300 mA and watch the force level off at a flat plateau. Raise Kp 4x: does the steady contact force change, or only how fast it gets there?","quiz":{"question":"In Mode 5, a finger is commanded 0.5 rad past the surface of a paper cup. What limits how hard it squeezes?","options":["The proportional gain Kp alone, because a larger error always means more force.","The current limit I_lim, because the controller output is clipped to tau_max(I_lim).","The derivative gain Kd, because it stops the finger once it touches the cup."],"correctIndex":1,"explanation":"A large error of 0.5 rad makes Kp*(q_cmd - q) ask for a lot of torque, but Mode 5 clips that request to tau_max = eta*N_i*K_t*I_lim. The squeeze stays at that ceiling, so the cup survives. Kd only resists speed, and once the finger is stopped against the cup the speed is zero."}},{"id":"tactile-less-contact-stall-detection","shortTitle":"Contact Detection","title":"Tactile-Less Contact & Stall Detection: Feeling Without Touch Sensors","durationMin":14,"lead":"ORCA has no fingertip touch sensors, so the hand has to work out that it is touching something from motor data alone. The obvious idea, 'high current means contact', fails in practice. Combining two signals fixes it.","intuition":"Current goes up for many reasons besides touching something. When a finger accelerates quickly, when a tendon is stiff, or when friction rises, current can reach 550 mA while the finger is moving through empty air. A current-only detector would fire falsely all the time. What a touch really does is stop the finger short of where it was told to go. So ORCA watches the tracking error, which is the gap between the commanded angle and the actual angle. Contact is declared only when both signals agree. The current must be at least 200 mA (the motor is really pushing) and the finger must lag its target by at least 0.20 rad (something is blocking it). A fast-moving finger in air has high current but little lag. A finger that is slowly settling has lag but low current. Neither one triggers. Separately, a jam guard watches for a dangerous condition: if current stays at or above 820 mA for 0.25 s, the hand backs off to protect motors and tendons.","equationLatex":"\\text{contact} = \\big(I \\ge 200\\,\\text{mA}\\big) \\;\\wedge\\; \\big(q_{\\text{cmd}} - q_{\\text{act}} \\ge 0.20\\,\\text{rad}\\big), \\qquad \\text{jam} = \\big(I \\ge 820\\,\\text{mA}\\ \\text{held for}\\ \\ge 0.25\\,\\text{s}\\big)","equationPlain":"contact = (I >= 200 mA) AND (q_cmd - q_act >= 0.20 rad). jam = (I >= 820 mA continuously for at least 0.25 s).","keyTakeaways":["Current alone is unreliable. In simulation, fingers moving through empty air reached 550 mA, which would have looked like a firm grasp.","Requiring high current AND a tracking stall of at least 0.20 rad separates real contact from acceleration or friction spikes, because only a blocking object causes both at once.","The jam guard (820 mA for 0.25 s) is a separate safety check. It has to stay high for a while before it fires, so brief spikes are ignored and only a real overload is acted on."],"experimentPrompt":"Play the recorded trace of a finger closing quickly in empty air, then a trace of it closing on a bottle. Turn on the current-only detector at a 500 mA threshold and count the false alarms. Then turn on the combined (current AND stall) detector. Finally, drag the stall threshold from 0.05 to 0.40 rad: where does it start missing real contacts, and where does it start firing in air?","quiz":{"question":"A finger moving fast through empty air shows I = 550 mA and q_cmd - q_act = 0.06 rad. What does the ORCA contact detector report?","options":["Contact, because 550 mA is well above the 200 mA threshold.","No contact, because the tracking stall of 0.06 rad is below 0.20 rad.","Jam, because any current above 500 mA means the finger is stuck."],"correctIndex":1,"explanation":"Both conditions must be true. The current condition passes (550 >= 200 mA), but the finger is nearly keeping up with its target (0.06 < 0.20 rad), so nothing is blocking it. A jam would need at least 820 mA held for at least 0.25 s."}},{"id":"hand-synergies-current-budgets","shortTitle":"Synergies & Budgets","title":"17-DOF Hand Synergies & Task Current Budgets","durationMin":16,"lead":"The ORCA Hand has 17 degrees of freedom (DOF), meaning 17 independent ways to move. The thumb has 4 so it can swing across and face the other fingers (opposition), each of the four fingers has 3, and the wrist has 1. Controlling all 17 one by one is hard. Grouping them into synergies, which are joints that move together in fixed patterns, makes grasping manageable, and each task then needs its own current budget.","intuition":"Your hand rarely moves one joint alone. When you make a fist, all your finger joints curl together. A synergy is a single 'curl' slider that drives many joints at once in a sensible pattern. ORCA uses synergies such as power wrap, thumb-index pinch and thumb opposition. Each task also needs a certain torque at each joint, and Lesson 1 turns that into current: I = tau / (eta * N_i * K_t). Unscrewing a bottle cap in MuJoCo, the physics simulator, needed about 820 mA, because the simulated fingertips are hard and slippery. On the real hand, silicone skin grips much better, so the same cap needs only 550 to 650 mA. Pulling a drill trigger is a strong, steady squeeze by the index finger while the other fingers hold the handle. Unplugging an RJ45 network cable is a gentle, precise frontal pinch between thumb and index on the tiny release clip, where too much force slips or bends it.","equationLatex":"I_i^{\\text{task}} = \\frac{\\tau_i^{\\text{task}}}{\\eta\\,N_i\\,K_t} \\;\\le\\; I_{\\lim}, \\qquad \\mathbf{q} = \\mathbf{q}_0 + \\sum_k s_k\\,\\mathbf{v}_k","equationPlain":"Current needed at joint i = task torque at joint i / (eta * N_i * K_t), which must stay at or below I_lim. Hand pose q = rest pose q0 + sum over synergies k of (slider value s_k * synergy pattern v_k).","keyTakeaways":["Synergies compress 17 DOF into a few meaningful sliders (wrap, pinch, oppose), so grasps are easier to plan and less likely to end in strange finger poses.","Simulation can overestimate current. The bottle cap needed 820 mA in MuJoCo but only 550 to 650 mA on real silicone skin, because better friction means less squeeze is needed for the same twist.","Each task has its own current profile. A drill trigger needs a strong sustained index pull, while an RJ45 latch needs a light, precise frontal pinch, so the limits must be set per task, not globally."],"experimentPrompt":"Load the bottle-unscrewing scene. Set the fingertip friction coefficient to the MuJoCo default and find the lowest current that still turns the cap (around 820 mA). Then switch to the silicone skin friction preset and search again (around 550 to 650 mA). Next load the RJ45 scene and raise the pinch current until the latch clip slips or deforms. What is your safe window?","quiz":{"question":"Why did bottle unscrewing need about 820 mA in MuJoCo but only 550 to 650 mA on the real ORCA Hand?","options":["The real motors have a higher torque constant than the simulated ones.","The real silicone skin has more friction, so less squeezing force is needed to transmit the same twisting torque.","MuJoCo leaves out tendon efficiency, so it always doubles the current."],"correctIndex":1,"explanation":"The torque you can pass to a cap through friction is roughly friction coefficient times squeeze force. Silicone skin grips better than the simulated hard contacts, so a smaller squeeze, and therefore a smaller current, does the same job."}},{"id":"ur5-arm-complementing-hand","shortTitle":"UR5 Arm Control","title":"UR5 Arm Control: Big Moves From the Arm, Gentle Touch From the Hand","durationMin":15,"lead":"The ORCA Hand is mounted on a Universal Robots UR5, a 6-joint industrial arm. The jobs are split. The arm carries the hand anywhere in space and points it in any direction, which takes 6 degrees of freedom: 3 for position and 3 for orientation. The hand provides the soft, adaptive touch at the end.","intuition":"Think of your shoulder and elbow moving your hand to a door handle while your fingers do the delicate turning. The UR5 is stiff and precise, which suits transport but makes it unforgiving if it pushes against something. The tendon-driven hand in Mode 5 is naturally soft. To reach a target pose, the controller uses inverse kinematics (IK), which works out which joint angles put the hand where we want it. ORCA uses damped least-squares IK. It repeatedly asks the Jacobian J (a table of how much each joint moves the hand) which small joint change reduces the error most. A damping term lambda stops it from requesting wild joint speeds near singularities, which are awkward poses where the arm loses a direction of movement. Motion is then shaped by smooth(x) = 3x^2 - 2x^3, an S-curve. A linear ramp starts and stops at full speed instantly, which jolts the arm (in theory an infinite acceleration spike). The S-curve starts and ends at zero speed, so the arm eases in and out.","equationLatex":"\\Delta\\mathbf{q} = J^{\\top}\\big(J J^{\\top} + \\lambda^{2} I\\big)^{-1}\\mathbf{e}, \\qquad \\text{smooth}(x) = 3x^{2} - 2x^{3}, \\quad x \\in [0,1]","equationPlain":"Joint step dq = J^T * (J*J^T + lambda^2 * I)^-1 * e, where e is the 6-D pose error (position + orientation). Motion profile: smooth(x) = 3x^2 - 2x^3, with x running from 0 to 1 over the move. Its speed is zero at both ends.","keyTakeaways":["The arm does the large 6-DOF transport and the hand does local compliance. A stiff arm for accuracy plus a soft hand for safe contact beats making either one do both jobs.","Damped least-squares IK adds lambda^2 so that near singular poses the arm slows down gracefully instead of demanding huge joint speeds.","The S-curve smooth(x) = 3x^2 - 2x^3 removes the instant speed jumps of a linear ramp, which means smaller jerks on the arm and less shaking of the hand and any object it holds."],"experimentPrompt":"Send the UR5 between two poses, first with a linear ramp and then with smooth(x). Compare the speed and acceleration plots and the wobble of a held drill. Then drive the wrist toward a straight-arm singularity with lambda = 0 and lambda = 0.05. What happens to the peak joint speed in each case?","quiz":{"question":"Why does ORCA use smooth(x) = 3x^2 - 2x^3 instead of a straight linear ramp for UR5 moves?","options":["It makes every move finish faster than a linear ramp.","It starts and ends with zero speed, avoiding the sudden jolts a linear ramp causes at the start and end.","It removes the need for inverse kinematics."],"correctIndex":1,"explanation":"The speed of smooth(x) is 6x - 6x^2, which is zero at x = 0 and x = 1. A linear ramp jumps straight to full speed and stops dead, so acceleration and jerk spike at both ends. That shakes the arm, the hand and whatever it is holding."}},{"id":"stereo-aruco-fixture-reindexing","shortTitle":"Stereo ArUco Vision","title":"Overhead Stereo ArUco & 2-Stage Fixture Re-Indexing","durationMin":17,"lead":"To find objects on the bench, ORCA uses two overhead cameras and ArUco markers, which are small black-and-white square codes like simple QR codes. Each marker tells the camera exactly which tag it is and how it sits in space. A two-stage routine then puts each task back into a known, repeatable starting state.","intuition":"ORCA uses the DICT_4X4_50 marker family: 50 different 4x4-bit patterns, chosen because they are big and blocky enough to detect reliably. The parts are 3D-printed in black, so the tag's white cells contrast sharply against the part. Calibration is automatic. Four tags fixed to the bench have known positions, and OpenCV's solvePnP (Perspective-n-Point) works backwards from where those tags appear in the image to where each camera must be. To find a 3D point, each camera sees it as a 2D pixel, and each pixel defines a ray from that camera. The two rays cross at the 3D point. DLT (Direct Linear Transform) writes that crossing as a small system of equations, and SVD (singular value decomposition) finds the best-fit answer even when the rays almost but do not quite meet because of noise. The 2-stage re-indexing step then handles messy starts. In stage 1 (Pick) the robot grabs the object wherever it lies. In stage 2 (Reset) it places the object into a fixture in a known canonical pose. Every task trial then starts from exactly the same position.","equationLatex":"A\\,\\mathbf{X} = \\mathbf{0}, \\quad A = \\begin{bmatrix} u_1 \\mathbf{p}_1^{3\\top} - \\mathbf{p}_1^{1\\top} \\\\ v_1 \\mathbf{p}_1^{3\\top} - \\mathbf{p}_1^{2\\top} \\\\ u_2 \\mathbf{p}_2^{3\\top} - \\mathbf{p}_2^{1\\top} \\\\ v_2 \\mathbf{p}_2^{3\\top} - \\mathbf{p}_2^{2\\top} \\end{bmatrix}, \\quad \\mathbf{X} = \\text{last column of } V \\text{ in } A = U\\Sigma V^{\\top}","equationPlain":"For each camera c with 3x4 projection matrix P_c (rows p_c^1, p_c^2, p_c^3) and observed pixel (u_c, v_c), add two rows: u_c*p_c^3 - p_c^1 and v_c*p_c^3 - p_c^2. Stack them into A and solve A*X = 0 with SVD: X is the singular vector with the smallest singular value. Divide by its 4th component to get (x, y, z).","keyTakeaways":["DICT_4X4_50 tags on black 3D prints give high-contrast, coarse patterns that the overhead cameras can detect reliably at bench distance.","Four fixed bench tags plus solvePnP calibrate each camera's pose automatically, so no manual checkerboard step is needed when a camera gets bumped.","SVD-based DLT triangulation finds the best 3D point even when noisy rays do not quite meet, and Pick-and-Reset turns any messy start into one canonical task pose."],"experimentPrompt":"Hide one of the four bench tags and see how the solvePnP calibration error changes. Then add 1 to 3 pixels of noise to the left camera's detections and watch the triangulated marker position drift. Finally, place the RJ45 fixture at a random spot, run Pick-and-Reset, and check that the final pose matches the canonical one within a few millimetres.","quiz":{"question":"What is the role of the 4 fixed bench tags in the ORCA vision setup?","options":["They let solvePnP automatically compute each camera's position and orientation relative to the bench.","They mark where the robot must place each object during the Reset stage.","They supply the stereo baseline, so a second camera is not needed."],"correctIndex":0,"explanation":"The bench tags sit at known 3D positions. solvePnP matches those known points to where they appear in each image and solves for the camera pose. That calibration is what makes later stereo triangulation of object tags accurate."}}]}
+{
+  "modules": [
+    {
+      "id": "tendon-spool-mechanics",
+      "shortTitle": "Tendons & Spools",
+      "title": "Tendon & Spool Mechanics: How Motor Current Becomes Finger Torque",
+      "durationMin": 12,
+      "lead": "The ORCA Hand has no motors inside its fingers. Instead, 16 Dynamixel XC330-T288-T motors in the palm and forearm, plus one larger XC430-T240BB-T for the wrist, pull on tendons, which work like bicycle brake cables. Each motor turns a small spool that winds its tendon in or lets it out, and the tendon bends a finger joint.",
+      "intuition": "Think of a fishing reel. Winding the reel pulls the line, and the line pulls the fish. Here the motor is the reel, the tendon is the line, and the finger joint is the fish. How hard the joint turns depends on three things. First is how hard the motor pulls, which is set by its electrical current I. Second is the gear ratio N_i, which is how much the motor turns compared to how much the joint turns. It is defined as motor travel divided by joint range of motion (ROM), and on ORCA it runs from about 0.84 to 1.52. A joint with N_i = 1.52 gets about 1.8 times more torque than a joint with N_i = 0.84 at the same current, but it moves more slowly. The third thing is friction. The tendon rubs on its guides, so only about 85% of the pull reaches the joint (efficiency eta = 0.85).",
+      "equationLatex": "\\tau_{\\text{joint},i} = \\eta \\, N_i \\, K_t \\, I_i, \\qquad N_i = \\frac{\\Delta\\theta_{\\text{motor},i}}{\\text{ROM}_i}, \\qquad \\eta = 0.85",
+      "equationPlain": "tau_joint_i = eta * N_i * K_t * I_i, where N_i = motor_travel_i / ROM_i (about 0.84 to 1.52) and eta = 0.85. K_t is the motor torque constant: torque per ampere, taken from the Dynamixel datasheet.",
+      "keyTakeaways": [
+        "Joint torque is directly proportional to motor current. Twice the current gives twice the joint torque, so current is the main control knob for grip strength.",
+        "The spool ratio N_i trades speed for strength. Joints with N_i near 1.52 are strong but slow, and joints near 0.84 are fast but weaker at the same current.",
+        "Tendon friction loses about 15% of the motor's effort (eta = 0.85). Every current budget later in the course has to cover that loss."
+      ],
+      "experimentPrompt": "Set the motor current to 550 mA and move the N_i slider from 0.84 to 1.52. Watch the joint torque bar grow by about 1.8 times while the joint speed bar shrinks. Next, lower eta from 0.85 to 0.70 to see a worn or badly routed tendon. How much more current do you need to get the original torque back?",
+      "quiz": {
+        "question": "Two ORCA finger joints get the same 550 mA. Joint A has N_i = 0.84 and joint B has N_i = 1.52. Which statement is true?",
+        "options": [
+          "Both joints produce the same torque because the current is the same.",
+          "Joint B produces about 1.8 times the torque of joint A but moves more slowly.",
+          "Joint A produces more torque because a smaller ratio means less friction."
+        ],
+        "correctIndex": 1,
+        "explanation": "Torque follows tau = eta * N_i * K_t * I. With the same eta, K_t and I, torque scales with N_i, and 1.52 / 0.84 is about 1.81. The price of that extra torque is speed: the motor has to turn further for each radian the joint moves."
+      },
+      "deepDive": [
+        "Follow the energy step by step. Current flowing through the motor's copper windings sits inside a permanent-magnet field, and every ampere produces a fixed amount of twisting force on the output shaft. That fixed amount is the torque constant K_t. For the XC330-T288-T at 12 V the datasheet gives 0.92 N*m at 0.80 A of stall current, so K_t is about 1.15 N*m per ampere (after the motor's built-in gearbox). The spool on the shaft turns that torque into tendon tension (tension = shaft torque / spool radius), and the tendon wraps around a pulley at the finger joint, which turns tension back into torque (joint torque = tension * joint pulley radius). The ratio of the two radii is N_i. You can also find N_i without measuring any radius, using conservation of energy. Power in equals power out minus losses: tau_motor * omega_motor * eta = tau_joint * omega_joint. So if the motor has to turn 1.52 rad for every 1 rad of joint motion, the joint must get 1.52 times the torque (times eta). That is why the repo defines N_i as motor travel divided by joint ROM. On ORCA it ranges from 0.84 (thumb_cmc: 59 deg of motor travel over 70.3 deg of joint ROM) to 1.52 (wrist: 156.2 deg over 103.0 deg). The index MCP joint sits near 0.96.",
+        "The equation tau = eta * N_i * K_t * I is open-loop, also called feedforward: it predicts torque from current, but nothing on the finger measures that torque. The prediction is only as good as its assumptions, and real tendons break three of them. First, friction is not a constant 15%. A cord sliding over a curved guide loses tension exponentially with the wrap angle (the capstan effect, the same physics that lets a sailor hold a big boat with a rope wrapped around a post). Sharper bends, dust or a dry guide all push eta down. Second, friction always opposes motion, so the same current gives more joint torque while the finger is opening (friction helps) than while it is closing (friction fights). This gap is called hysteresis. Third, the tendon stretches a little under load. It behaves like a stiff spring in series with the joint, so motor angle and joint angle disagree by a small, load-dependent amount. Before any tension reaches the tendon, the motor also burns about 40 mA just turning its own gearbox (no-load current). Current is still an excellent proxy for torque, but it is not a measurement. That is exactly why the next modules close the loop with position feedback and combine signals before trusting them."
+      ],
+      "realLifeExample": {
+        "title": "Bicycle gears and brake cables",
+        "story": "On a steep hill you shift to the lowest gear. Your legs now turn the pedals many times for each turn of the rear wheel. Climbing feels easy because each pedal stroke is multiplied into more wheel torque, but you crawl uphill slowly. On flat road you shift up: the wheel turns fast, but every pedal stroke feels heavy. That is N_i. A high ratio (wrist, 1.52) is the climbing gear: strong and slow. A low ratio (thumb_cmc, 0.84) is the cruising gear: quick but weaker. Now squeeze the brake lever. Your hand pulls a steel cable through a plastic-lined housing, and the cable pulls the brake pads. If the cable is rusty or the housing is kinked, you squeeze just as hard but the bike barely slows, because friction ate your effort. That is eta falling from 0.85 toward 0.70 on a badly routed ORCA tendon. Your hand is the XC330 motor, the brake lever pivot is the spool, the cable is the tendon, and the pads gripping the rim are the finger closing on an object."
+      },
+      "controlLoop": [
+        {
+          "stage": "Command",
+          "detail": "The host PC writes a Goal Current to one XC330 over the Dynamixel serial bus, for example 550 mA on index_mcp, and refreshes the command at about 50 Hz."
+        },
+        {
+          "stage": "Motor torque",
+          "detail": "The motor, powered at 12 V, turns current into shaft torque: about 1.15 N*m/A * 0.55 A = 0.63 N*m, minus roughly 40 mA worth that is spent turning the gearbox itself."
+        },
+        {
+          "stage": "Tendon transmission",
+          "detail": "The spool and tendon multiply by N_i (about 0.96 for index_mcp) and lose 15% to friction: 0.85 * 0.96 * 0.63 is about 0.52 N*m at the joint."
+        },
+        {
+          "stage": "Physical result",
+          "detail": "Spread over a fingertip lever of roughly 9 cm, 0.52 N*m gives about 5 to 6 N of pressing force. The motor reports Present Current (mA) and Present Position (encoder ticks) back to the host for the next cycle."
+        }
+      ],
+      "cernContext": "All of these numbers live in workbench_dynamixel/dynamixel_model.py. JOINT_ROMS_DEG and JOINT_MOTOR_TRAVEL_DEG are copied from orca_core's v2 shared.yaml, JOINT_GEAR_RATIO computes N_i = motor travel / (rom_max - rom_min) for all 17 joints, XC330_KT_NM_PER_A works out to 1.15 N*m/A from the 0.92 N*m / 0.80 A stall rating, XC330_NO_LOAD_CURRENT_MA = 40 models gearbox drag, and TENDON_EFFICIENCY = 0.85 is the eta in this lesson. The wrist is different: the XC430-T240BB-T runs in Operating Mode 4 (multi-turn position) and is limited by a PWM limit (0 to 885) instead of a Goal Current, so the torque formula with I_lim does not directly apply to it. On Day-1 hardware, expect the real eta to differ from 0.85 per finger. Fresh tendons stretch during the first hours of use, and every routing is slightly different. A quick bench check is to set 300 mA, press each fingertip against a kitchen or luggage scale, and compare against the predicted force. A finger far below its neighbours is telling you about its tendon, not its motor.",
+      "glossary": [
+        {
+          "term": "Torque (tau)",
+          "meaning": "Twisting force around a joint, measured in newton-metres (N*m). 1 N*m is the twist from pushing with 1 newton (about the weight of a small apple) on a lever 1 metre long."
+        },
+        {
+          "term": "Torque constant (K_t)",
+          "meaning": "How many newton-metres of shaft torque the motor makes per ampere of current. About 1.15 N*m/A for the XC330 finger motors."
+        },
+        {
+          "term": "Transmission ratio (N_i)",
+          "meaning": "How many radians the motor must turn for the joint to turn one radian. Computed as motor travel divided by joint range of motion (ROM, the angle between the joint's fully open and fully closed limits). Higher means stronger but slower."
+        },
+        {
+          "term": "Efficiency (eta)",
+          "meaning": "The fraction of motor effort that survives the trip through the tendon and its guides. 0.85 means 85% arrives at the joint and 15% is lost to rubbing friction."
+        }
+      ],
+      "pitfalls": [
+        {
+          "symptom": "One finger is clearly weaker than the others at the same Goal Current, or it never fully closes.",
+          "causeAndFix": "The tendon is slack, frayed or routed over the wrong guide, so eta is low or slack eats part of the motor travel. Diagnose by pressing each fingertip on a scale at 300 mA and comparing. Fix by re-tensioning and re-routing that tendon, then re-running the orca_core calibration so the motor zero matches the new tendon length."
+        },
+        {
+          "symptom": "A joint reaches its mechanical end stop while the motor keeps drawing high current and getting warm.",
+          "causeAndFix": "The commanded motor angle exceeds the real joint travel, usually because of a stale calibration offset, a wrong N_i, or a missed sign flip on the abduction joints between MuJoCo and hardware. Diagnose by comparing commanded angles against ROM_DEG. Fix by converting through vendor/skill/real.py to_real(q), re-calibrating, and clamping every command to the joint ROM."
+        }
+      ]
+    },
+    {
+      "id": "mode5-current-position-control",
+      "shortTitle": "Mode 5 & PD Control",
+      "title": "Mode 5 Current-Based Position Control: Soft Grasping With a Torque Ceiling",
+      "durationMin": 15,
+      "lead": "A Dynamixel motor can be told 'go to this angle' in several ways. ORCA uses Operating Mode 5, Current-Based Position Control. The motor still chases a target angle, but it may never draw more than a set current limit. That cap is what lets the hand hold a plastic cup without crushing it.",
+      "intuition": "Picture a spring pulling the finger toward its target angle, with a shock absorber that calms it down. That is a PD controller. The spring part (Kp, proportional gain) pushes harder the further the finger is from its target. The shock-absorber part (Kd, derivative gain) resists fast motion so the finger does not overshoot and wobble. An I (integral) term can be added to remove a small steady error, which gives PID. In pure position mode the motor uses all of its strength until it reaches the target. If the target is inside an object, it keeps squeezing at full stall torque and the object breaks. Mode 5 adds a ceiling. Whatever the spring wants, the output is clipped to +/- tau_max, the torque the current limit I_lim allows. Once the finger touches the object, it presses with a bounded, predictable force, like a person holding an egg.",
+      "equationLatex": "\\tau = \\operatorname{clip}\\!\\Big(K_p\\,(q_{\\text{cmd}} - q) - K_d\\,\\dot q,\\; -\\tau_{\\max}(I_{\\lim}),\\; +\\tau_{\\max}(I_{\\lim})\\Big), \\qquad \\tau_{\\max} = \\eta\\,N_i\\,K_t\\,I_{\\lim}",
+      "equationPlain": "tau = clip( Kp*(q_cmd - q) - Kd*q_dot , -tau_max(I_lim), +tau_max(I_lim) ), where tau_max = eta * N_i * K_t * I_lim. Here q_cmd is the target angle, q is the actual angle and q_dot is the joint speed.",
+      "keyTakeaways": [
+        "Pure position control does not care about force. If the target is inside an object, the motor pushes at full stall torque, which crushes soft objects and strains tendons.",
+        "Mode 5 keeps the position target but caps the current, so the contact force cannot exceed tau_max(I_lim). The grasp becomes soft and compliant, meaning it gives way under load instead of fighting.",
+        "Kp sets how stiffly the finger tracks its target, and Kd sets how much fast motion is damped. The current limit is a separate safety ceiling that applies whatever the gains are."
+      ],
+      "experimentPrompt": "Command a fingertip to close 0.5 rad past the surface of a soft foam cylinder. First run it in pure position mode and watch the contact force rise until the foam collapses. Then switch to Mode 5 with I_lim = 300 mA and watch the force level off at a flat plateau. Raise Kp 4x: does the steady contact force change, or only how fast it gets there?",
+      "quiz": {
+        "question": "In Mode 5, a finger is commanded 0.5 rad past the surface of a paper cup. What limits how hard it squeezes?",
+        "options": [
+          "The proportional gain Kp alone, because a larger error always means more force.",
+          "The current limit I_lim, because the controller output is clipped to tau_max(I_lim).",
+          "The derivative gain Kd, because it stops the finger once it touches the cup."
+        ],
+        "correctIndex": 1,
+        "explanation": "A large error of 0.5 rad makes Kp*(q_cmd - q) ask for a lot of torque, but Mode 5 clips that request to tau_max = eta*N_i*K_t*I_lim. The squeeze stays at that ceiling, so the cup survives. Kd only resists speed, and once the finger is stopped against the cup the speed is zero."
+      },
+      "deepDive": [
+        "Start with the difference between open-loop and closed-loop control. Open-loop means you send a command and hope: 'apply 300 mA' and trust the finger ends up somewhere sensible. Closed-loop means you measure the result and correct it continuously. Each XC330 has a magnetic encoder that reads the shaft angle at 4096 steps per revolution (about 0.09 deg per step), so the motor always knows q. The controller computes the error e = q_cmd - q and pushes in proportion to it. That proportional term Kp*e behaves exactly like a spring (Hooke's law: force = stiffness * stretch), with Kp as the spring stiffness in N*m per radian. A spring alone, though, makes a mass bounce back and forth forever. The derivative term -Kd*q_dot fixes that. It produces a force proportional to speed and opposite to it, which is precisely how a viscous fluid behaves: drag a spoon slowly through honey and it barely resists, drag it fast and it fights hard. Because this force always opposes motion, the power it absorbs, Kd*q_dot^2, is never negative, so it can only drain energy out of the oscillation and never add it. The balance between the two is the damping ratio, zeta = Kd / (2 * sqrt(Kp * J)), where J is the finger's rotational inertia. Below 1 the finger overshoots and rings, at 1 it arrives as fast as possible without overshoot, above 1 it creeps in sluggishly.",
+        "Mode 5 adds one nonlinear block: saturation. While the error is small, the controller is an ordinary linear PD loop and the finger behaves like a damped spring tied to its target. Once Kp*e asks for more than tau_max, the output is pinned at the ceiling and the controller stops acting like a spring. It becomes a constant-force source. That gives you force control almost for free. If you deliberately command the target well past the object surface (say 0.5 rad), the spring request is huge, the output saturates, and the contact torque settles at exactly tau_max = eta * N_i * K_t * I_lim, no matter how far past the surface the target is. If instead you command only slightly past the surface (say 0.05 rad) with a soft Kp, the request Kp*0.05 may stay below the ceiling, and then the gain, not the limit, sets the force. Inside the Dynamixel this is a cascade of two loops: the outer position PID turns angle error into a desired current, that desired current is clamped by the Goal Current register, and a fast inner current loop adjusts the 12 V PWM (rapidly switching the supply on and off to set an average voltage) to make the real current match. One more warning: an integral term keeps adding up error while the finger is blocked by an object. This integral windup quietly raises the request over time, and in Mode 5 the current ceiling is what stops it from becoming a crushing force."
+      ],
+      "realLifeExample": {
+        "title": "Carrying a paper coffee cup while walking",
+        "story": "When you pick up a full paper coffee cup, your brain does not command an exact finger position. It sets a grip that is firm enough not to drop the cup and capped low enough not to crush it. As you walk, your arm swings and the coffee sloshes, and your fingers give slightly and recover instead of clamping harder. Your fingers are aiming for a position slightly inside the cup wall (the target is inside the object), but your muscles refuse to exceed a comfortable force (the current limit). The softness that lets them yield to bumps is the compliance. In ORCA terms, q_cmd is your intended finger posture, the cup wall stops the finger short so the error is large, the Goal Current of 300 mA is your 'do not crush' ceiling, and Kd is the calm, unhurried way your fingers settle instead of twitching. If you switched your hand to pure position control, it would drive to the target posture at full strength, and the lid would pop off."
+      },
+      "controlLoop": [
+        {
+          "stage": "Command",
+          "detail": "The host writes Goal Position (radians converted to encoder ticks) and Goal Current, for example 300 mA (orca_core's default), refreshing targets at about 50 Hz."
+        },
+        {
+          "stage": "Error and control law",
+          "detail": "Inside the XC330, the encoder (4096 ticks per revolution) gives q, and the firmware computes e = q_cmd - q and the PD request Kp*e - Kd*q_dot many times faster than the host loop."
+        },
+        {
+          "stage": "Clip",
+          "detail": "The request is clamped to +/- 300 mA. For index_mcp, tau_max = 0.85 * 0.96 * 1.15 N*m/A * 0.30 A, about 0.28 N*m at the joint."
+        },
+        {
+          "stage": "Physical result",
+          "detail": "The inner current loop switches the 12 V supply to hold that current. The finger stops on the cup and presses with a steady, bounded torque. Present Current reads near 300 mA and Present Position lags the target, which is the cue the next module uses."
+        }
+      ],
+      "cernContext": "workbench_dynamixel/dynamixel_model.py sets up the 16 simulated XC330 finger motors in Operating Mode 5 (current_based_position), turning each Goal Current into a torque limit using K_t, N_i and eta. Its constants tell you the safe operating range: XC330_DEFAULT_MAX_CURRENT_MA = 300 (orca_core's default), XC330_HW_MAX_CURRENT_MA = 910 (the absolute hardware ceiling), and XC330_MIN_CURRENT_MA = 50 (the lowest the user interface allows). The wrist XC430 is the exception: it runs in Mode 4 (multi-turn position) with no Goal Current register, so treat it as a stiff position joint. On hardware, hardware/crf_orca_coordinator.py exposes the ceiling directly. A hand-only rehearsal looks like: --task waypoints_thumbs_up.json --hand-only --step-by-step --max-current-ma 300, and TASK_CURRENT_PRESETS_MA holds per-task ceilings from 300 mA (thumbs_up) to 750 mA (bottle). On Day-1, expect the firmware's default Position P/I/D gains to feel different from the MuJoCo actuators. Start at 300 mA, step through slowly, and log Present Position against Goal Position to see how much steady lag friction causes before raising anything.",
+      "glossary": [
+        {
+          "term": "PD controller",
+          "meaning": "Proportional-Derivative controller: a rule that pushes toward the target in proportion to the distance away (P) and brakes in proportion to the speed (D). Adding an Integral term (I), which sums past error, makes it PID."
+        },
+        {
+          "term": "Gain (Kp, Kd)",
+          "meaning": "Tuning numbers that set how strongly the controller reacts. Kp is the spring stiffness (torque per radian of error). Kd is the damper strength (torque per radian-per-second of speed)."
+        },
+        {
+          "term": "Saturation (clip)",
+          "meaning": "Cutting a signal off at a maximum and minimum. In Mode 5, the requested torque is clipped to +/- tau_max set by the Goal Current."
+        },
+        {
+          "term": "Compliance",
+          "meaning": "How easily something gives way when pushed. A compliant grasp yields a little under a disturbance instead of fighting it at full strength."
+        }
+      ],
+      "pitfalls": [
+        {
+          "symptom": "A finger buzzes, hums or visibly shakes around its target, especially when lightly touching an object.",
+          "causeAndFix": "The damping ratio is too low: Kp is too stiff for the Kd and inertia, or the speed estimate behind the D term is noisy. Plot Present Position at the host rate and look for a steady oscillation. Fix by lowering the Position P Gain, or raising the D Gain in small steps, and re-test in MuJoCo before changing hardware gains."
+        },
+        {
+          "symptom": "In free air a finger stops a few degrees short of its target, or cannot hold its pose against gravity.",
+          "causeAndFix": "The Goal Current is so low that, after the roughly 40 mA no-load gearbox drag and tendon friction, there is too little left to overcome friction near the target (this leftover gap is called steady-state error). Check whether Present Current is pinned at the Goal Current. Fix by raising the limit in 50 mA steps (for example 50 to 150 mA), or by adding a small integral gain, keeping the current ceiling as the guard against integral windup."
+        }
+      ]
+    },
+    {
+      "id": "tactile-less-contact-stall-detection",
+      "shortTitle": "Contact Detection",
+      "title": "Tactile-Less Contact & Stall Detection: Feeling Without Touch Sensors",
+      "durationMin": 14,
+      "lead": "ORCA has no fingertip touch sensors, so the hand has to work out that it is touching something from motor data alone. The obvious idea, 'high current means contact', fails in practice. Combining two signals fixes it.",
+      "intuition": "Current goes up for many reasons besides touching something. When a finger accelerates quickly, when a tendon is stiff, or when friction rises, current can reach 550 mA while the finger is moving through empty air. A current-only detector would fire falsely all the time. What a touch really does is stop the finger short of where it was told to go. So ORCA watches the tracking error, which is the gap between the commanded angle and the actual angle. Contact is declared only when both signals agree. The current must be at least 200 mA (the motor is really pushing) and the finger must lag its target by at least 0.20 rad (something is blocking it). A fast-moving finger in air has high current but little lag. A finger that is slowly settling has lag but low current. Neither one triggers. Separately, a jam guard watches for a dangerous condition: if current stays at or above 820 mA for 0.25 s, the hand backs off to protect motors and tendons.",
+      "equationLatex": "\\text{contact} = \\big(I \\ge 200\\,\\text{mA}\\big) \\;\\wedge\\; \\big(q_{\\text{cmd}} - q_{\\text{act}} \\ge 0.20\\,\\text{rad}\\big), \\qquad \\text{jam} = \\big(I \\ge 820\\,\\text{mA}\\ \\text{held for}\\ \\ge 0.25\\,\\text{s}\\big)",
+      "equationPlain": "contact = (I >= 200 mA) AND (q_cmd - q_act >= 0.20 rad). jam = (I >= 820 mA continuously for at least 0.25 s).",
+      "keyTakeaways": [
+        "Current alone is unreliable. In simulation, fingers moving through empty air reached 550 mA, which would have looked like a firm grasp.",
+        "Requiring high current AND a tracking stall of at least 0.20 rad separates real contact from acceleration or friction spikes, because only a blocking object causes both at once.",
+        "The jam guard (820 mA for 0.25 s) is a separate safety check. It has to stay high for a while before it fires, so brief spikes are ignored and only a real overload is acted on."
+      ],
+      "experimentPrompt": "Play the recorded trace of a finger closing quickly in empty air, then a trace of it closing on a bottle. Turn on the current-only detector at a 500 mA threshold and count the false alarms. Then turn on the combined (current AND stall) detector. Finally, drag the stall threshold from 0.05 to 0.40 rad: where does it start missing real contacts, and where does it start firing in air?",
+      "quiz": {
+        "question": "A finger moving fast through empty air shows I = 550 mA and q_cmd - q_act = 0.06 rad. What does the ORCA contact detector report?",
+        "options": [
+          "Contact, because 550 mA is well above the 200 mA threshold.",
+          "No contact, because the tracking stall of 0.06 rad is below 0.20 rad.",
+          "Jam, because any current above 500 mA means the finger is stuck."
+        ],
+        "correctIndex": 1,
+        "explanation": "Both conditions must be true. The current condition passes (550 >= 200 mA), but the finger is nearly keeping up with its target (0.06 < 0.20 rad), so nothing is blocking it. A jam would need at least 820 mA held for at least 0.25 s."
+      },
+      "deepDive": [
+        "Motor current measures the total torque the motor is producing, and that total is a sum of several jobs at once: accelerating the finger's inertia (J * q_ddot), overcoming speed-dependent drag (b * q_dot), overcoming dry friction in the gearbox and tendon guides, stretching the tendon, and finally pushing on an object. One number cannot tell you which of those terms is large, in the same way that knowing a shop's total bill does not tell you what was in the basket. Engineers say the contact force is not observable from current alone. The fix is to add a second, independent piece of evidence that only one of those terms produces. Free-space motion under a PD controller lags its target by a small amount that grows with speed, typically a few hundredths of a radian. An object, on the other hand, is a geometric wall: the finger simply cannot reach the commanded angle, so the lag grows to however far the target sits beyond the surface. Requiring both 'pushing hard' and 'blocked' is an AND gate between two witnesses, and a false alarm now needs both of them to be fooled at the same moment. The professional version of this idea is a disturbance observer, which subtracts a model of inertia and friction from the measured torque to estimate the external torque directly. ORCA's two-threshold rule is a robust, easy-to-tune approximation of that.",
+        "Thresholds alone still flicker on noisy signals, so the detector adds time. A contact flag must persist for a debounce window (0.02 s) before it counts, just as a keyboard ignores the few milliseconds of electrical bounce when a key is pressed. It then votes across fingers: at least 3 of the 4 watched joints, including the thumb, must agree, because a real grasp is a squeeze from opposite sides and a single blocked finger may just have hit the table. The jam guard uses the same persistence idea on a longer timescale. It behaves like a slow-blow fuse or a thermal circuit breaker: brief current spikes during fast closing are harmless, but a motor held near its 800 mA stall current for 0.25 s is heating its windings and straining its tendon, so the hand releases. Every threshold is a trade-off between false alarms and missed detections. Lower the stall threshold and soft or small objects are detected sooner, but fast motions in air start to trigger. Raise it and air never triggers, but a compliant object that lets the fingers wrap almost to their target is missed. Recording real traces and placing the threshold in the gap between the two clusters is the honest way to choose it."
+      ],
+      "realLifeExample": {
+        "title": "Finding a doorknob in the dark",
+        "story": "You walk into a pitch-black room and reach for the door. Your arm muscles working hard does not mean you have found the knob. You might just be swinging your arm quickly, and fast motion takes effort too. What tells you that you have touched something is the combination: you are pushing, and your hand stopped where you expected it to keep going. If you only noticed effort, every quick reach would feel like a collision (the 550 mA false alarm in air). If you only noticed that your hand was slow, a lazy, relaxed reach would fool you. Both together are convincing. And if you ever push against the knob with all your strength for more than a moment, because it is stuck or you grabbed a hinge instead, you instinctively let go before you hurt your wrist. That is the 820 mA for 0.25 s jam guard. ORCA's fingers are your hand in the dark, motor current is the effort you feel in your muscles, and tracking error is the surprise of your hand stopping early."
+      },
+      "controlLoop": [
+        {
+          "stage": "Sample",
+          "detail": "Every control step, read Present Current (mA) and Present Position for the watched joints middle_mcp, ring_mcp, pinky_mcp and thumb_mcp. On hardware the host polls at about 50 Hz (one sample every 0.02 s); in MuJoCo it runs every physics timestep."
+        },
+        {
+          "stage": "Compare",
+          "detail": "For each joint, compute stall = q_cmd - q_act and test I >= 200 mA AND stall >= 0.20 rad. Separately test every finger motor for I >= 820 mA."
+        },
+        {
+          "stage": "Debounce and vote",
+          "detail": "A joint counts as in contact after 0.02 s of continuous agreement (one sample at 50 Hz). A grasp is confirmed when 3 or more watched joints, including the thumb, are still stalled at the end of the 0.80 s closing motion. A jam is any finger at 820 mA or more for 0.25 s (about 13 samples at 50 Hz)."
+        },
+        {
+          "stage": "Act",
+          "detail": "JAM_DETECTED immediately commands the fingers back to their start pose. CONTACT_CONFIRMED lets the arm lift. MISSED_GRASP tells the state machine to re-localize and retry instead of lifting an empty hand."
+        }
+      ],
+      "cernContext": "This logic is close_until_contact() in vision/contact_grasp.py. Its default arguments are the numbers in this lesson: contact_ma = 200.0, min_stall_rad = 0.20, debounce_s = 0.02, min_contact_joints = 3, require_thumb = True, jam_ma = 820.0, jam_s = 0.25 and duration_s = 0.80. It returns a ContactGraspResult with status CONTACT_CONFIRMED, MISSED_GRASP or JAM_DETECTED, plus the per-joint peak currents. The currents come from OrcaDynamixelController.get_telemetry() in workbench_dynamixel/dynamixel_model.py, which simulates the XC330 Present Current register, and vision/fixture_reset.py calls this check during its power-wrap recovery pick. On Day-1 hardware, remember that these thresholds were tuned in MuJoCo. Real Present Current is reported in 1 mA steps but has electrical ripple, and the soft silicone skin and stretching tendons let fingers wrap further around an object than rigid simulated fingers do, which shrinks the stall angle. Log several closures in air and on each real object before the first autonomous grasp, then confirm that 0.20 rad still sits in the gap between the two groups.",
+      "glossary": [
+        {
+          "term": "Tracking error (stall)",
+          "meaning": "The gap between where a joint was told to be and where it actually is, q_cmd - q_act, in radians. A large, steady gap means something is blocking the finger."
+        },
+        {
+          "term": "Threshold",
+          "meaning": "A cut-off value that turns a continuous signal into a yes/no decision, such as 'current of at least 200 mA'."
+        },
+        {
+          "term": "Debounce",
+          "meaning": "Requiring a condition to stay true for a short time (here 0.02 s) before believing it, so single noisy samples cannot trigger a decision."
+        },
+        {
+          "term": "False positive",
+          "meaning": "A false alarm: the detector says 'contact' when nothing was touched. Its opposite, a false negative, is a real contact that the detector missed."
+        }
+      ],
+      "pitfalls": [
+        {
+          "symptom": "The status is MISSED_GRASP even though the object is clearly held in the hand.",
+          "causeAndFix": "The object or the silicone skin is soft, so the fingers wrapped almost to their targets and the stall stayed below 0.20 rad. Alternatively, the closing target was set too close to the object surface. Print q_cmd - q_act at the end of closure. Fix by commanding the closing target deeper past the surface (0.3 rad or more), or by lowering min_stall_rad only after logged traces show a clear gap from free-air motion."
+        },
+        {
+          "symptom": "JAM_DETECTED fires on almost every bottle grasp and the hand keeps releasing.",
+          "causeAndFix": "The task Goal Current is set at or near the 820 mA jam threshold (the simulation's bottle budget), so a normal steady hold looks like an overload. Compare peak_currents_ma with the preset. Fix by keeping the hardware Goal Current clearly below the jam line, which is why crf_orca_coordinator.py starts the bottle at 750 mA, and by never raising jam_ma to hide the problem."
+        }
+      ]
+    },
+    {
+      "id": "hand-synergies-current-budgets",
+      "shortTitle": "Synergies & Budgets",
+      "title": "17-DOF Hand Synergies & Task Current Budgets",
+      "durationMin": 16,
+      "lead": "The ORCA Hand has 17 degrees of freedom (DOF), meaning 17 independent ways to move. The thumb has 4 so it can swing across and face the other fingers (opposition), each of the four fingers has 3, and the wrist has 1. Controlling all 17 one by one is hard. Grouping them into synergies, which are joints that move together in fixed patterns, makes grasping manageable, and each task then needs its own current budget.",
+      "intuition": "Your hand rarely moves one joint alone. When you make a fist, all your finger joints curl together. A synergy is a single 'curl' slider that drives many joints at once in a sensible pattern. ORCA uses synergies such as power wrap, thumb-index pinch and thumb opposition. Each task also needs a certain torque at each joint, and Lesson 1 turns that into current: I = tau / (eta * N_i * K_t). Unscrewing a bottle cap in MuJoCo, the physics simulator, needed about 820 mA, because the simulated fingertips are hard and slippery. On the real hand, silicone skin grips much better, so the same cap needs only 550 to 650 mA. Pulling a drill trigger is a strong, steady squeeze by the index finger while the other fingers hold the handle. Unplugging an RJ45 network cable is a gentle, precise frontal pinch between thumb and index on the tiny release clip, where too much force slips or bends it.",
+      "equationLatex": "I_i^{\\text{task}} = \\frac{\\tau_i^{\\text{task}}}{\\eta\\,N_i\\,K_t} \\;\\le\\; I_{\\lim}, \\qquad \\mathbf{q} = \\mathbf{q}_0 + \\sum_k s_k\\,\\mathbf{v}_k",
+      "equationPlain": "Current needed at joint i = task torque at joint i / (eta * N_i * K_t), which must stay at or below I_lim. Hand pose q = rest pose q0 + sum over synergies k of (slider value s_k * synergy pattern v_k).",
+      "keyTakeaways": [
+        "Synergies compress 17 DOF into a few meaningful sliders (wrap, pinch, oppose), so grasps are easier to plan and less likely to end in strange finger poses.",
+        "Simulation can overestimate current. The bottle cap needed 820 mA in MuJoCo but only 550 to 650 mA on real silicone skin, because better friction means less squeeze is needed for the same twist.",
+        "Each task has its own current profile. A drill trigger needs a strong sustained index pull, while an RJ45 latch needs a light, precise frontal pinch, so the limits must be set per task, not globally."
+      ],
+      "experimentPrompt": "Load the bottle-unscrewing scene. Set the fingertip friction coefficient to the MuJoCo default and find the lowest current that still turns the cap (around 820 mA). Then switch to the silicone skin friction preset and search again (around 550 to 650 mA). Next load the RJ45 scene and raise the pinch current until the latch clip slips or deforms. What is your safe window?",
+      "quiz": {
+        "question": "Why did bottle unscrewing need about 820 mA in MuJoCo but only 550 to 650 mA on the real ORCA Hand?",
+        "options": [
+          "The real motors have a higher torque constant than the simulated ones.",
+          "The real silicone skin has more friction, so less squeezing force is needed to transmit the same twisting torque.",
+          "MuJoCo leaves out tendon efficiency, so it always doubles the current."
+        ],
+        "correctIndex": 1,
+        "explanation": "The torque you can pass to a cap through friction is roughly friction coefficient times squeeze force. Silicone skin grips better than the simulated hard contacts, so a smaller squeeze, and therefore a smaller current, does the same job."
+      },
+      "deepDive": [
+        "Think of a hand pose as a single point in a 17-dimensional space, one axis per joint angle. Almost every point in that space is a useless or impossible pose, such as fingers crossed through each other or a thumb bent backwards. Useful grasps occupy a small, smooth region of it. A synergy is a direction through that region: a fixed vector v_k listing how much each of the 17 joints moves when one slider s_k moves by 1. Stacking the synergy vectors as the columns of a matrix S gives q = q0 + S * s, so 2 or 3 sliders now generate a whole family of natural poses. This is dimensionality reduction, the same idea as principal component analysis (PCA, a method that finds the few directions along which a set of data varies most). Neuroscience studies of human grasping (Santello and colleagues, 1998) found that the first two such patterns explain more than 80% of how people shape their hands around everyday objects. The robotic benefit is concrete: a planner searching over 3 numbers instead of 17 is faster, and every pose it can produce is anatomically sensible by construction. The final joint targets are still clamped to each joint's ROM, because adding several synergies together can push an individual joint past its limit.",
+        "A current budget comes from statics, the physics of forces in balance. To twist a cap of radius r against a resisting torque tau_cap, n fingertips must each press with a normal force F_n, and friction can supply at most mu * F_n of sideways force per contact, where mu is the friction coefficient. Twisting therefore requires n * mu * F_n * r >= tau_cap, so F_n >= tau_cap / (n * mu * r). With illustrative numbers, tau_cap = 0.2 N*m, r = 15 mm and three contacts, a slippery mu = 0.4 needs about 11 N per finger, while a grippy mu = 0.8 needs only about 5.6 N. Doubling friction halves the squeeze. Those fingertip forces map back to joint torques through the hand's Jacobian (tau = J^T * F, explained further in the UR5 module), and Lesson 1 turns torques into current: I = tau / (eta * N_i * K_t). That chain explains the 820 mA in simulation versus 550 to 650 mA on silicone. A real budget is then the minimum of several ceilings: what the task needs plus a safety margin, what the motor can sustain thermally (winding heat grows with current squared, so 750 mA held continuously heats an XC330 far faster than 300 mA), the 820 mA jam threshold, and the 910 mA hardware maximum. A per-task budget is not a convenience. A single global limit would be either too weak for the bottle or too strong for the RJ45 clip."
+      ],
+      "realLifeExample": {
+        "title": "Opening a jar lid with dry versus wet hands",
+        "story": "Try to open a tight jam jar straight after washing up. Your wet fingers skid around the lid, so you squeeze harder and harder until your knuckles go white, and it still slips. Dry your hands, or put a rubber jar-opener pad over the lid, and the same lid comes off with a relaxed grip. Nothing about the lid changed, only the friction coefficient mu. Low mu forces a high squeeze, which on ORCA means the 820 mA needed by the hard, slippery MuJoCo fingertips. High mu allows a light squeeze, the 550 to 650 mA needed by real silicone skin. Notice also that you never think 'flex the middle finger's middle joint by 40 degrees'. You think 'grab the lid', and your whole hand wraps in one coordinated motion. That single intention is a synergy slider. Finally, you would never use your jar-opening grip to pull the tiny clip on a network cable, because you would snap it. That is why each task gets its own current budget."
+      },
+      "controlLoop": [
+        {
+          "stage": "Task select",
+          "detail": "The coordinator picks a per-task Goal Current preset: thumbs_up 300 mA, rj45 350 mA, cut and screw 550 mA, drill 350 mA on the index joints and 550 mA on the others, and bottle 750 mA as a conservative hardware start."
+        },
+        {
+          "stage": "Synergy mapping",
+          "detail": "A few slider values s_k (wrap, pinch, oppose) expand into 17 joint targets through q = q0 + sum of s_k * v_k, then each target is clamped to its joint ROM."
+        },
+        {
+          "stage": "Budget check",
+          "detail": "Each joint's current I = tau / (eta * N_i * K_t) is written as Goal Current and must stay below the 820 mA jam line and the 910 mA hardware maximum. The joint targets are streamed at about 50 Hz."
+        },
+        {
+          "stage": "Physical result",
+          "detail": "The fingers wrap, Mode 5 caps every squeeze at its budget, and the host watches Present Current and motor temperature so that long holds near 750 mA do not overheat the 12 V XC330s."
+        }
+      ],
+      "cernContext": "workbench_dynamixel/dynamixel_model.py defines FINGER_GROUPS (thumb with 4 joints, then index, middle, ring and pinky with 3 each) and the task_group_currents() helper. vision/fixture_reset.py applies motors.set_group_currents(dxl.task_group_currents('bottle')) before its power-wrap pick. The hardware budgets live in TASK_CURRENT_PRESETS_MA in hardware/crf_orca_coordinator.py. Read the drill entry closely: the index joints are capped at 350 mA while the holding fingers get 550 mA, so the trigger pull is a controlled, limited squeeze and the handle grip carries the load. The bottle preset is 750 mA, with an explicit comment that simulation uses 820 mA and that motor temperature must be watched. On Day-1 hardware, start the bottle task at 750 mA and lower it in 50 mA steps until the cap first slips. The real silicone skin should let you settle in the 550 to 650 mA window, which leaves a healthy margin below the 820 mA jam guard.",
+      "glossary": [
+        {
+          "term": "Degree of freedom (DOF)",
+          "meaning": "One independent way a mechanism can move, usually one joint angle. The ORCA Hand has 17 and the UR5 arm has 6."
+        },
+        {
+          "term": "Synergy",
+          "meaning": "A fixed recipe that moves many joints together from one slider, such as 'wrap', so the controller handles a few meaningful inputs instead of 17 separate angles."
+        },
+        {
+          "term": "Friction coefficient (mu)",
+          "meaning": "A number with no units describing how grippy two surfaces are. The maximum sideways force before slipping equals mu times the pressing force. Wet glass is low; silicone on plastic is high."
+        },
+        {
+          "term": "Current budget",
+          "meaning": "The per-joint maximum motor current allowed for one task. It is high enough to do the job, low enough to protect the object, the tendons and the motors from overheating."
+        }
+      ],
+      "pitfalls": [
+        {
+          "symptom": "Fingers skid around the bottle cap and it never turns, even though the motors are clearly working.",
+          "causeAndFix": "The squeeze is below what friction requires, because the silicone pads are dusty or oily (low mu), too few fingertips are touching, or the budget is too low. Check how many joints contact_grasp.py reports as stalled. Fix by cleaning the pads with isopropyl alcohol, adjusting the wrap so that at least three fingertips touch the cap, then raising current in 50 mA steps without exceeding the 750 mA preset."
+        },
+        {
+          "symptom": "After several bottle trials a finger suddenly goes limp and the motor's LED blinks.",
+          "causeAndFix": "The XC330 tripped its own protection (the Hardware Error Status register reports overload or overheating) after a long hold near stall current. Read Present Temperature and the error register. Fix by rebooting the motor to clear the error, letting it cool, lowering the hold current once contact is confirmed, and leaving rest time between trials."
+        }
+      ]
+    },
+    {
+      "id": "ur5-arm-complementing-hand",
+      "shortTitle": "UR5 Arm Control",
+      "title": "UR5 Arm Control: Big Moves From the Arm, Gentle Touch From the Hand",
+      "durationMin": 15,
+      "lead": "The ORCA Hand is mounted on a Universal Robots UR5, a 6-joint industrial arm. The jobs are split. The arm carries the hand anywhere in space and points it in any direction, which takes 6 degrees of freedom: 3 for position and 3 for orientation. The hand provides the soft, adaptive touch at the end.",
+      "intuition": "Think of your shoulder and elbow moving your hand to a door handle while your fingers do the delicate turning. The UR5 is stiff and precise, which suits transport but makes it unforgiving if it pushes against something. The tendon-driven hand in Mode 5 is naturally soft. To reach a target pose, the controller uses inverse kinematics (IK), which works out which joint angles put the hand where we want it. ORCA uses damped least-squares IK. It repeatedly asks the Jacobian J (a table of how much each joint moves the hand) which small joint change reduces the error most. A damping term lambda stops it from requesting wild joint speeds near singularities, which are awkward poses where the arm loses a direction of movement. Motion is then shaped by smooth(x) = 3x^2 - 2x^3, an S-curve. A linear ramp starts and stops at full speed instantly, which jolts the arm (in theory an infinite acceleration spike). The S-curve starts and ends at zero speed, so the arm eases in and out.",
+      "equationLatex": "\\Delta\\mathbf{q} = J^{\\top}\\big(J J^{\\top} + \\lambda^{2} I\\big)^{-1}\\mathbf{e}, \\qquad \\text{smooth}(x) = 3x^{2} - 2x^{3}, \\quad x \\in [0,1]",
+      "equationPlain": "Joint step dq = J^T * (J*J^T + lambda^2 * I)^-1 * e, where e is the 6-D pose error (position + orientation). Motion profile: smooth(x) = 3x^2 - 2x^3, with x running from 0 to 1 over the move. Its speed is zero at both ends.",
+      "keyTakeaways": [
+        "The arm does the large 6-DOF transport and the hand does local compliance. A stiff arm for accuracy plus a soft hand for safe contact beats making either one do both jobs.",
+        "Damped least-squares IK adds lambda^2 so that near singular poses the arm slows down gracefully instead of demanding huge joint speeds.",
+        "The S-curve smooth(x) = 3x^2 - 2x^3 removes the instant speed jumps of a linear ramp, which means smaller jerks on the arm and less shaking of the hand and any object it holds."
+      ],
+      "experimentPrompt": "Send the UR5 between two poses, first with a linear ramp and then with smooth(x). Compare the speed and acceleration plots and the wobble of a held drill. Then drive the wrist toward a straight-arm singularity with lambda = 0 and lambda = 0.05. What happens to the peak joint speed in each case?",
+      "quiz": {
+        "question": "Why does ORCA use smooth(x) = 3x^2 - 2x^3 instead of a straight linear ramp for UR5 moves?",
+        "options": [
+          "It makes every move finish faster than a linear ramp.",
+          "It starts and ends with zero speed, avoiding the sudden jolts a linear ramp causes at the start and end.",
+          "It removes the need for inverse kinematics."
+        ],
+        "correctIndex": 1,
+        "explanation": "The speed of smooth(x) is 6x - 6x^2, which is zero at x = 0 and x = 1. A linear ramp jumps straight to full speed and stops dead, so acceleration and jerk spike at both ends. That shakes the arm, the hand and whatever it is holding."
+      },
+      "deepDive": [
+        "Forward kinematics is the easy direction: given the 6 joint angles q, chain together the link lengths and rotations to get the hand pose x = f(q). Inverse kinematics asks the hard reverse question, and there is no simple general formula for it, so ORCA solves it iteratively using the Jacobian. The Jacobian J is the 6x6 table of partial derivatives that says how fast the hand moves in each of its 6 directions for a small speed on each joint: x_dot = J * q_dot. Ideally you invert it, q_dot = J^-1 * x_dot, step a little, re-measure and repeat. The trouble is singularities. At certain poses, such as the arm stretched out straight (elbow singularity), the wrist centre directly above the base axis (shoulder singularity), or two wrist axes lined up (wrist singularity, when wrist joint 5 is near 0), two joints end up moving the hand in the same direction and one direction of motion is lost. Mathematically, one of J's singular values (the stretch factors J applies along its main directions) shrinks toward zero. Inverting J divides by that singular value, so asking for even a tiny hand motion in the lost direction demands an enormous joint speed. It is like trying to swing a door by pushing right next to its hinges: a small door motion requires a huge push.",
+        "Damped least squares replaces the exact inverse with J^T * (J*J^T + lambda^2 * I)^-1. In terms of each singular value sigma, the exact inverse multiplies by 1/sigma, which explodes as sigma goes to 0, while the damped version multiplies by sigma / (sigma^2 + lambda^2). Far from a singularity (sigma much larger than lambda) this is practically the same as 1/sigma. Near one it rolls smoothly back to zero, and it can never exceed 1/(2*lambda). The price is a small, temporary tracking error near the awkward pose, which is a very good trade for not whipping a 6-joint arm. Timing is shaped separately. smooth(x) = 3x^2 - 2x^3 has velocity 6x - 6x^2, which is zero at both ends and peaks at 1.5 times the average speed halfway through. Its acceleration, 6 - 12x, is finite everywhere, while a linear ramp has an infinite acceleration spike at each end because its speed jumps instantly. To be precise, smoothstep still steps its acceleration from 0 to 6 at the very start; a quintic profile, 10x^3 - 15x^4 + 6x^5, also brings acceleration to zero at the ends if you ever need to be even gentler. Finally, the division of labour is a springs-in-series argument: when a stiff arm and a soft hand are connected end to end, the soft part takes almost all the deflection. A few millimetres of arm position error becomes a slightly different finger wrap instead of a large contact force."
+      ],
+      "realLifeExample": {
+        "title": "Unlocking a front door with a key",
+        "story": "When you come home, your shoulder and elbow bring the key to the lock in one quick, roughly aimed sweep. That is the UR5 doing 6-DOF transport. Then your fingers take over, feeling the key into the slot and twisting it with just enough force. That is the compliant ORCA Hand in Mode 5. Your arm never tries to do the delicate part and your fingers never try to carry your hand across the hallway. Now picture reaching for a lock that is slightly too far away. With your arm locked fully straight, you cannot reach any further no matter how you move your shoulder, and the last centimetre suddenly takes a big, awkward lean. That is a singularity: one direction of motion has disappeared, and the exact solution demands enormous joint motion for a tiny result. Damping is your body choosing to stop just short rather than wrench your shoulder. Finally, you naturally ease your hand toward the lock instead of slamming it there and stopping dead. That easing is the S-curve smooth(x)."
+      },
+      "controlLoop": [
+        {
+          "stage": "Target",
+          "detail": "A waypoint from trajectories/*/waypoints_*.json supplies the 6 arm joint angles (in radians) and a hand pose. When an offset is needed, damped least-squares IK iterates dq = J^T (J J^T + lambda^2 I)^-1 e until the pose error is small."
+        },
+        {
+          "stage": "Profile",
+          "detail": "The coordinator scales speed limits: at --speed-scale 0.15 the arm moves at 0.80 * 0.15 = 0.12 rad/s and accelerates at 1.50 * 0.15 = 0.225 rad/s^2, well within the conservative per-joint bounds of 0.25 to 0.35 rad/s."
+        },
+        {
+          "stage": "Servo",
+          "detail": "A movej command is sent as URScript to the UR5 on port 30002. The UR5 CB3 controller tracks it internally, and the host reads joint positions back on port 30003 at 125 Hz to confirm arrival."
+        },
+        {
+          "stage": "Physical result",
+          "detail": "The hand arrives with no jolt, then the ORCA fingers close in Mode 5 at the hand's own about 50 Hz command rate. At any time, Esc triggers the red stop, stopj(2.0), which decelerates the arm at 2.0 rad/s^2."
+        }
+      ],
+      "cernContext": "hardware/crf_orca_coordinator.py is the safety-first bridge between the UR5 CB3 and orca_core. DirectUr5Client reads live state on port 30003, runs check_safety() in lock_control() before arming, sends movej over port 30002 and calls stop_ur5() in soft_stop(). BASE_VEL_RAD_S (0.25 to 0.35 rad/s) and BASE_ACC_RAD_S2 (0.60 to 0.80 rad/s^2) are deliberately conservative, and the code warns that the optional CRF backend silently falls back to 1.5 rad/s if sent invalid limits. In simulation, contact_grasp.py and fixture_reset.py move every joint with bench.cell.smooth(k / steps), the S-curve from this lesson, and fixture_reset.py's _ik_shift() calls cell.ik() to offset a waypoint by the error that vision measured. Day-1 order matters: first --dry-run --offline to validate the waypoints, then a live --dry-run (read-only) to compare the real q_arm against waypoint 0, then --arm-only --step-by-step --speed-scale 0.15 with a hand on the E-stop. Motion defaults to DISARMED and the Esc red stop is never gated.",
+      "glossary": [
+        {
+          "term": "Inverse kinematics (IK)",
+          "meaning": "Working backwards from a desired hand position and orientation to the joint angles that achieve it. Forward kinematics is the easy opposite: joint angles in, hand pose out."
+        },
+        {
+          "term": "Jacobian (J)",
+          "meaning": "A table of numbers that says how much each joint's speed moves the hand in each direction at the current pose. It changes as the arm moves."
+        },
+        {
+          "term": "Singularity",
+          "meaning": "An arm pose where two or more joints line up and the hand loses the ability to move in some direction, so exact inverse kinematics asks for impossibly large joint speeds."
+        },
+        {
+          "term": "Jerk",
+          "meaning": "How quickly acceleration changes. A sudden jump in acceleration (high jerk) is what you feel as a jolt, and it is what makes a held drill wobble."
+        }
+      ],
+      "pitfalls": [
+        {
+          "symptom": "Partway through a move one wrist joint suddenly spins fast, or the UR5 halts with a protective stop near a particular pose.",
+          "causeAndFix": "The path passes close to a wrist singularity (wrist joint 5 near 0 rad) or a stretched-out elbow, so IK demands huge joint speeds. Plot joint speeds along the path in MuJoCo first. Fix by moving the waypoint so wrist joint 5 stays clearly away from 0 (for example more than about 0.2 rad), increasing lambda, or using joint-space movej moves instead of straight-line Cartesian moves through that region."
+        },
+        {
+          "symptom": "The held drill wobbles visibly at the start and end of each move, or the UR5 raises a protective stop just as a move begins.",
+          "causeAndFix": "The acceleration is too high for the load, or the payload mass and centre of gravity configured on the teach pendant do not include the ORCA Hand and tool, so the arm's force monitoring is surprised. Fix by setting the correct payload on the pendant, lowering --speed-scale (which also lowers acceleration), and keeping the S-curve profile instead of linear ramps."
+        }
+      ]
+    },
+    {
+      "id": "stereo-aruco-fixture-reindexing",
+      "shortTitle": "Stereo ArUco Vision",
+      "title": "Overhead Stereo ArUco & 2-Stage Fixture Re-Indexing",
+      "durationMin": 17,
+      "lead": "To find objects on the bench, ORCA uses two overhead cameras and ArUco markers, which are small black-and-white square codes like simple QR codes. Each marker tells the camera exactly which tag it is and how it sits in space. A two-stage routine then puts each task back into a known, repeatable starting state.",
+      "intuition": "ORCA uses the DICT_4X4_50 marker family: 50 different 4x4-bit patterns, chosen because they are big and blocky enough to detect reliably. The parts are 3D-printed in black, so the tag's white cells contrast sharply against the part. Calibration is automatic. Four tags fixed to the bench have known positions, and OpenCV's solvePnP (Perspective-n-Point) works backwards from where those tags appear in the image to where each camera must be. To find a 3D point, each camera sees it as a 2D pixel, and each pixel defines a ray from that camera. The two rays cross at the 3D point. DLT (Direct Linear Transform) writes that crossing as a small system of equations, and SVD (singular value decomposition) finds the best-fit answer even when the rays almost but do not quite meet because of noise. The 2-stage re-indexing step then handles messy starts. In stage 1 (Pick) the robot grabs the object wherever it lies. In stage 2 (Reset) it places the object into a fixture in a known canonical pose. Every task trial then starts from exactly the same position.",
+      "equationLatex": "A\\,\\mathbf{X} = \\mathbf{0}, \\quad A = \\begin{bmatrix} u_1 \\mathbf{p}_1^{3\\top} - \\mathbf{p}_1^{1\\top} \\\\ v_1 \\mathbf{p}_1^{3\\top} - \\mathbf{p}_1^{2\\top} \\\\ u_2 \\mathbf{p}_2^{3\\top} - \\mathbf{p}_2^{1\\top} \\\\ v_2 \\mathbf{p}_2^{3\\top} - \\mathbf{p}_2^{2\\top} \\end{bmatrix}, \\quad \\mathbf{X} = \\text{last column of } V \\text{ in } A = U\\Sigma V^{\\top}",
+      "equationPlain": "For each camera c with 3x4 projection matrix P_c (rows p_c^1, p_c^2, p_c^3) and observed pixel (u_c, v_c), add two rows: u_c*p_c^3 - p_c^1 and v_c*p_c^3 - p_c^2. Stack them into A and solve A*X = 0 with SVD: X is the singular vector with the smallest singular value. Divide by its 4th component to get (x, y, z).",
+      "keyTakeaways": [
+        "DICT_4X4_50 tags on black 3D prints give high-contrast, coarse patterns that the overhead cameras can detect reliably at bench distance.",
+        "Four fixed bench tags plus solvePnP calibrate each camera's pose automatically, so no manual checkerboard step is needed when a camera gets bumped.",
+        "SVD-based DLT triangulation finds the best 3D point even when noisy rays do not quite meet, and Pick-and-Reset turns any messy start into one canonical task pose."
+      ],
+      "experimentPrompt": "Hide one of the four bench tags and see how the solvePnP calibration error changes. Then add 1 to 3 pixels of noise to the left camera's detections and watch the triangulated marker position drift. Finally, place the RJ45 fixture at a random spot, run Pick-and-Reset, and check that the final pose matches the canonical one within a few millimetres.",
+      "quiz": {
+        "question": "What is the role of the 4 fixed bench tags in the ORCA vision setup?",
+        "options": [
+          "They let solvePnP automatically compute each camera's position and orientation relative to the bench.",
+          "They mark where the robot must place each object during the Reset stage.",
+          "They supply the stereo baseline, so a second camera is not needed."
+        ],
+        "correctIndex": 0,
+        "explanation": "The bench tags sit at known 3D positions. solvePnP matches those known points to where they appear in each image and solves for the camera pose. That calibration is what makes later stereo triangulation of object tags accurate."
+      },
+      "deepDive": [
+        "A camera is, to a very good approximation, a pinhole: light from a 3D point X travels in a straight line through a single point (the optical centre) and lands on the sensor at pixel (u, v). Mathematically, s * [u, v, 1] = K * [R | t] * X, where K holds the lens properties (focal length and image centre, the intrinsics), R and t are the camera's rotation and position (the extrinsics), and s is the point's depth. To get a pixel, the camera divides by depth, and that division throws depth away. Every point along the ray from the optical centre through that pixel, whether 10 cm or 10 m away, lands on exactly the same pixel. One camera therefore gives you a ray, not a point. There is one exception, which ORCA's calibration uses: if you already know the real size of what you are looking at, such as a bench tag whose black square is exactly 50 mm wide, its apparent size reveals its distance. That is what solvePnP exploits. It takes the known 3D corners of the four bench tags (16 corner points), finds where they appear in the image, and searches for the R and t that make the predicted corners land on the observed ones with the smallest reprojection error (the pixel distance between where a known point should appear and where it actually appears).",
+        "For objects whose distance is unknown, a second camera supplies a second ray from a different viewpoint, and the 3D point is where the two rays cross. For two side-by-side cameras a distance b apart (the baseline), depth is Z = f * b / d, where f is the focal length in pixels and d is the disparity, the horizontal pixel shift of the point between the two images. Differentiating gives the error rule every stereo engineer remembers: depth error is roughly Z^2 * (pixel error) / (f * b). It grows with the square of distance and shrinks with a wider baseline. In practice noise means the two rays never exactly meet, so DLT turns each camera's projection into two linear equations in the unknown homogeneous point X (a 4-number version of (x, y, z) with an extra scale entry, which lets the projection be written as a matrix product). Taking a cross product removes the unknown depth s, and stacking the rows from both cameras gives A*X = 0. With noise there is no exact solution, so SVD finds the unit vector X that makes A*X as small as possible: the right singular vector belonging to the smallest singular value. That is the least-squares compromise between the two rays. The re-indexing step then turns millimetre-level vision uncertainty into mechanical certainty. A self-aligning fixture with a sloped funnel guides the dropped object into one exact seat, so a few millimetres of vision error disappear in the fixture's chamfer, much like a coin dropped into a slot."
+      ],
+      "realLifeExample": {
+        "title": "Human binocular vision and a toothbrush cup",
+        "story": "Close one eye and try to bring two pen tips together in front of your face. You will miss, usually by a lot in the forward-and-back direction, even though side to side you are almost perfect. With one eye, each pen tip is only a direction: a ray from your eye with no distance attached. Open both eyes and it becomes easy, because your eyes sit about 65 mm apart, each sees a slightly different view, and your brain intersects the two rays. That is stereo triangulation, with your eye separation as the baseline. Notice also that judging the distance of something across the room is much harder than something at arm's length, which is the Z-squared error rule. Your brain also cheats: a familiar object such as a door of known height tells you its distance even with one eye, which is what solvePnP does with the 50 mm bench tags. Now the fixture: when you tidy up, you do not place your toothbrush with millimetre precision. You drop it into its cup, and the cup's walls guide it to the same place every time. ORCA's blue guide cup is that toothbrush cup for the bottle."
+      },
+      "controlLoop": [
+        {
+          "stage": "Capture and detect",
+          "detail": "With the arm parked at Home, both overhead cameras capture a frame, and OpenCV finds DICT_4X4_50 tag corners with sub-pixel corner refinement (each corner located to a fraction of a pixel)."
+        },
+        {
+          "stage": "Calibrate",
+          "detail": "solvePnP fits each camera's rotation and position to bench tags 0 to 3 (each 50 mm wide, at known positions on the breadboard). This runs once at Home before localization."
+        },
+        {
+          "stage": "Triangulate and decide",
+          "detail": "The bottle cap tag (ID 10, 26 mm) is triangulated with DLT and SVD into (x, y, z) in metres and compared with its nominal position. A horizontal error of more than 3 mm triggers Stage 1."
+        },
+        {
+          "stage": "Act",
+          "detail": "Stage 1 offsets the arm waypoints with IK, does a power-wrap pick with the current-and-stall contact check, drops the bottle into the blue guide cup, returns Home and checks the seating with stereo vision again. Stage 2 runs the canonical task: 5 counter-clockwise and 5 clockwise cap turns."
+        }
+      ],
+      "cernContext": "vision/aruco_markers.py sets DICT_TYPE = cv2.aruco.DICT_4X4_50 and defines BENCH_MARKERS with IDs 0 to 3 (50 mm squares at fixed breadboard positions, for Day-1 self-calibration of the camera extrinsics) and OBJECT_MARKERS with ID 10 on the bottle cap (26 mm), 11 on the drill (34 mm) and 12 on the RJ45 switch (38 mm). QUIET_ZONE_FRAC = 0.14 adds a white border so each tag stands out against matte-black prints, and the detector uses CORNER_REFINE_SUBPIX for sub-pixel corners. calibrate_stereo_gantry() and localize_aruco_3d() implement the solvePnP and triangulation steps from this lesson. vision/fixture_reset.py ties everything together: reset_bottle_and_run_task() calibrates once at Home, localizes marker 10, applies reset_threshold_mm = 3.0, and only then runs Pick-and-Reset into the self-aligning guide cup before waypoints_bottle.json. Note that its default detector is 'hsv' (colour-based), and you pass detector='aruco' to use the markers. On Day-1, print each tag at exactly its specified size and check it with calipers, because a 2% size error becomes roughly a 2% distance error. Mount tags flat with matte finish to avoid glare, calibrate each camera's lens (intrinsics) before anything else, and treat any bump to a camera as a reason to re-run calibration.",
+      "glossary": [
+        {
+          "term": "Pinhole camera model",
+          "meaning": "The simple, accurate picture of a camera as a box with a tiny hole: every 3D point maps to a pixel along a straight ray, which is why one image loses depth."
+        },
+        {
+          "term": "Extrinsic calibration (solvePnP)",
+          "meaning": "Finding where a camera is and which way it points relative to the bench. solvePnP (Perspective-n-Point, an OpenCV function) does this from known 3D points and their pixel positions."
+        },
+        {
+          "term": "Triangulation",
+          "meaning": "Finding a 3D point by intersecting two rays from two cameras at different positions, as your two eyes do."
+        },
+        {
+          "term": "Singular value decomposition (SVD)",
+          "meaning": "A standard way to split a matrix into simple rotations and stretches. Here it finds the 3D point that best satisfies all the slightly inconsistent ray equations at once."
+        }
+      ],
+      "pitfalls": [
+        {
+          "symptom": "The triangulated cap position jumps by several centimetres, or every reading is off by the same amount after someone touched the camera rig.",
+          "causeAndFix": "The camera extrinsics are stale or wrong: a camera moved, a bench tag was disturbed, or a tag was printed at the wrong size. Check the solvePnP reprojection error, which should be around 1 pixel or less. Fix by re-running calibrate_stereo_gantry() at Home, re-measuring tag sizes with calipers, and re-seating any moved bench tag at its known position."
+        },
+        {
+          "symptom": "A tag is detected in some frames and not in others, or never detected on the drill.",
+          "causeAndFix": "Glare on a glossy surface, a missing white quiet-zone border, motion blur, or a tag that is too small in the image (below the detector's minimum perimeter of 1.5% of the image). Save the raw frame and look at it. Fix with matte prints that keep the white border, diffuse lighting from more than one side, detecting only while the arm is stationary at Home, and a larger tag if the object allows it."
+        }
+      ]
+    }
+  ]
+}

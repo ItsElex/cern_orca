@@ -27,17 +27,25 @@
   --ink: #171B20;
   --ink-muted: #4B5460;
   --ink-scope: #E8EEF5;
-  --ink-scope-muted: #8FA1B8;
+  --ink-scope-muted: #A9B9CE;
 
   --cobalt: #0053A1;
   --cobalt-hover: #00407D;
   --cobalt-soft: #E6F0FA;
+  --cobalt-border: #B9D4F0;
   --copper: #C45116;
   --copper-soft: #FBECE3;
+  --copper-border: #E7C4B0;
+  --copper-ink: #7E2F09;
+  --copper-body: #4A2411;
   --emerald: #137850;
   --emerald-soft: #E4F5EE;
+  --emerald-border: #9DD6BE;
+  --emerald-ink: #0E5438;
   --crimson: #B8292F;
   --crimson-soft: #FCEAEA;
+  --crimson-border: #E7B0B3;
+  --crimson-ink: #7D1A1E;
 
   --font-sans: "Schibsted Grotesk", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
@@ -45,6 +53,40 @@
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-pill: 999px;
+}
+
+:root[data-theme="dark"] {
+  --bg-page: #0D1218;
+  --bg-surface: #141B24;
+  --bg-subtle: #1B2532;
+  --bg-scope: #0A0E14;
+  --bg-scope-panel: #121923;
+  --border: #263244;
+  --border-strong: #394A63;
+  --border-scope: #263244;
+
+  --ink: #E8EEF5;
+  --ink-muted: #9DB0C7;
+  --ink-scope: #EDF3FA;
+  --ink-scope-muted: #A9B9CE;
+
+  --cobalt: #58A6FF;
+  --cobalt-hover: #79B8FF;
+  --cobalt-soft: rgba(88, 166, 255, 0.14);
+  --cobalt-border: rgba(88, 166, 255, 0.34);
+  --copper: #FF9E5E;
+  --copper-soft: rgba(255, 158, 94, 0.12);
+  --copper-border: rgba(255, 158, 94, 0.30);
+  --copper-ink: #FFB380;
+  --copper-body: #E6C7B3;
+  --emerald: #4ADE9B;
+  --emerald-soft: rgba(74, 222, 155, 0.14);
+  --emerald-border: rgba(74, 222, 155, 0.32);
+  --emerald-ink: #8BF0C1;
+  --crimson: #FF7B82;
+  --crimson-soft: rgba(255, 123, 130, 0.14);
+  --crimson-border: rgba(255, 123, 130, 0.32);
+  --crimson-ink: #FFA8AD;
 }
 
 *, *::before, *::after {
@@ -202,7 +244,7 @@ body {
 
 .nav-item[aria-current="page"] {
   background: var(--cobalt-soft);
-  border-color: #B9D4F0;
+  border-color: var(--cobalt-border);
   color: var(--cobalt);
 }
 
@@ -616,13 +658,13 @@ input[type="range"]::-moz-range-thumb {
 
 .experiment-box {
   background: var(--copper-soft);
-  border: 1px solid #E7C4B0;
+  border: 1px solid var(--copper-border);
   border-radius: var(--radius-md);
   padding: 18px 20px;
 }
 
 .experiment-box .section-heading {
-  color: #7E2F09;
+  color: var(--copper-ink);
   display: flex;
   align-items: center;
   gap: 8px;
@@ -631,7 +673,7 @@ input[type="range"]::-moz-range-thumb {
 .experiment-box p {
   margin: 0;
   font-size: 0.9rem;
-  color: #4A2411;
+  color: var(--copper-body);
 }
 
 .quiz-box {
@@ -676,14 +718,14 @@ input[type="range"]::-moz-range-thumb {
 .quiz-opt.is-correct {
   background: var(--emerald-soft);
   border-color: var(--emerald);
-  color: #0E5438;
+  color: var(--emerald-ink);
   font-weight: 600;
 }
 
 .quiz-opt.is-wrong {
   background: var(--crimson-soft);
   border-color: var(--crimson);
-  color: #7D1A1E;
+  color: var(--crimson-ink);
 }
 
 .quiz-feedback {
@@ -698,14 +740,204 @@ input[type="range"]::-moz-range-thumb {
 
 .quiz-feedback.correct {
   background: var(--emerald-soft);
-  border-color: #9DD6BE;
-  color: #0E5438;
+  border-color: var(--emerald-border);
+  color: var(--emerald-ink);
 }
 
 .quiz-feedback.wrong {
   background: var(--crimson-soft);
-  border-color: #E7B0B3;
-  color: #7D1A1E;
+  border-color: var(--crimson-border);
+  color: var(--crimson-ink);
+}
+
+/* Theme toggle button */
+.theme-toggle {
+  margin-left: auto;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-page);
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.theme-toggle:hover {
+  background: var(--bg-subtle);
+  border-color: var(--border-strong);
+}
+
+/* Deeper Learning Sections: Real-Life Example, Control Loop, CERN Context, Glossary, Pitfalls */
+.prose-heading-gap {
+  margin-top: 24px;
+}
+
+.analogy-box {
+  background: var(--cobalt-soft);
+  border: 1px solid var(--cobalt-border);
+  border-radius: var(--radius-sm);
+  padding: 16px 18px;
+  margin-bottom: 20px;
+}
+
+.analogy-title {
+  margin: 0 0 6px;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--cobalt);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.analogy-box p {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--ink);
+  line-height: 1.55;
+}
+
+.loop-steps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.loop-step {
+  background: var(--bg-page);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+}
+
+.loop-step-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.loop-num {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: var(--radius-pill);
+  background: var(--cobalt-soft);
+  color: var(--cobalt);
+}
+
+.loop-step p {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--ink-muted);
+  line-height: 1.45;
+}
+
+.cern-box {
+  background: var(--bg-page);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 15px 17px;
+  margin-top: 18px;
+  font-size: 0.9rem;
+  color: var(--ink);
+  line-height: 1.55;
+}
+
+.cern-box code {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  color: var(--cobalt);
+}
+
+.info-panel {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 20px;
+}
+
+.glossary-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+}
+
+.glossary-item {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.glossary-item:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.glossary-term {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--cobalt);
+  margin: 0 0 3px;
+}
+
+.glossary-def {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--ink-muted);
+  line-height: 1.45;
+}
+
+.pitfall-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pitfall-item {
+  background: var(--bg-page);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 11px 13px;
+}
+
+.pitfall-symptom {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--crimson-ink);
+  margin: 0 0 4px;
+}
+
+.pitfall-fix {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--ink-muted);
+  line-height: 1.45;
+}
+
+:root[data-theme="dark"] .btn-primary {
+  background: #1F6FEB;
+  color: #FFFFFF;
+}
+
+:root[data-theme="dark"] .btn-primary:hover {
+  background: #388BFD;
+}
+
+@media (max-width: 640px) {
+  .loop-steps {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* Lesson Footer Navigation */
