@@ -88,6 +88,7 @@ const els = {
   deepDive: document.getElementById('lesson-deep-dive'),
   loop: document.getElementById('lesson-loop'),
   equation: document.getElementById('lesson-equation'),
+  equationCaption: document.getElementById('lesson-equation-caption'),
   takeaways: document.getElementById('lesson-takeaways'),
   cern: document.getElementById('lesson-cern'),
   experiment: document.getElementById('lesson-experiment'),
@@ -513,7 +514,16 @@ function selectModule(idx) {
       </div>
     `)
     .join('');
-  els.equation.textContent = mod.equationPlain;
+  if (window.katex && mod.equationLatex) {
+    window.katex.render(mod.equationLatex, els.equation, {
+      displayMode: true,
+      throwOnError: false,
+      strict: false,
+    });
+  } else {
+    els.equation.textContent = mod.equationPlain;
+  }
+  els.equationCaption.textContent = mod.equationPlain;
   els.experiment.textContent = mod.experimentPrompt;
   els.cern.textContent = mod.cernContext || '';
   els.takeaways.innerHTML = mod.keyTakeaways

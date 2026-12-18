@@ -4,7 +4,9 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>CERN ORCA Hand — Interactive Control Theory Classroom</title>
+  <link rel="stylesheet" href="./vendor/katex/katex.min.css" />
   <link rel="stylesheet" href="./styles.css" />
+  <script defer src="./vendor/katex/katex.min.js"></script>
 </head>
 <body>
   <div class="app-shell">
@@ -94,7 +96,8 @@
 
           <h3 class="section-heading">Governing equation</h3>
           <div class="equation-box">
-            <div class="equation-code" id="lesson-equation"></div>
+            <div class="equation-math" id="lesson-equation"></div>
+            <p class="equation-caption" id="lesson-equation-caption"></p>
           </div>
 
           <h3 class="section-heading">Key takeaways</h3>
