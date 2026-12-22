@@ -38,16 +38,20 @@ def close_until_contact(
     min_contact_joints: int = 3,
     require_thumb: bool = True,
     debounce_s: float = 0.02,
-    jam_ma: float = 820.0,
+    jam_ma: float | None = None,
+    jam_limit_frac: float = 0.90,
     jam_s: float = 0.25,
+    max_contact_vel_rad_s: float = 0.25,
     duration_s: float = 0.80,
     q_arm_start: list[float] | np.ndarray | None = None,
 ) -> ContactGraspResult:
-  """Close ORCA fingers while monitoring XC330 current + joint tracking stall (q_tgt - q_act).
+  """Close ORCA fingers while monitoring XC330 current + joint tracking stall + low velocity.
 
-  Contact requires BOTH motor current >= contact_ma AND mechanical stall (q_target - q_actual >= min_stall_rad)
-  on >= min_contact_joints fingers at the end of closure, cleanly separating a real grasped object
-  from closing into empty air.
+  Contact requires sustained end-of-closure current >= contact_ma, mechanical stall
+  (q_target - q_actual >= min_stall_rad), AND low joint velocity (|q_dot| <= max_contact_vel_rad_s)
+  on >= min_contact_joints fingers — never counting early acceleration spikes.
+  Jam guard is phase-aware & relative to each joint's active current limit (>= jam_limit_frac * lim)
+  on non-watched fingers during closing (avoiding false trips on legitimate grasp preload).
   """
   dt = float(cell.model.opt.timestep)
   steps = max(1, round(duration_s / dt))
@@ -60,11 +64,14 @@ def close_until_contact(
   h_names = list(cell.uhand)
   h0 = np.array([float(hand_start.get(j, 0.0)) for j in h_names], dtype=float)
   h1 = np.array([float(hand_target.get(j, 0.0)) for j in h_names], dtype=float)
+  dof_adr = {j: int(cell.model.jnt_dofadr[cell.model.actuator_trnid[cell.uhand[j], 0]]) for j in h_names}
+  watch_set = set(watch_joints)
 
   streak: dict[str, int] = {j: 0 for j in watch_joints}
   jam_streak: dict[str, int] = {j: 0 for j in h_names}
   contacted: set[str] = set()
   peak_ma: dict[str, float] = {j: 0.0 for j in h_names}
+  last_ma: dict[str, float] = {j: 0.0 for j in h_names}
   contact_time_s: float | None = None
 
   for k in range(1, steps + 1):
@@ -75,11 +82,21 @@ def close_until_contact(
 
     telem = motors.get_telemetry(data)
     cur_map = {row.joint: abs(float(row.present_current_ma)) for row in telem}
+    lim_map = {row.joint: abs(float(row.goal_current_ma)) for row in telem}
     for j, ma in cur_map.items():
+      if j in last_ma:
+        last_ma[j] = ma
       if j in peak_ma and ma > peak_ma[j]:
         peak_ma[j] = ma
+      # Phase-aware relative jam guard: unexpected stall on non-watched/non-wrist joints
+      # OR explicit jam_ma overload on any non-wrist joint
       if j != 'wrist':
-        if ma >= jam_ma:
+        eff_jam_ma = float(jam_ma) if jam_ma is not None else max(300.0, jam_limit_frac * lim_map.get(j, 550.0))
+        qvel = abs(float(data.qvel[dof_adr[j]])) if j in dof_adr else 0.0
+        qerr = abs(float(data.ctrl[cell.uhand[j]]) - float(data.qpos[cell.qhand[j]]))
+        is_unexpected_jam = (j not in watch_set) and (ma >= eff_jam_ma) and (qvel <= 0.05) and (qerr >= 0.30)
+        is_hard_overload = (jam_ma is not None) and (ma >= float(jam_ma))
+        if is_unexpected_jam or is_hard_overload:
           jam_streak[j] = jam_streak.get(j, 0) + 1
           if jam_streak[j] >= jam_steps:
             data.ctrl[uhand] = h0
@@ -95,7 +112,8 @@ def close_until_contact(
     for j in watch_joints:
       cmd_val = float(data.ctrl[cell.uhand[j]])
       act_val = float(data.qpos[cell.qhand[j]])
-      if cur_map.get(j, 0.0) >= contact_ma and (cmd_val - act_val) >= min_stall_rad:
+      qvel = abs(float(data.qvel[dof_adr[j]])) if j in dof_adr else 0.0
+      if cur_map.get(j, 0.0) >= contact_ma and (cmd_val - act_val) >= min_stall_rad and qvel <= max_contact_vel_rad_s:
         streak[j] += 1
         if streak[j] >= debounce_steps:
           contacted.add(j)
@@ -105,11 +123,13 @@ def close_until_contact(
     if contact_time_s is None and len(contacted) >= min_contact_joints:
       contact_time_s = round(k * dt, 3)
 
-  # Final verification: fingers must remain mechanically stalled against the object at end of closure
+  # Final verification: require end-of-closure sustained current + stall + low velocity
+  # (never rely on latched early acceleration peak_ma!)
   still_holding = [
       j for j in watch_joints
       if (float(hand_target.get(j, 0.0)) - float(data.qpos[cell.qhand[j]])) >= min_stall_rad
-      and peak_ma.get(j, 0.0) >= contact_ma
+      and last_ma.get(j, 0.0) >= contact_ma
+      and abs(float(data.qvel[dof_adr[j]])) <= max_contact_vel_rad_s
   ]
   has_thumb = (not require_thumb) or ('thumb_mcp' in still_holding)
   status = 'CONTACT_CONFIRMED' if (len(still_holding) >= min_contact_joints and has_thumb) else 'MISSED_GRASP'
@@ -211,7 +231,8 @@ def run_vision_contact_drill(
         duration_s=float(grasp_wp['duration']),
     )
 
-    if contact_res.status == 'CONTACT_CONFIRMED':
+    if contact_res.status in ('CONTACT_CONFIRMED', 'JAM_DETECTED'):
+      # Never retry a latched JAM_DETECTED like a missed grasp!
       break
 
     # Recovery: open fingers and retract to Home so overhead cameras can re-localize cleanly

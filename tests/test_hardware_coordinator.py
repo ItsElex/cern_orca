@@ -51,8 +51,13 @@ class HardwareCoordinatorTest(unittest.TestCase):
     bridge.hand.set_max_current.assert_called_with(880.0)
 
     bridge.set_current_limit({'thumb_mcp': 950.0, 'index_mcp': 350.0})
-    bridge.hand.set_max_current.assert_called_with({'thumb_mcp': 880.0, 'index_mcp': 350.0})
+    sent_limits = bridge.hand.set_max_current.call_args[0][0]
+    self.assertIsInstance(sent_limits, list)
+    self.assertEqual(len(sent_limits), 17)
+    self.assertEqual(sent_limits[coord.JOINT_TO_MOTOR_ID['thumb_mcp'] - 1], 880.0)
+    self.assertEqual(sent_limits[coord.JOINT_TO_MOTOR_ID['index_mcp'] - 1], 350.0)
 
+    bridge.arm()
     bridge.command_hand_rad({'index_abd': 0.2, 'thumb_mcp': 5.0})
     sent = bridge.hand.set_joint_pos.call_args[0][0]
     self.assertLess(sent['index_abd'], 0.0)
@@ -192,12 +197,15 @@ class HardwareCoordinatorTest(unittest.TestCase):
     fake_orca.get_summary.return_value = ''
     buf = io.StringIO()
     with (
-        patch.object(coord, 'DirectUr5Client', return_value=fake_ur5),
+        patch.object(coord, 'CrfUr5Client', return_value=fake_ur5),
         patch.object(coord, 'OrcaHandBridge', return_value=fake_orca),
         patch.object(coord.time, 'sleep') as mock_sleep,
         redirect_stdout(buf),
     ):
-      rc = coord.main(['--task', 'waypoints_thumbs_up.json', '--run', '--continuous', '--speed-scale', '0.4'])
+      rc = coord.main([
+          '--task', 'waypoints_thumbs_up.json', '--backend', 'crf', '--host', '127.0.0.1',
+          '--run', '--continuous', '--speed-scale', '0.4',
+      ])
     self.assertEqual(rc, 0, buf.getvalue())
     self.assertEqual(fake_ur5.move_joints.call_count, 5)
     self.assertEqual(fake_orca.command_hand_rad.call_count, 5)

@@ -22,6 +22,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import time
 from pathlib import Path
 import socket
 import socketserver
@@ -92,9 +93,21 @@ class MockOrcaBackend:
 
   def __init__(self) -> None:
     self.positions_deg: dict[str, float] = {j: 0.0 for j in ORCA_JOINTS}
+    self.commanded_positions_deg: dict[str, float] = {j: 0.0 for j in ORCA_JOINTS}
     self.current_limits_ma: dict[str, float] = {j: 350.0 for j in ORCA_JOINTS}
     self.percentage_pos: float = 0.0
     self.stopped: bool = False
+    self.armed: bool = True
+
+  def arm(self, limits: float | dict[str, float] | None = None) -> None:
+    if limits is not None:
+      self.set_current_limits(limits)
+    self.armed = True
+    self.stopped = False
+
+  def disable_torque(self) -> None:
+    self.armed = False
+    self.stopped = True
 
   def set_current_limits(self, limits: float | dict[str, float]) -> None:
     if isinstance(limits, dict):
@@ -107,9 +120,12 @@ class MockOrcaBackend:
         self.current_limits_ma[j] = val
 
   def set_joint_positions_deg(self, pos_deg: dict[str, float]) -> None:
+    if not self.armed:
+      raise RuntimeError('ORCA Hand backend is DISARMED (call arm first)')
     self.stopped = False
     for j, v in _clamp_deg_dict(pos_deg).items():
       if j in self.positions_deg:
+        self.commanded_positions_deg[j] = v
         self.positions_deg[j] = v
 
   def set_percentage_pos(self, pct: float) -> None:
@@ -118,15 +134,20 @@ class MockOrcaBackend:
     rad = {j: _GRIPPER_CLOSE_RAD.get(j, 0.0) * s for j in ORCA_JOINTS}
     self.set_joint_positions_deg(coord.sim_hand_rad_to_real_deg(rad))
 
-  def stop(self) -> None:
+  def stop(self, holding: bool = False, hold_current_ma: float = 200.0) -> None:
     self.stopped = True
 
   def get_status(self) -> dict[str, Any]:
     return {
         'backend': 'mock',
+        'armed': self.armed,
         'jointPositionsDeg': dict(self.positions_deg),
+        'commandedPositionsDeg': dict(self.commanded_positions_deg),
         'currentLimitsMa': dict(self.current_limits_ma),
         'motorCurrentsMa': {j: 0.0 for j in ORCA_JOINTS},
+        'telemetryTimestampS': time.time(),
+        'telemetryValid': True,
+        'telemetryError': '',
         'percentagePosition': self.percentage_pos,
         'stopped': self.stopped,
     }
@@ -196,33 +217,67 @@ class SimOrcaBackend(MockOrcaBackend):
 
 
 class HardwareOrcaBackend(MockOrcaBackend):
-  """Physical ORCA Hand v2.1 backend via orca_core (Mode 5 current_based_position)."""
+  """Physical ORCA Hand v2.1 backend via orca_core (Mode 5 current_based_position).
 
-  def __init__(self, model_path: str | None = None) -> None:
+  Starts DISARMED (zero torque) until arm() is explicitly called.
+  """
+
+  def __init__(self, model_path: str | None = None, bridge: coord.OrcaHandBridge | None = None) -> None:
     super().__init__()
-    self.bridge = coord.OrcaHandBridge(model_path=model_path, dry_run=False)
+    self.armed = False
+    self.bridge = bridge or coord.OrcaHandBridge(model_path=model_path, dry_run=False, auto_arm=False)
+
+  def arm(self, limits: float | dict[str, float] | None = None) -> None:
+    if limits is not None:
+      super().set_current_limits(limits)
+    self.bridge.arm(dict(self.current_limits_ma))
+    self.armed = True
+    self.stopped = False
+
+  def disable_torque(self) -> None:
+    self.bridge.disable_torque()
+    self.armed = False
+    self.stopped = True
 
   def set_current_limits(self, limits: float | dict[str, float]) -> None:
     super().set_current_limits(limits)
     self.bridge.set_current_limit(dict(self.current_limits_ma))
 
   def set_joint_positions_deg(self, pos_deg: dict[str, float]) -> None:
+    if not self.armed:
+      raise RuntimeError('HardwareOrcaBackend is DISARMED — call arm before commanding motion')
     super().set_joint_positions_deg(pos_deg)
-    self.bridge.hand.set_joint_pos(dict(self.positions_deg), num_steps=1, step_size=0.0)
+    self.bridge.command_hand_deg(dict(self.commanded_positions_deg))
+
+  def stop(self, holding: bool = False, hold_current_ma: float = 200.0) -> None:
+    self.stopped = True
+    self.bridge.stop(holding=holding, hold_current_ma=hold_current_ma)
 
   def get_status(self) -> dict[str, Any]:
     st = super().get_status()
     st['backend'] = 'hardware'
+    st['armed'] = self.armed
+    st['telemetryTimestampS'] = time.time()
+    errors: list[str] = []
     try:
-      cur = self.bridge.hand.get_motor_current()
-      if isinstance(cur, dict):
-        st['motorCurrentsMa'] = {k: round(float(v), 1) for k, v in cur.items()}
-    except Exception:
-      pass
+      meas = self.bridge.get_joint_positions_deg()
+      st['jointPositionsDeg'] = {k: round(float(v), 3) for k, v in meas.items()}
+      self.positions_deg.update(st['jointPositionsDeg'])
+    except Exception as exc:
+      errors.append(f'pos: {exc}')
+    try:
+      cur = self.bridge.get_motor_currents_ma()
+      st['motorCurrentsMa'] = {k: round(float(v), 1) for k, v in cur.items()}
+    except Exception as exc:
+      st['motorCurrentsMa'] = {}
+      errors.append(f'cur: {exc}')
+    st['telemetryValid'] = len(errors) == 0
+    st['telemetryError'] = '; '.join(errors)
     return st
 
   def close(self) -> None:
     self.bridge.close()
+    self.armed = False
 
 
 class OrcaHandManager:
@@ -232,6 +287,7 @@ class OrcaHandManager:
     self.backend = backend
     self._lock = threading.Lock()
     self._owner_priority: int | None = None
+    self._owner_conn_id: int | None = None
 
   def _check_priority(self, priority: int) -> str | None:
     if self._owner_priority is None:
@@ -240,7 +296,7 @@ class OrcaHandManager:
       return f'Control locked by priority {self._owner_priority}, not {priority}'
     return None
 
-  def handle(self, req: dict[str, Any]) -> dict[str, Any]:
+  def handle(self, req: dict[str, Any], conn_id: int | None = None) -> dict[str, Any]:
     cmd = req.get('command', '')
     with self._lock:
       if cmd == 'getStatus':
@@ -252,6 +308,7 @@ class OrcaHandManager:
         prio = int(req.get('priority', 1))
         if self._owner_priority is None or prio <= self._owner_priority:
           self._owner_priority = prio
+          self._owner_conn_id = conn_id
           return {'command': 'reply', 'replyCommand': cmd, 'message': True}
         return {'command': 'error', 'replyCommand': cmd, 'message': f'Locked by higher priority {self._owner_priority}'}
 
@@ -259,48 +316,66 @@ class OrcaHandManager:
         prio = int(req.get('priority', 1))
         if self._owner_priority == prio:
           self._owner_priority = None
+          self._owner_conn_id = None
           return {'command': 'reply', 'replyCommand': cmd, 'message': True}
         return {'command': 'error', 'replyCommand': cmd, 'message': 'Not lock owner'}
 
-      if cmd in ('setJointPositions', 'setCurrentLimits', 'setPosition', 'stop'):
+      if cmd in ('arm', 'disableTorque', 'setJointPositions', 'setCurrentLimits', 'setPosition', 'stop'):
         prio = int(req.get('priority', 1))
         err = self._check_priority(prio)
         if err is not None:
           return {'command': 'error', 'replyCommand': cmd, 'message': err}
 
-        if cmd == 'setCurrentLimits':
-          self.backend.set_current_limits(req['limits_ma'])
-        elif cmd == 'setJointPositions':
-          units = req.get('units', 'rad')
-          pos = req['positions']
-          deg = coord.sim_hand_rad_to_real_deg(pos) if units == 'rad' else _clamp_deg_dict(pos)
-          self.backend.set_joint_positions_deg(deg)
-        elif cmd == 'setPosition':
-          self.backend.set_percentage_pos(float(req['percentagePos']))
-        elif cmd == 'stop':
-          self.backend.stop()
-        return {'command': 'reply', 'replyCommand': cmd, 'message': True}
+        try:
+          if cmd == 'arm':
+            self.backend.arm(req.get('limits_ma'))
+          elif cmd == 'disableTorque':
+            self.backend.disable_torque()
+          elif cmd == 'setCurrentLimits':
+            self.backend.set_current_limits(req['limits_ma'])
+          elif cmd == 'setJointPositions':
+            units = req.get('units', 'rad')
+            pos = req['positions']
+            deg = coord.sim_hand_rad_to_real_deg(pos) if units == 'rad' else _clamp_deg_dict(pos)
+            self.backend.set_joint_positions_deg(deg)
+          elif cmd == 'setPosition':
+            self.backend.set_percentage_pos(float(req['percentagePos']))
+          elif cmd == 'stop':
+            self.backend.stop(
+                holding=bool(req.get('holding', False)),
+                hold_current_ma=float(req.get('holdCurrentMa', 200.0)),
+            )
+          return {'command': 'reply', 'replyCommand': cmd, 'message': True}
+        except Exception as exc:
+          return {'command': 'error', 'replyCommand': cmd, 'message': str(exc)}
 
       return {'command': 'error', 'replyCommand': cmd, 'message': f'Unknown command: {cmd}'}
 
-  def on_all_sockets_closed(self) -> None:
+  def on_socket_closed(self, conn_id: int | None = None) -> None:
+    """Only stop & unlock if the disconnecting socket actually owned the control lock."""
     with self._lock:
-      self.backend.stop()
-      self._owner_priority = None
+      if conn_id is None or (self._owner_conn_id is not None and conn_id == self._owner_conn_id):
+        self.backend.stop(holding=False)
+        self._owner_priority = None
+        self._owner_conn_id = None
+
+  def on_all_sockets_closed(self) -> None:
+    self.on_socket_closed(conn_id=None)
 
 
 class _OrcaPointHandler(socketserver.BaseRequestHandler):
   def handle(self) -> None:
     manager: OrcaHandManager = self.server.manager  # type: ignore[attr-defined]
+    conn_id = id(self.request)
     try:
       while True:
         req = recv_crf_json(self.request)
-        rep = manager.handle(req)
+        rep = manager.handle(req, conn_id=conn_id)
         self.request.sendall(pack_crf_json(rep))
     except (ConnectionError, OSError):
       pass
     finally:
-      manager.on_all_sockets_closed()
+      manager.on_socket_closed(conn_id=conn_id)
 
 
 class OrcaHandPointServer(socketserver.ThreadingTCPServer):
@@ -337,6 +412,33 @@ class CrfOrcaHandClient:
       raise RuntimeError(f'CRF OrcaHand lockControl failed: {rep.get("message")}')
     self.locked = True
     return rep
+
+  def arm(self, limit_ma: float | dict[str, float] | None = None) -> None:
+    if self.dry_run:
+      return
+    rep = self.send({'command': 'arm', 'priority': self.priority, 'limits_ma': limit_ma})
+    if rep.get('command') == 'error':
+      raise RuntimeError(f'CRF OrcaHand arm failed: {rep.get("message")}')
+
+  def stop(self, holding: bool = False, hold_current_ma: float = 200.0) -> None:
+    if self.dry_run:
+      return
+    try:
+      self.send({
+          'command': 'stop',
+          'priority': self.priority,
+          'holding': bool(holding),
+          'holdCurrentMa': float(hold_current_ma),
+      })
+    except Exception:
+      pass
+
+  def disable_torque(self) -> None:
+    if self.dry_run:
+      return
+    rep = self.send({'command': 'disableTorque', 'priority': self.priority})
+    if rep.get('command') == 'error':
+      raise RuntimeError(f'CRF OrcaHand disableTorque failed: {rep.get("message")}')
 
   def set_current_limit(self, limit_ma: float | dict[str, float]) -> None:
     if self.dry_run:

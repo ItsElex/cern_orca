@@ -83,10 +83,10 @@ JOINT_GEAR_RATIO: dict[str, float] = {
     for j in JOINT_MOTOR_TRAVEL_DEG
 }
 
-# Dynamixel XC330-T288-T (12V, Model 1220) — 16 finger servos
-# Mode 5: current_based_position (1.0 mA/LSB)
-XC330_STALL_TORQUE_NM = 0.92        # @ 12V, 0.80 A
-XC330_STALL_CURRENT_MA = 800.0      # mA at stall torque rating
+# Dynamixel XC330-T288-T (Model 1220) — 16 finger servos (Mode 5: current_based_position, 1.0 mA/LSB)
+# ROBOTIS spec: 0.92 N·m @ 11.1V (800 mA stall); 1.00 N·m @ 12.0V (880 mA stall).
+XC330_STALL_TORQUE_NM = 0.92        # @ 11.1V, 0.80 A
+XC330_STALL_CURRENT_MA = 800.0      # mA at 11.1V stall torque rating
 XC330_KT_NM_PER_A = XC330_STALL_TORQUE_NM / (XC330_STALL_CURRENT_MA / 1000.0)  # 1.15 N·m/A
 XC330_NO_LOAD_CURRENT_MA = 40.0     # mA internal gearbox friction
 XC330_DEFAULT_MAX_CURRENT_MA = 300.0  # orca_core DynamixelClient.default_max_current_ma
@@ -287,8 +287,8 @@ class OrcaDynamixelController:
       lim_ma = float(self.goal_current_ma.get(j, XC330_DEFAULT_MAX_CURRENT_MA))
       cur_ma = current_ma_from_joint_torque(j, tau, lim_ma)
       sat = (tau_lim > 1e-6) and (abs(tau) >= 0.92 * tau_lim)
-      # Tactile-less contact detection: joint stalled against object under load
-      contact = (abs(err) >= 3.0) and (abs(cur_ma) >= 0.65 * lim_ma)
+      # Tactile-less contact detection applies only to Mode 5 XC330 fingers (exclude Mode 4 XC430 wrist)
+      contact = (j != 'wrist') and (abs(err) >= 3.0) and (abs(cur_ma) >= 0.65 * lim_ma)
       rows.append(
           JointDynamixelState(
               joint=j,
