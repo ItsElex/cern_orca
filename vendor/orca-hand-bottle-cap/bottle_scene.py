@@ -119,7 +119,7 @@ def _add_cern_canister_and_cap(
   can.add_geom(
       col_cls, name='can_base_col', type=mujoco.mjtGeom.mjGEOM_CYLINDER,
       pos=[0.0, 0.0, 0.011], size=[CANISTER_R + 0.0028, 0.011],
-      mass=0.012, condim=4, friction=[2.20, 0.050, 0.008], solref=[0.004, 1.0],
+      mass=0.012, condim=4, friction=[1.00, 0.050, 0.008], solref=[0.004, 1.0],
       rgba=[0.20, 0.75, 0.35, 0.45],
   )
   can.add_geom(
@@ -131,7 +131,7 @@ def _add_cern_canister_and_cap(
   can.add_geom(
       col_cls, name='can_body_col', type=mujoco.mjtGeom.mjGEOM_CYLINDER,
       pos=[0.0, 0.0, CANISTER_BODY_H * 0.5], size=[CANISTER_R, CANISTER_BODY_H * 0.5],
-      mass=0.060, condim=4, friction=[2.40, 0.065, 0.012], solref=[0.004, 1.0],
+      mass=0.060, condim=4, friction=[1.00, 0.065, 0.012], solref=[0.004, 1.0],
       rgba=[0.20, 0.75, 0.35, 0.45],
   )
   # Clean anodized CERN-blue band + smooth brushed-aluminum shoulder collar (ZERO overlap!)
@@ -146,7 +146,7 @@ def _add_cern_canister_and_cap(
   can.add_geom(
       col_cls, name='can_shoulder_col', type=mujoco.mjtGeom.mjGEOM_CYLINDER,
       pos=[0.0, 0.0, CANISTER_BODY_H - 0.0025], size=[CANISTER_R + 0.0028, 0.0025],
-      mass=0.005, condim=4, friction=[2.30, 0.055, 0.010], solref=[0.004, 1.0],
+      mass=0.005, condim=4, friction=[1.00, 0.055, 0.010], solref=[0.004, 1.0],
       rgba=[0.20, 0.75, 0.35, 0.45],
   )
   # Subtle machined grip flutes on body waist (collision preserved; clean sleek visual alignment)
@@ -164,7 +164,7 @@ def _add_cern_canister_and_cap(
         col_cls, name=f'can_grip_rib_{i}_col', type=mujoco.mjtGeom.mjGEOM_BOX,
         pos=[rx, ry, 0.044], quat=_euler_zyx_to_quat(0.0, 0.0, ang),
         size=[0.0009, 0.0013, 0.020], mass=0.0003,
-        condim=4, friction=[2.40, 0.060, 0.010], solref=[0.004, 1.0],
+        condim=4, friction=[1.00, 0.060, 0.010], solref=[0.004, 1.0],
         rgba=[0.20, 0.75, 0.35, 0.40],
     )
 
@@ -261,7 +261,7 @@ def _add_cern_canister_and_cap(
   cap.add_geom(
       col_cls, name='cap_core_col', type=mujoco.mjtGeom.mjGEOM_CYLINDER,
       pos=[0.0, 0.0, 0.0], size=[CAP_R, CAP_H * 0.5], mass=0.014,
-      condim=4, friction=[2.40, 0.060, 0.010], solref=[0.004, 1.0],
+      condim=4, friction=[1.00, 0.060, 0.010], solref=[0.004, 1.0],
       rgba=[0.95, 0.50, 0.12, 0.45],
   )
   # Clean chamfered top cap crown + crisp white pointer bar (strictly non-coplanar!)
@@ -295,7 +295,7 @@ def _add_cern_canister_and_cap(
         col_cls, name=f'cap_rib_{i}_col', type=mujoco.mjtGeom.mjGEOM_BOX,
         pos=[rx, ry, 0.0], quat=_euler_zyx_to_quat(0.0, 0.0, ang),
         size=[0.0010, 0.0014, CAP_H * 0.42], mass=0.0002,
-        condim=4, friction=[2.50, 0.060, 0.010], solref=[0.004, 1.0],
+        condim=4, friction=[1.00, 0.060, 0.010], solref=[0.004, 1.0],
         rgba=[0.95, 0.60, 0.15, 0.45],
     )
 

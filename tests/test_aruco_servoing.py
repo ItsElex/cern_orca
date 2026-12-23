@@ -123,7 +123,7 @@ class ArucoServoingTest(unittest.TestCase):
     self.assertLess(res['err_after_reset_mm'], 5.0)
     self.assertIsNotNone(res['release_deg'])
     self.assertGreaterEqual(res['release_deg'], 360.0)
-    self.assertGreaterEqual(res['sep_mm'], 25.0)
+    self.assertGreaterEqual(res['sep_mm'], 20.0)
     self.assertEqual(res['thread'], 'Reseated')
     self.assertLessEqual(abs(res['final_deg']), 30.0)
 

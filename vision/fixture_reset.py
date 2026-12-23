@@ -125,7 +125,7 @@ def reset_bottle_and_run_task(
         q_arm_start=_ik_shift(wps[i_wrap - 1]['q_arm'], delta_est),
         hand_start=wps[i_wrap - 1]['hand'],
         hand_target=wps[i_wrap]['hand'],
-        watch_joints=('middle_mcp', 'ring_mcp', 'pinky_mcp'),
+        watch_joints=('middle_mcp', 'middle_pip', 'ring_mcp', 'ring_pip', 'pinky_mcp', 'pinky_pip'),
         contact_ma=180.0,
         min_stall_rad=0.12,
         min_contact_joints=2,
@@ -150,15 +150,14 @@ def reset_bottle_and_run_task(
     start = _glide(start, q_lift_disp, wps[i_lift]['hand'], 0.70, label='STAGE 1: LIFT CLEAR OF CUP RIM')
 
     # Carry horizontally to directly above the blue guide cup center
-    # (compensating for the ~20 mm +X palm-pull when wrapping a free bottle on the table)
-    carry_comp = np.array([-0.020, 0.0, 0.025], dtype=float)
+    carry_comp = np.array([0.0, 0.0, 0.025], dtype=float)
     q_above_cup = _ik_shift(wps[i_lift]['q_arm'], carry_comp)
     start = _glide(start, q_above_cup, wps[i_lift]['hand'], 0.90, label='STAGE 1: CARRY OVER BLUE GUIDE CUP')
 
     # Lower straight into the flared self-aligning guide cup and release up to Retract
     # (no need to travel all the way back to Home: stereo cameras are unoccluded at Retract
     # and we can transition straight into Stage 2's Position palm approach!).
-    seat_comp = np.array([-0.006, 0.0, 0.0], dtype=float)
+    seat_comp = np.array([0.006, 0.0, 0.0], dtype=float)
     for p_rel in wps[i_seat:i_retract + 1]:
       q_t = (
           _ik_shift(p_rel['q_arm'], seat_comp)
@@ -179,8 +178,8 @@ def reset_bottle_and_run_task(
     err_after_reset_mm = float(np.linalg.norm(loc_after['xyz_m'][:2] - nominal_cap_xyz[:2])) * 1000.0
     if on_step is not None:
       on_step(f'STAGE 1 DONE: CENTERED TO {err_after_reset_mm:.2f} mm')
-    # Jump straight into Stage 2 approach (Position palm), skipping Home + Ready!
-    stage2_start_idx = i_pos
+    # Jump straight into Stage 2 from Approach stand (still skipping Home!) for a clean approach
+    stage2_start_idx = names.index('Approach stand') if 'Approach stand' in names else i_ready
 
   # 3. Stage 2: Execute canonical 5-CCW + 5-CW bottle cap task!
   thread = 'Thread engaged'

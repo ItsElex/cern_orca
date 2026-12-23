@@ -127,7 +127,7 @@ def task_group_currents(task: str) -> dict[str, float]:
   if task in ('rj45', 'seat_push', 'thumbs_up'):
     return dict.fromkeys(FINGER_GROUPS, 350.0)
   if task == 'bottle':
-    return dict.fromkeys(FINGER_GROUPS, 820.0)
+    return dict.fromkeys(FINGER_GROUPS, 750.0)
   limits = dict.fromkeys(FINGER_GROUPS, 550.0)
   if task == 'drill':
     limits['index'] = 350.0
