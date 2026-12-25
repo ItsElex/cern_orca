@@ -185,6 +185,23 @@ class BoardHardeningTest(unittest.TestCase):
     # Monotonically non-decreasing ramp from 0 -> 50 deg
     self.assertTrue(all(a <= b + 1e-6 for a, b in zip(pos_cmds, pos_cmds[1:])))
 
+  def test_installed_orca_core_014_contract(self):
+    import orca_core
+    from orca_core import OrcaHand
+    from orca_core.joint_position import OrcaJointPositions
+
+    for method in (
+        'connect', 'disconnect', 'enable_torque', 'disable_torque',
+        'set_control_mode', 'set_max_current', 'set_joint_positions',
+        'get_joint_position', 'get_motor_current',
+    ):
+      self.assertTrue(hasattr(OrcaHand, method), f'Missing {method} on installed orca_core.OrcaHand')
+
+    pos = OrcaJointPositions({'wrist': 4.0, 'index_mcp': 32.5})
+    norm = coord._normalize_joint_positions(pos)
+    self.assertEqual(norm['wrist'], 4.0)
+    self.assertEqual(norm['index_mcp'], 32.5)
+
 
 if __name__ == '__main__':
   unittest.main()

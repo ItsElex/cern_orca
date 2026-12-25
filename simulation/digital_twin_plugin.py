@@ -308,12 +308,13 @@ class OrcaLiveStream:
       from hardware import crf_orca_coordinator as coord
       orca_real = coord._load_orca_real()
       while not self._stop.is_set():
-        pos_deg = hand.get_joint_pos(as_list=False)
+        raw_pos = hand.get_joint_position() if hasattr(hand, 'get_joint_position') else hand.get_joint_pos(as_list=False)
+        pos_deg = raw_pos.as_dict() if hasattr(raw_pos, 'as_dict') else raw_pos
         if isinstance(pos_deg, dict):
           with self._lock:
             self._hand_rad = {
                 k: math.radians((-float(v)) if k in orca_real.FLIPPED else float(v))
-                for k, v in pos_deg.items()
+                for k, v in pos_deg.items() if v is not None
             }
         time.sleep(0.02)
       hand.disconnect()

@@ -59,7 +59,7 @@ class HardwareCoordinatorTest(unittest.TestCase):
 
     bridge.arm()
     bridge.command_hand_rad({'index_abd': 0.2, 'thumb_mcp': 5.0})
-    sent = bridge.hand.set_joint_pos.call_args[0][0]
+    sent = bridge.hand.set_joint_positions.call_args[0][0]
     self.assertLess(sent['index_abd'], 0.0)
     self.assertAlmostEqual(sent['thumb_mcp'], 103.93, places=2)
 

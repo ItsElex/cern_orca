@@ -266,12 +266,14 @@ def _normalize_motor_currents(raw: Any) -> dict[str, float]:
 
 
 def _normalize_joint_positions(raw: Any) -> dict[str, float]:
-  """Normalize orca_core get_joint_pos() output (dict or 17-element sequence) -> {joint_name: deg}."""
+  """Normalize orca_core 0.14.0 OrcaJointPositions, dict, or 17-element sequence -> {joint_name: deg}."""
+  if hasattr(raw, 'as_dict') and callable(raw.as_dict):
+    raw = raw.as_dict()
   if isinstance(raw, dict):
-    return {str(k): float(v) for k, v in raw.items()}
+    return {str(k): float(v) for k, v in raw.items() if v is not None}
   if hasattr(raw, '__len__') and len(raw) == len(MOTOR_ORDERED_JOINTS):
     return {j: float(v) for j, v in zip(MOTOR_ORDERED_JOINTS, raw)}
-  raise RuntimeError(f'Unexpected get_joint_pos() payload: {type(raw).__name__}')
+  raise RuntimeError(f'Unexpected joint position payload: {type(raw).__name__}')
 
 
 def safe_stop(ur5: Any, orca: Any, holding: bool = False) -> None:
@@ -361,14 +363,24 @@ class OrcaHandBridge:
     else:
       self.hand.set_max_current(max(50.0, min(float(limit_ma), 880.0)))
 
+  def _write_joint_pos(self, pos_deg: dict[str, float]) -> None:
+    """Write joint angles (deg) via orca_core 0.14.0 set_joint_positions() or legacy set_joint_pos()."""
+    if hasattr(self.hand, 'set_joint_positions'):
+      self.hand.set_joint_positions(dict(pos_deg), num_steps=1, step_size=0.0)
+    else:
+      self.hand.set_joint_pos(dict(pos_deg), num_steps=1, step_size=0.0)
+
   def get_joint_positions_deg(self) -> dict[str, float]:
     """Read real measured joint positions (deg) from the physical ORCA Hand."""
     if self.hand is None:
       raise RuntimeError('ORCA Hand is not connected')
-    try:
-      raw = self.hand.get_joint_pos(as_list=False)
-    except TypeError:
-      raw = self.hand.get_joint_pos()
+    if hasattr(self.hand, 'get_joint_position'):
+      raw = self.hand.get_joint_position()
+    else:
+      try:
+        raw = self.hand.get_joint_pos(as_list=False)
+      except TypeError:
+        raw = self.hand.get_joint_pos()
     return _normalize_joint_positions(raw)
 
   def get_motor_currents_ma(self) -> dict[str, float]:
@@ -404,11 +416,11 @@ class OrcaHandBridge:
             j: start_deg.get(j, float(v)) + s * (float(v) - start_deg.get(j, float(v)))
             for j, v in pos_deg.items()
         }
-        self.hand.set_joint_pos(interp, num_steps=1, step_size=0.0)
+        self._write_joint_pos(interp)
         self.last_commanded_deg.update(interp)
         time.sleep(dt)
     else:
-      self.hand.set_joint_pos(dict(pos_deg), num_steps=1, step_size=0.0)
+      self._write_joint_pos(pos_deg)
       self.last_commanded_deg.update(pos_deg)
 
   def command_hand_rad(
@@ -430,11 +442,11 @@ class OrcaHandBridge:
     if holding:
       # Keep last commanded target so preload doesn't collapse and drop a held tool/bottle
       self.set_current_limit(min(float(hold_current_ma), 350.0))
-      self.hand.set_joint_pos(dict(self.last_commanded_deg), num_steps=1, step_size=0.0)
+      self._write_joint_pos(self.last_commanded_deg)
     else:
       try:
         meas = self.get_joint_positions_deg()
-        self.hand.set_joint_pos(meas, num_steps=1, step_size=0.0)
+        self._write_joint_pos(meas)
         self.last_commanded_deg.update(meas)
       except Exception:
         pass
