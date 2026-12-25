@@ -64,7 +64,7 @@ TASK_CURRENT_PRESETS_MA: dict[str, dict[str, float] | float] = {
         'ring_abd': 550.0, 'ring_mcp': 550.0, 'ring_pip': 550.0,
         'pinky_abd': 550.0, 'pinky_mcp': 550.0, 'pinky_pip': 550.0,
     },
-    'bottle': 750.0,  # Start conservative on hardware (sim uses 820 mA); watch motor temp!
+    'bottle': 750.0,  # Matched to sim (750 mA @ mu=1.0); watch motor temp on sustained holds!
 }
 
 
