@@ -21,7 +21,7 @@ from vendor.skill.real import ROM_DEG, to_real
 TASKS = {
     'cut': ('approach', 'clear', 'there', 21),
     'screw': ('approach', 'clear', 'there', 54),
-    'bottle': ('Ready', 'Open palm', 'Position palm', 116),
+    'bottle': ('Ready', 'Open palm', 'Position palm', 130),
     'drill': ('Pre-Grasp', 'Retreat', 'Approach', 15),
     'rj45': ('Approach', 'Clear', 'Grasp', 34),
 }
