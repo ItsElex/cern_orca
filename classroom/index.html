@@ -38,7 +38,8 @@
         <button type="button" class="mode-tab is-active" data-mode="learn" role="tab" aria-selected="true">Learn</button>
         <button type="button" class="mode-tab" data-mode="present" role="tab" aria-selected="false">Present</button>
         <button type="button" class="mode-tab" data-mode="drill" role="tab" aria-selected="false">Recall Drill</button>
-        <button type="button" class="mode-tab" data-mode="scorecard" role="tab" aria-selected="false">Sim vs Real</button>
+        <button type="button" class="mode-tab" data-mode="exam" role="tab" aria-selected="false">Lab Exam</button>
+        <button type="button" class="mode-tab mode-tab-wide" data-mode="scorecard" role="tab" aria-selected="false">Sim vs Real Scorecard</button>
       </div>
 
       <div class="progress-box">
@@ -246,6 +247,62 @@
               <button type="button" class="btn btn-rate-shaky" data-rate="shaky">Shaky · Soon</button>
               <button type="button" class="btn btn-rate-nailed" data-rate="nailed">Nailed it</button>
             </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== LAB READINESS EXAM ==================== -->
+      <section id="view-exam" class="mode-view" hidden aria-label="Lab readiness exam">
+        <header class="lesson-header">
+          <div>
+            <p class="eyebrow">20-Question Lab Readiness Exam · Shuffled Every Attempt</p>
+            <h2 class="lesson-title">Test Yourself Before Standing in the Lab</h2>
+          </div>
+          <div class="lesson-meta">
+            <span class="meta-pill" id="exam-best-pill">Best: —</span>
+            <span class="meta-pill" id="exam-timer-pill">00:00</span>
+            <button type="button" class="btn btn-outline btn-sm" id="btn-exam-restart">New shuffled exam</button>
+          </div>
+        </header>
+
+        <div id="exam-taking">
+          <div class="exam-dots" id="exam-dots" aria-label="Question navigator"></div>
+
+          <div class="flashcard exam-card">
+            <div class="flashcard-meta">
+              <span class="meta-pill" id="exam-domain">ORCA Mechanics &amp; Mode 5</span>
+              <span class="meta-pill" id="exam-q-counter">Question 1 of 20</span>
+            </div>
+            <h3 class="flashcard-prompt" id="exam-prompt"></h3>
+            <div class="quiz-options" id="exam-options"></div>
+            <div class="exam-nav-row">
+              <button type="button" class="btn btn-outline" id="btn-exam-prev">Previous</button>
+              <div class="exam-nav-right">
+                <button type="button" class="btn btn-outline" id="btn-exam-next">Next question</button>
+                <button type="button" class="btn btn-primary" id="btn-exam-submit">Grade exam</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="exam-results" hidden>
+          <div class="exam-summary-card">
+            <div class="exam-score-big" id="exam-score-big">0 / 20</div>
+            <div>
+              <h3 class="exam-verdict" id="exam-verdict"></h3>
+              <p class="exam-sub" id="exam-sub"></p>
+            </div>
+            <button type="button" class="btn btn-primary" id="btn-exam-retake">Retake (Shuffled)</button>
+          </div>
+
+          <div class="info-panel" style="margin-top:16px">
+            <h3 class="section-heading">Breakdown by topic</h3>
+            <div class="domain-bars" id="exam-domain-bars"></div>
+          </div>
+
+          <div class="info-panel" style="margin-top:16px">
+            <h3 class="section-heading" id="exam-review-heading">Missed questions review</h3>
+            <div class="exam-review-list" id="exam-review-list"></div>
           </div>
         </div>
       </section>

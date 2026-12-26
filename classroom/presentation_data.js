@@ -304,3 +304,276 @@ export const SCORECARD_ROWS = [
     defaultNotes: 'Verify --dry-run + Ctrl+C freeze before first tool lift',
   },
 ];
+
+
+export const EXAM_QUESTIONS = [
+  // Domain 1: ORCA Hand Mechanics & Mode 5 Control
+  {
+    id: 'ex-1',
+    domain: 'ORCA Mechanics & Mode 5',
+    question: 'Which Dynamixel operating mode do the 16 finger motors (XC330-T288-T) run in, and why?',
+    options: [
+      'Mode 3 (Position Control) for maximum stiffness at all times',
+      'Mode 5 (Current-Based Position Control) to run position PD while clamping torque via Goal Current',
+      'Mode 1 (Velocity Control) so fingers spin continuously',
+      'Mode 4 (Extended Position) because fingers rotate more than 360°',
+    ],
+    correct: 1,
+    explanation: 'Mode 5 runs a standard position PD loop but caps motor current at Goal Current (350–750 mA), giving built-in compliance and preventing tendon snaps or crushed parts.',
+  },
+  {
+    id: 'ex-2',
+    domain: 'ORCA Mechanics & Mode 5',
+    question: 'Which ORCA Hand v2 motor is NOT an XC330 in Mode 5, and why does that matter in code?',
+    options: [
+      'The thumb abduction motor — it is passive',
+      'The index PIP motor — it uses an optical force sensor',
+      'The wrist motor (XC430-T240BB-T in Mode 4) — it is excluded from current-based contact detection',
+      'The pinky MCP motor — it has no tendon',
+    ],
+    correct: 2,
+    explanation: 'The 17th motor is an XC430-T240BB-T driving the wrist in Mode 4 (Extended Position/PWM), so we exclude it from finger current-based contact classification.',
+  },
+  {
+    id: 'ex-3',
+    domain: 'ORCA Mechanics & Mode 5',
+    question: 'In Mode 5, what happens physically when a finger hits a rigid object before reaching its commanded target angle q_cmd?',
+    options: [
+      'The motor immediately disables torque and goes limp',
+      'The PD error drives current up to Goal Current and saturates there, holding a steady safe pinch force',
+      'The motor reverses direction to 0 rad',
+      'The UR5 arm automatically retracts 10 cm',
+    ],
+    correct: 1,
+    explanation: 'Position error drives current until it hits the Goal Current ceiling, where torque caps at τ = k_t · I_limit — producing a gentle, steady grasp force.',
+  },
+  {
+    id: 'ex-4',
+    domain: 'ORCA Mechanics & Mode 5',
+    question: 'What is the nominal supply voltage range for the ORCA Hand XC330-T288-T / XC430 motors?',
+    options: [
+      '5.0 V USB bus power',
+      '11.1–12.0 V DC PSU',
+      '24.0 V UR5 tool flange power',
+      '48.0 V industrial bus',
+    ],
+    correct: 1,
+    explanation: 'The XC330-T288-T and XC430-T240BB-T run on an 11.1–12.0 V DC power supply (never 24 V!).',
+  },
+
+  // Domain 2: Tactile-Less Contact, Synergies & Current Budgets
+  {
+    id: 'ex-5',
+    domain: 'Contact & Current Budgets',
+    question: 'Without fingertip tactile sensors, which combination confirms a real object grasp in vision/contact_grasp.py?',
+    options: [
+      'A single instantaneous current spike at the start of closure',
+      'Sustained end-of-closure current + low joint velocity + position stall error (q_target − q_actual)',
+      'Only checking whether the wrist motor current exceeds 100 mA',
+      'Waiting 5 seconds after sending the waypoint',
+    ],
+    correct: 1,
+    explanation: 'Requiring sustained current, near-zero velocity, and position stall error at the end of closure cleanly separates real contact from empty air (zero stall) and early jams.',
+  },
+  {
+    id: 'ex-6',
+    domain: 'Contact & Current Budgets',
+    question: 'How does the contact detector distinguish a finger jam from a normal object grasp?',
+    options: [
+      'It cannot — both look identical',
+      'Phase-aware relative jam guard: an unexpected current spike early in the closing stroke latches JAM_DETECTED and aborts',
+      'It checks if the bottle ArUco tag disappeared',
+      'It disables Mode 5 and retries at 1000 mA',
+    ],
+    correct: 1,
+    explanation: 'Early-phase current spikes before the expected grasp window trigger the phase-aware jam guard, latching JAM_DETECTED to prevent damage.',
+  },
+  {
+    id: 'ex-7',
+    domain: 'Contact & Current Budgets',
+    question: 'Why does the DeWalt drill task use an asymmetric current preset (550 mA grip / 350 mA index)?',
+    options: [
+      'Because the index motor is broken above 350 mA',
+      'Thumb/middle/ring/pinky need 550 mA to hold the heavy handle, while index at 350 mA presses the trigger smoothly without over-driving it',
+      'To save 5% battery on the laptop',
+      'Because MuJoCo only supports two current values',
+    ],
+    correct: 1,
+    explanation: 'Matching current budgets to finger roles gives strong structural hold on the handle while keeping trigger actuation gentle and compliant.',
+  },
+  {
+    id: 'ex-8',
+    domain: 'Contact & Current Budgets',
+    question: 'Why does the bottle task need 750 mA even though the bottle is lighter than the DeWalt drill (550 mA)?',
+    options: [
+      'Because the bottle is made of solid lead',
+      'Because middle, ring, and pinky must resist the cap-unscrewing reaction torque on a smooth cylinder (μ = 1.0) without letting it spin or tilt',
+      'Because 750 mA is the minimum current XC330 accepts',
+      'Because the wrist motor draws 750 mA during bottle tasks',
+    ],
+    correct: 1,
+    explanation: 'Holding a smooth cylinder against rotational torque from unscrewing requires higher normal force from the 3 holding fingers than supporting a contoured drill grip.',
+  },
+
+  // Domain 3: 5-Station Workbench & Bottle Cap Physics
+  {
+    id: 'ex-9',
+    domain: '5-Station Workbench & Bottle',
+    question: 'In our verified Bottle Cap trajectory (130 waypoints, 750 mA, μ = 1.0), how is the bottle held during unscrewing?',
+    options: [
+      'By the ring finger alone while middle and pinky stay open',
+      'Balanced across all three fingers — Middle (~9.8 N), Ring (~12.7 N), Pinky (~12.7 N) at 100% contact — while thumb and index oppose on the cap',
+      'Clamped to the rotary table with a weld constraint',
+      'Held by thumb and pinky only',
+    ],
+    correct: 1,
+    explanation: 'Opus 5.6 tuned a balanced 3-finger wrap (9.8 / 12.7 / 12.7 N, 100% contact, zero red current saturation) while opposing thumb + index unscrews > 400°, lifts 21.8 mm, and reseats cleanly.',
+  },
+  {
+    id: 'ex-10',
+    domain: '5-Station Workbench & Bottle',
+    question: 'What strict physical criteria must be met before the simulated bottle cap is allowed to re-engage its thread (no snap-cheating)?',
+    options: [
+      'Any position within 50 mm of the bottle',
+      'Cap must sit squarely within 3.0 mm XY, 6–11 mm Z, and < 8° tilt relative to the bottle neck',
+      'Simply reaching waypoint 70 automatically snaps the cap back on',
+      'Only checking that cap angle is above 180°',
+    ],
+    correct: 1,
+    explanation: 'bottle_workshop.cap_transition enforces strict physical lead-in tolerances (< 3 mm XY, 6–11 mm Z, < 8° tilt), and our trajectory achieves 0.3–0.8 mm XY across 32/32 perturbed seeds.',
+  },
+  {
+    id: 'ex-11',
+    domain: '5-Station Workbench & Bottle',
+    question: 'How does Station 2 (Screwdriver) turn the bolt 169.4° without endlessly rotating the UR5 wrist?',
+    options: [
+      'By using a motorized electric screwdriver',
+      'By 6 repeated in-hand finger-gaiting (regrip) strokes at 550 mA with index-first repositioning',
+      'By spinning the rotary table underneath',
+      'By dropping and re-picking the screwdriver 6 times',
+    ],
+    correct: 1,
+    explanation: 'Each stroke executes Turn CW → Settle → Ease → Release → Index-first Reposition → Regrip, driving the bolt 169.4° before actively centering over the rack (-0.5, -1.1 mm).',
+  },
+  {
+    id: 'ex-12',
+    domain: '5-Station Workbench & Bottle',
+    question: 'Why is the RJ45 Switch task (Station 5) capped at 350 mA on all five fingers?',
+    options: [
+      'Because 350 mA is enough to depress the tiny retention latch and unplug/replug without snapping the plastic clip',
+      'Because the Ethernet cable carries 230 V AC',
+      'Because the UR5 refuses to move above 350 mA',
+      'Because RJ45 uses Mode 4 instead of Mode 5',
+    ],
+    correct: 0,
+    explanation: '350 mA gives a gentle, compliant pinch for delicate electronics — cleanly unplugging and replugging to +0.86 mm (seated=True) without breaking the plastic tab.',
+  },
+
+  // Domain 4: UR5 Arm, CRF Architecture & Stereo ArUco Vision
+  {
+    id: 'ex-13',
+    domain: 'UR5, CRF & ArUco Vision',
+    question: 'How does our CERN CRF integration allow the ORCA Hand to work with OTHER robot arms besides the UR5?',
+    options: [
+      'By hardcoding UR5 joint angles inside the ORCA firmware',
+      'By decoupling arm motion (URPathFollowerPoint, port 9001) from hand control (OrcaHandPoint, port 9002) behind the coordinator',
+      'By replacing the hand with a parallel gripper',
+      'It only works on UR5 and cannot transfer',
+    ],
+    correct: 1,
+    explanation: 'Separating the CRF arm client (port 9001) and OrcaHandPoint server (port 9002) means any CRF-supported arm can run the same hand controller and task waypoints.',
+  },
+  {
+    id: 'ex-14',
+    domain: 'UR5, CRF & ArUco Vision',
+    question: 'Why do we place 4 ArUco markers (50 mm, DICT_4X4_50) on the workbench itself?',
+    options: [
+      'Purely for decoration in presentation videos',
+      'So the two overhead stereo cameras can self-calibrate their exact 3D extrinsics (~1.4 mm accuracy) on every startup, even if bumped',
+      'Because the UR5 arm has an optical barcode reader in its base',
+      'To measure motor current optically',
+    ],
+    correct: 1,
+    explanation: 'The 4 known-position bench tags let the stereo cameras self-calibrate to 1.35 mm (left) / 1.74 mm (right), and ArUco works reliably on our matte-black 3D-printed parts.',
+  },
+  {
+    id: 'ex-15',
+    domain: 'UR5, CRF & ArUco Vision',
+    question: 'When the bottle gets bumped 80 mm out of place, what does our 2-stage Pick-and-Reset do?',
+    options: [
+      'Aborts the mission and requires manual human reset',
+      'Stage 1 grabs the displaced bottle with current-confirmed contact and seats it into the blue guide cup (< 1 mm); Stage 2 transitions directly from Retract into unscrewing (no Home detour)',
+      'Unscrews the cap while the bottle is lying sideways on the table',
+      'Moves the UR5 back to Home three times to recalibrate',
+    ],
+    correct: 1,
+    explanation: 'Re-indexing into the flared guide cup restores a known grasp pose (79.15 mm → 0.61 mm), and transitioning directly from Retract → Approach saves time without returning Home.',
+  },
+  {
+    id: 'ex-16',
+    domain: 'UR5, CRF & ArUco Vision',
+    question: 'Why do we use Damped Least-Squares (DLS) IK + quintic S-curve interpolation for UR5 moves?',
+    options: [
+      'To make the arm teleport instantly between waypoints',
+      'DLS prevents infinite joint velocities near singularities, while quintic S-curves give zero velocity and zero acceleration at segment endpoints',
+      'Because UR5 only accepts Cartesian coordinates on port 30003',
+      'To bypass UR5 safety limits',
+    ],
+    correct: 1,
+    explanation: 'Damping (λ²I) keeps IK numerically stable near singularities, and quintic smoothstep guarantees smooth, jerk-free starts and stops.',
+  },
+
+  // Domain 5: Lab Bring-Up, Calibration & Safety Protocol
+  {
+    id: 'ex-17',
+    domain: 'Lab Bring-Up & Safety',
+    question: 'What is the mandatory startup order for the ORCA Hand motors in hardware/crf_orca_coordinator.py?',
+    options: [
+      'Enable torque → jump to WP 0 → set Mode 5',
+      'Start DISARMED → write Mode 5 & Goal Current limits BEFORE enabling torque',
+      'Run --continuous at 100% speed first to warm up motors',
+      'Skip dry-run and immediately grip the drill',
+    ],
+    correct: 1,
+    explanation: 'Writing Mode 5 and Goal Current BEFORE enabling torque prevents a full-torque tendon snap on power-up.',
+  },
+  {
+    id: 'ex-18',
+    domain: 'Lab Bring-Up & Safety',
+    question: 'What does our drop-proof safe_stop() do when you press Ctrl+C while holding a tool?',
+    options: [
+      'Immediately cuts hand torque to 0 mA so the tool drops onto the bench',
+      'Stops the UR5 arm first, then freezes the hand target if holding a tool (or relaxes to measured pose at 150 mA if empty)',
+      'Drives the UR5 to Home at 100% speed',
+      'Only prints a warning without stopping the UR5',
+    ],
+    correct: 1,
+    explanation: 'Stopping the UR5 first and freezing the hand target while holding prevents dropping heavy tools like the DeWalt drill or bottle.',
+  },
+  {
+    id: 'ex-19',
+    domain: 'Lab Bring-Up & Safety',
+    question: 'Your physical bottle stand in the lab is shifted 2 cm from simulation. What is the right way to adapt the trajectory?',
+    options: [
+      'Manually edit all 130 JSON waypoints by hand',
+      'Put UR5 in Freedrive, run calibrate_bench.py --touch-off bottle (passive read on port 30003), then --retarget bottle, and run coordinator with --calibrated',
+      'Increase motor current to 1000 mA so it forces its way in',
+      'Disable the UR5 safety stop',
+    ],
+    correct: 1,
+    explanation: 'calibrate_bench.py passively captures the real station offset via Freedrive and shifts all waypoints into trajectories/calibrated/ automatically.',
+  },
+  {
+    id: 'ex-20',
+    domain: 'Lab Bring-Up & Safety',
+    question: 'Why must you leave --orca OFF on digital_twin.py when running crf_orca_coordinator.py over USB?',
+    options: [
+      'Because digital_twin.py does not support Linux',
+      'Because the U2D2 USB serial port (/dev/ttyUSB0) can only be opened by ONE process at a time (whereas UR5 TCP 30003 allows multiple read-only clients)',
+      'Because --orca slows down the UR5 Ethernet cable',
+      'Because MuJoCo cannot render the ORCA Hand',
+    ],
+    correct: 1,
+    explanation: 'Only one process can own /dev/ttyUSB0 at a time — leaving --orca off lets the Digital Twin stream the UR5 at 125 Hz while the coordinator owns the ORCA Hand USB bus.',
+  },
+];

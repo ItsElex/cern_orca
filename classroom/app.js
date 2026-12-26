@@ -11,6 +11,7 @@ import {
   PRESENTATION_STOPS,
   RECALL_CARDS,
   SCORECARD_ROWS,
+  EXAM_QUESTIONS,
 } from './presentation_data.js';
 
 const SVG_CHECK = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>`;
@@ -1238,6 +1239,7 @@ function initStudyModes() {
     learn: document.getElementById('view-learn'),
     present: document.getElementById('view-present'),
     drill: document.getElementById('view-drill'),
+    exam: document.getElementById('view-exam'),
     scorecard: document.getElementById('view-scorecard'),
   };
   const progressLabel = document.getElementById('progress-label');
@@ -1275,6 +1277,11 @@ function initStudyModes() {
       const nailed = RECALL_CARDS.filter((c) => drillRatings[c.id] === 'nailed').length;
       els.progressCount.textContent = `${nailed} / ${RECALL_CARDS.length}`;
       els.progressFill.style.width = `${(nailed / RECALL_CARDS.length) * 100}%`;
+    } else if (activeMode === 'exam') {
+      progressLabel.textContent = 'Exam answered';
+      const ans = Object.keys(examAnswers).length;
+      els.progressCount.textContent = `${ans} / ${examDeck.length}`;
+      els.progressFill.style.width = `${(ans / examDeck.length) * 100}%`;
     } else {
       progressLabel.textContent = 'Lab verified';
       const done = SCORECARD_ROWS.filter((r) => (scoreData[r.id]?.status || r.defaultStatus) === 'pass').length;
@@ -1297,6 +1304,7 @@ function initStudyModes() {
     presentNav.hidden = mode !== 'present';
     if (mode === 'present') renderPresent();
     if (mode === 'drill') renderDrill();
+    if (mode === 'exam') renderExam();
     if (mode === 'scorecard') renderScorecard();
     updateSidebarProgress();
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1468,6 +1476,191 @@ function initStudyModes() {
     drillFlipped = false;
     renderDrill();
   });
+
+  // ---- Lab Readiness Exam ----
+  const EXAM_BEST_KEY = 'orca_classroom_exam_best_v1';
+  let examBest = JSON.parse(localStorage.getItem(EXAM_BEST_KEY) || 'null');
+  let examDeck = [];
+  let examIdx = 0;
+  let examAnswers = {};
+  let examSubmitted = false;
+  let examStartMs = Date.now();
+
+  const eEls = {
+    bestPill: document.getElementById('exam-best-pill'),
+    timerPill: document.getElementById('exam-timer-pill'),
+    restartBtn: document.getElementById('btn-exam-restart'),
+    taking: document.getElementById('exam-taking'),
+    results: document.getElementById('exam-results'),
+    dots: document.getElementById('exam-dots'),
+    domain: document.getElementById('exam-domain'),
+    counter: document.getElementById('exam-q-counter'),
+    prompt: document.getElementById('exam-prompt'),
+    options: document.getElementById('exam-options'),
+    prev: document.getElementById('btn-exam-prev'),
+    next: document.getElementById('btn-exam-next'),
+    submit: document.getElementById('btn-exam-submit'),
+    scoreBig: document.getElementById('exam-score-big'),
+    verdict: document.getElementById('exam-verdict'),
+    sub: document.getElementById('exam-sub'),
+    retake: document.getElementById('btn-exam-retake'),
+    domainBars: document.getElementById('exam-domain-bars'),
+    reviewHeading: document.getElementById('exam-review-heading'),
+    reviewList: document.getElementById('exam-review-list'),
+  };
+
+  function shuffleArr(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function startNewExam() {
+    examDeck = shuffleArr(EXAM_QUESTIONS).map((q) => {
+      const idxs = shuffleArr(q.options.map((_, i) => i));
+      return {
+        ...q,
+        shuffledOptions: idxs.map((i) => q.options[i]),
+        shuffledCorrect: idxs.indexOf(q.correct),
+      };
+    });
+    examIdx = 0;
+    examAnswers = {};
+    examSubmitted = false;
+    examStartMs = Date.now();
+  }
+
+  startNewExam();
+
+  setInterval(() => {
+    if (activeMode !== 'exam' || examSubmitted) return;
+    const sec = Math.floor((Date.now() - examStartMs) / 1000);
+    const m = String(Math.floor(sec / 60)).padStart(2, '0');
+    const s = String(sec % 60).padStart(2, '0');
+    eEls.timerPill.textContent = `${m}:${s}`;
+  }, 500);
+
+  function renderExam() {
+    eEls.bestPill.textContent = examBest ? `Best: ${examBest.score}/${examBest.total} (${examBest.pct}%)` : 'Best: —';
+    eEls.taking.hidden = examSubmitted;
+    eEls.results.hidden = !examSubmitted;
+    if (examSubmitted) {
+      renderExamResults();
+      updateSidebarProgress();
+      return;
+    }
+
+    eEls.dots.innerHTML = '';
+    examDeck.forEach((q, i) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'exam-dot'
+        + (examAnswers[q.id] !== undefined ? ' is-answered' : '')
+        + (i === examIdx ? ' is-current' : '');
+      btn.textContent = String(i + 1);
+      btn.addEventListener('click', () => { examIdx = i; renderExam(); });
+      eEls.dots.appendChild(btn);
+    });
+
+    const q = examDeck[examIdx];
+    eEls.domain.textContent = q.domain;
+    eEls.counter.textContent = `Question ${examIdx + 1} of ${examDeck.length}`;
+    eEls.prompt.textContent = q.question;
+    eEls.options.innerHTML = '';
+    q.shuffledOptions.forEach((opt, oi) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'quiz-opt exam-opt' + (examAnswers[q.id] === oi ? ' is-picked' : '');
+      btn.textContent = `${String.fromCharCode(65 + oi)}.  ${opt}`;
+      btn.addEventListener('click', () => {
+        examAnswers[q.id] = oi;
+        renderExam();
+      });
+      eEls.options.appendChild(btn);
+    });
+
+    eEls.prev.disabled = examIdx === 0;
+    eEls.next.disabled = examIdx === examDeck.length - 1;
+    const answered = Object.keys(examAnswers).length;
+    eEls.submit.textContent = answered === examDeck.length
+      ? 'Grade exam (20/20)'
+      : `Grade exam (${answered}/${examDeck.length} answered)`;
+    updateSidebarProgress();
+  }
+
+  function renderExamResults() {
+    let score = 0;
+    const byDomain = {};
+    const missed = [];
+    examDeck.forEach((q) => {
+      if (!byDomain[q.domain]) byDomain[q.domain] = { right: 0, total: 0 };
+      byDomain[q.domain].total += 1;
+      const picked = examAnswers[q.id];
+      if (picked === q.shuffledCorrect) {
+        score += 1;
+        byDomain[q.domain].right += 1;
+      } else {
+        missed.push({ q, picked });
+      }
+    });
+
+    const pct = Math.round((score / examDeck.length) * 100);
+    if (!examBest || pct >= examBest.pct) {
+      examBest = { score, total: examDeck.length, pct };
+      localStorage.setItem(EXAM_BEST_KEY, JSON.stringify(examBest));
+      eEls.bestPill.textContent = `Best: ${score}/${examDeck.length} (${pct}%)`;
+    }
+
+    eEls.scoreBig.textContent = `${score} / ${examDeck.length} (${pct}%)`;
+    if (pct >= 85) {
+      eEls.verdict.textContent = 'Lab-Ready — You can stand in the lab and explain it solo';
+      eEls.sub.textContent = 'Strong grasp of ORCA mechanics, physics, safety, and lab workflow.';
+    } else if (pct >= 70) {
+      eEls.verdict.textContent = 'Almost there — review your weak topics below';
+      eEls.sub.textContent = 'Run 1 quick pass in Recall Drill (Weakest First) and retake.';
+    } else {
+      eEls.verdict.textContent = 'Needs another pass before presenting solo';
+      eEls.sub.textContent = 'Review the missed questions below, practice Present (Solo mode), and retake.';
+    }
+
+    eEls.domainBars.innerHTML = '';
+    Object.entries(byDomain).forEach(([dom, stat]) => {
+      const dpct = Math.round((stat.right / stat.total) * 100);
+      const cls = dpct >= 75 ? 'is-pass' : dpct >= 50 ? 'is-warn' : 'is-low';
+      const row = document.createElement('div');
+      row.className = 'domain-row';
+      row.innerHTML = `
+        <span>${dom}</span>
+        <div class="domain-track"><div class="domain-fill ${cls}" style="width:${dpct}%"></div></div>
+        <span class="domain-pct">${stat.right}/${stat.total}</span>
+      `;
+      eEls.domainBars.appendChild(row);
+    });
+
+    if (missed.length === 0) {
+      eEls.reviewHeading.textContent = 'Perfect score — zero missed questions!';
+      eEls.reviewList.innerHTML = '<p class="exam-sub">You nailed every single question across all 5 domains.</p>';
+    } else {
+      eEls.reviewHeading.textContent = `Missed questions (${missed.length})`;
+      eEls.reviewList.innerHTML = missed.map(({ q, picked }) => `
+        <div class="exam-review-item is-miss">
+          <p class="exam-review-q">${q.question}</p>
+          <p class="exam-review-meta is-wrong">Your answer: ${picked === undefined ? '(Skipped)' : q.shuffledOptions[picked]}</p>
+          <p class="exam-review-meta is-right">Correct: ${q.shuffledOptions[q.shuffledCorrect]}</p>
+          <p class="exam-review-exp">${q.explanation}</p>
+        </div>
+      `).join('');
+    }
+  }
+
+  eEls.prev.addEventListener('click', () => { if (examIdx > 0) { examIdx -= 1; renderExam(); } });
+  eEls.next.addEventListener('click', () => { if (examIdx < examDeck.length - 1) { examIdx += 1; renderExam(); } });
+  eEls.submit.addEventListener('click', () => { examSubmitted = true; renderExam(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  eEls.retake.addEventListener('click', () => { startNewExam(); renderExam(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  eEls.restartBtn.addEventListener('click', () => { startNewExam(); renderExam(); });
 
   // ---- Sim vs Real Scorecard ----
   const scBody = document.getElementById('scorecard-body');
