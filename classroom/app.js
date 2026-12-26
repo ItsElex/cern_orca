@@ -7,6 +7,11 @@ import {
   trajectoryProfile,
   stereoTriangulate2D,
 } from './sim_engine.js';
+import {
+  PRESENTATION_STOPS,
+  RECALL_CARDS,
+  SCORECARD_ROWS,
+} from './presentation_data.js';
 
 const SVG_CHECK = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>`;
 const SVG_BULLET = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>`;
@@ -1222,7 +1227,311 @@ async function boot() {
   state.modules = data.modules;
   updateProgressUI();
   selectModule(0);
+  initStudyModes();
   requestAnimationFrame(tick);
+}
+
+/* ==================== LAB PRESENTATION, RECALL DRILL & SCORECARD ==================== */
+function initStudyModes() {
+  const modeTabs = Array.from(document.querySelectorAll('.mode-tab'));
+  const views = {
+    learn: document.getElementById('view-learn'),
+    present: document.getElementById('view-present'),
+    drill: document.getElementById('view-drill'),
+    scorecard: document.getElementById('view-scorecard'),
+  };
+  const progressLabel = document.getElementById('progress-label');
+  const presentNav = document.getElementById('present-nav');
+
+  let activeMode = 'learn';
+  let presentIdx = 0;
+  let soloMode = false;
+  let soloRevealed = false;
+
+  // Recall drill state (persisted in localStorage)
+  const DRILL_KEY = 'orca_classroom_drill_ratings_v1';
+  let drillRatings = JSON.parse(localStorage.getItem(DRILL_KEY) || '{}');
+  let drillCategory = 'All';
+  let drillCardId = null;
+  let drillFlipped = false;
+
+  // Scorecard state (persisted in localStorage)
+  const SCORE_KEY = 'orca_classroom_scorecard_v1';
+  let scoreData = JSON.parse(localStorage.getItem(SCORE_KEY) || '{}');
+
+  function updateSidebarProgress() {
+    if (activeMode === 'learn') {
+      progressLabel.textContent = 'Mastery checks';
+      const n = state.solved.size;
+      const tot = state.modules.length || 6;
+      els.progressCount.textContent = `${n} / ${tot}`;
+      els.progressFill.style.width = `${(n / tot) * 100}%`;
+    } else if (activeMode === 'present') {
+      progressLabel.textContent = 'Demo walk-through';
+      els.progressCount.textContent = `${presentIdx + 1} / ${PRESENTATION_STOPS.length}`;
+      els.progressFill.style.width = `${((presentIdx + 1) / PRESENTATION_STOPS.length) * 100}%`;
+    } else if (activeMode === 'drill') {
+      progressLabel.textContent = 'Ready for lab';
+      const nailed = RECALL_CARDS.filter((c) => drillRatings[c.id] === 'nailed').length;
+      els.progressCount.textContent = `${nailed} / ${RECALL_CARDS.length}`;
+      els.progressFill.style.width = `${(nailed / RECALL_CARDS.length) * 100}%`;
+    } else {
+      progressLabel.textContent = 'Lab verified';
+      const done = SCORECARD_ROWS.filter((r) => (scoreData[r.id]?.status || r.defaultStatus) === 'pass').length;
+      els.progressCount.textContent = `${done} / ${SCORECARD_ROWS.length}`;
+      els.progressFill.style.width = `${(done / SCORECARD_ROWS.length) * 100}%`;
+    }
+  }
+
+  function setMode(mode) {
+    activeMode = mode;
+    modeTabs.forEach((b) => {
+      const on = b.dataset.mode === mode;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    Object.entries(views).forEach(([k, el]) => {
+      el.hidden = k !== mode;
+    });
+    els.nav.hidden = mode !== 'learn';
+    presentNav.hidden = mode !== 'present';
+    if (mode === 'present') renderPresent();
+    if (mode === 'drill') renderDrill();
+    if (mode === 'scorecard') renderScorecard();
+    updateSidebarProgress();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  modeTabs.forEach((b) => b.addEventListener('click', () => setMode(b.dataset.mode)));
+
+  // ---- Presentation Mode ----
+  const pEls = {
+    tag: document.getElementById('present-tag'),
+    title: document.getElementById('present-title'),
+    step: document.getElementById('present-step'),
+    cue: document.getElementById('present-visual-cue'),
+    keywords: document.getElementById('present-keywords'),
+    say: document.getElementById('present-say'),
+    followup: document.getElementById('present-followup'),
+    numbers: document.getElementById('present-numbers'),
+    soloToggle: document.getElementById('btn-solo-toggle'),
+    soloBadge: document.getElementById('solo-badge'),
+    revealBtn: document.getElementById('btn-reveal-stop'),
+    prev: document.getElementById('btn-present-prev'),
+    next: document.getElementById('btn-present-next'),
+  };
+
+  function renderPresentNav() {
+    presentNav.innerHTML = '';
+    PRESENTATION_STOPS.forEach((s, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'nav-item' + (idx === presentIdx ? ' is-active' : '');
+      btn.innerHTML = `<span class="nav-num">${s.step}</span><span class="nav-label">${s.title}</span>`;
+      btn.addEventListener('click', () => {
+        presentIdx = idx;
+        soloRevealed = false;
+        renderPresent();
+      });
+      presentNav.appendChild(btn);
+    });
+  }
+
+  function renderPresent() {
+    const stop = PRESENTATION_STOPS[presentIdx];
+    renderPresentNav();
+    pEls.tag.textContent = stop.tag;
+    pEls.title.textContent = stop.title;
+    pEls.step.textContent = `Stop ${presentIdx + 1} of ${PRESENTATION_STOPS.length}`;
+    pEls.cue.innerHTML = `<strong>On the bench:</strong> ${stop.visualCue}`;
+    pEls.keywords.innerHTML = stop.keywords.map((k) => `<span class="keyword-chip">${k}</span>`).join('');
+    pEls.say.innerHTML = stop.sayOutLoud.map((line) => `<li>${line}</li>`).join('');
+    pEls.followup.textContent = stop.ifTheyAsk;
+    pEls.numbers.innerHTML = stop.numbers.map((n) => `<div class="number-pill">${n}</div>`).join('');
+
+    const hideScript = soloMode && !soloRevealed;
+    pEls.say.hidden = hideScript;
+    pEls.soloBadge.hidden = !soloMode;
+    pEls.revealBtn.hidden = !hideScript;
+    pEls.soloToggle.setAttribute('aria-pressed', soloMode ? 'true' : 'false');
+    pEls.soloToggle.textContent = soloMode ? 'Show script' : 'Hide script (Practice solo)';
+    pEls.prev.disabled = presentIdx === 0;
+    pEls.next.textContent = presentIdx === PRESENTATION_STOPS.length - 1 ? 'Back to Stop 1' : 'Next stop';
+    updateSidebarProgress();
+  }
+
+  pEls.soloToggle.addEventListener('click', () => {
+    soloMode = !soloMode;
+    soloRevealed = false;
+    renderPresent();
+  });
+  pEls.revealBtn.addEventListener('click', () => {
+    soloRevealed = true;
+    renderPresent();
+  });
+  pEls.prev.addEventListener('click', () => {
+    if (presentIdx > 0) { presentIdx -= 1; soloRevealed = false; renderPresent(); }
+  });
+  pEls.next.addEventListener('click', () => {
+    presentIdx = (presentIdx + 1) % PRESENTATION_STOPS.length;
+    soloRevealed = false;
+    renderPresent();
+  });
+
+  // ---- Active Recall Drill ----
+  const dEls = {
+    filters: document.getElementById('drill-filters'),
+    counter: document.getElementById('drill-counter'),
+    category: document.getElementById('drill-category'),
+    status: document.getElementById('drill-status'),
+    prompt: document.getElementById('drill-prompt'),
+    hint: document.getElementById('drill-hint'),
+    answerBox: document.getElementById('drill-answer-box'),
+    answer: document.getElementById('drill-answer'),
+    numbers: document.getElementById('drill-numbers'),
+    flipBtn: document.getElementById('btn-drill-flip'),
+    rateRow: document.getElementById('drill-rate-row'),
+    resetBtn: document.getElementById('btn-drill-reset'),
+  };
+
+  const categories = ['All', 'Weakest First', ...Array.from(new Set(RECALL_CARDS.map((c) => c.category)))];
+
+  function getFilteredCards() {
+    if (drillCategory === 'All') return RECALL_CARDS;
+    if (drillCategory === 'Weakest First') {
+      const rank = { miss: 0, shaky: 1, undefined: 2, nailed: 3 };
+      return [...RECALL_CARDS].sort((a, b) => (rank[drillRatings[a.id]] ?? 2) - (rank[drillRatings[b.id]] ?? 2));
+    }
+    return RECALL_CARDS.filter((c) => c.category === drillCategory);
+  }
+
+  function renderDrill() {
+    dEls.filters.innerHTML = '';
+    categories.forEach((cat) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'filter-pill' + (cat === drillCategory ? ' is-active' : '');
+      btn.textContent = cat;
+      btn.addEventListener('click', () => {
+        drillCategory = cat;
+        drillCardId = null;
+        drillFlipped = false;
+        renderDrill();
+      });
+      dEls.filters.appendChild(btn);
+    });
+
+    const deck = getFilteredCards();
+    let idx = deck.findIndex((c) => c.id === drillCardId);
+    if (idx < 0) {
+      idx = 0;
+      drillCardId = deck[0].id;
+    }
+    const card = deck[idx];
+    const rating = drillRatings[card.id];
+    dEls.counter.textContent = `Card ${idx + 1} of ${deck.length}`;
+    dEls.category.textContent = card.category;
+    dEls.status.className = 'drill-status-pill' + (rating ? ` is-${rating}` : '');
+    dEls.status.textContent = rating === 'nailed' ? 'Nailed it' : rating === 'shaky' ? 'Shaky' : rating === 'miss' ? 'Missed' : 'Unseen';
+    dEls.prompt.textContent = card.prompt;
+    dEls.answer.textContent = card.answer;
+    dEls.numbers.textContent = `Key numbers: ${card.keyNumbers}`;
+    dEls.answerBox.hidden = !drillFlipped;
+    dEls.hint.hidden = drillFlipped;
+    dEls.flipBtn.hidden = drillFlipped;
+    dEls.rateRow.hidden = !drillFlipped;
+    updateSidebarProgress();
+  }
+
+  dEls.flipBtn.addEventListener('click', () => {
+    drillFlipped = true;
+    renderDrill();
+  });
+
+  dEls.rateRow.querySelectorAll('button[data-rate]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const deck = getFilteredCards();
+      const idx = Math.max(0, deck.findIndex((c) => c.id === drillCardId));
+      drillRatings[deck[idx].id] = btn.dataset.rate;
+      localStorage.setItem(DRILL_KEY, JSON.stringify(drillRatings));
+      const nextDeck = getFilteredCards();
+      const nextIdx = drillCategory === 'Weakest First' ? 0 : (idx + 1) % nextDeck.length;
+      drillCardId = nextDeck[nextIdx].id;
+      drillFlipped = false;
+      renderDrill();
+    });
+  });
+
+  dEls.resetBtn.addEventListener('click', () => {
+    drillRatings = {};
+    localStorage.removeItem(DRILL_KEY);
+    drillFlipped = false;
+    renderDrill();
+  });
+
+  // ---- Sim vs Real Scorecard ----
+  const scBody = document.getElementById('scorecard-body');
+  const copyBtn = document.getElementById('btn-copy-md');
+  const copyToast = document.getElementById('copy-toast');
+
+  function renderScorecard() {
+    scBody.innerHTML = '';
+    SCORECARD_ROWS.forEach((row) => {
+      const saved = scoreData[row.id] || {};
+      const realVal = saved.real ?? row.defaultReal;
+      const statusVal = saved.status ?? row.defaultStatus;
+      const notesVal = saved.notes ?? row.defaultNotes;
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${row.station}</td>
+        <td class="sc-preset">${row.preset}</td>
+        <td>${row.simMetric}</td>
+        <td><input type="text" class="sc-input" data-field="real" placeholder="e.g. Passed on 1st try" value="${String(realVal).replace(/"/g, '&quot;')}" /></td>
+        <td>
+          <select class="sc-select" data-field="status">
+            <option value="pending" ${statusVal === 'pending' ? 'selected' : ''}>Pending</option>
+            <option value="pass" ${statusVal === 'pass' ? 'selected' : ''}>Lab Pass</option>
+            <option value="tune" ${statusVal === 'tune' ? 'selected' : ''}>Needs Tuning</option>
+          </select>
+        </td>
+        <td><input type="text" class="sc-input" data-field="notes" value="${String(notesVal).replace(/"/g, '&quot;')}" /></td>
+      `;
+      tr.querySelectorAll('[data-field]').forEach((inp) => {
+        inp.addEventListener('input', () => {
+          scoreData[row.id] = {
+            real: tr.querySelector('[data-field="real"]').value,
+            status: tr.querySelector('[data-field="status"]').value,
+            notes: tr.querySelector('[data-field="notes"]').value,
+          };
+          localStorage.setItem(SCORE_KEY, JSON.stringify(scoreData));
+          updateSidebarProgress();
+        });
+      });
+      scBody.appendChild(tr);
+    });
+    updateSidebarProgress();
+  }
+
+  copyBtn.addEventListener('click', async () => {
+    const lines = [
+      '| Station / Test | Preset | Verified Simulation Result | Real Lab Result | Status | Notes |',
+      '|---|---|---|---|---|---|',
+      ...SCORECARD_ROWS.map((row) => {
+        const s = scoreData[row.id] || {};
+        const real = s.real || '*(pending lab run)*';
+        const st = (s.status || row.defaultStatus).toUpperCase();
+        const notes = s.notes ?? row.defaultNotes;
+        return `| ${row.station} | ${row.preset} | ${row.simMetric} | ${real} | ${st} | ${notes} |`;
+      }),
+    ];
+    try {
+      await navigator.clipboard.writeText(lines.join('\n'));
+      copyToast.hidden = false;
+      setTimeout(() => { copyToast.hidden = true; }, 2000);
+    } catch {
+      window.prompt('Copy Markdown table:', lines.join('\n'));
+    }
+  });
 }
 
 boot();

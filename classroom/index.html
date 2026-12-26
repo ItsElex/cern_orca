@@ -34,9 +34,16 @@
         </button>
       </div>
 
+      <div class="mode-switcher" role="tablist" aria-label="Classroom mode">
+        <button type="button" class="mode-tab is-active" data-mode="learn" role="tab" aria-selected="true">Learn</button>
+        <button type="button" class="mode-tab" data-mode="present" role="tab" aria-selected="false">Present</button>
+        <button type="button" class="mode-tab" data-mode="drill" role="tab" aria-selected="false">Recall Drill</button>
+        <button type="button" class="mode-tab" data-mode="scorecard" role="tab" aria-selected="false">Sim vs Real</button>
+      </div>
+
       <div class="progress-box">
         <div class="progress-row">
-          <span>Mastery checks</span>
+          <span id="progress-label">Mastery checks</span>
           <span class="progress-count" id="progress-count">0 / 6</span>
         </div>
         <div class="progress-track">
@@ -45,6 +52,7 @@
       </div>
 
       <nav class="module-nav" id="module-nav" aria-label="Modules"></nav>
+      <nav class="module-nav" id="present-nav" aria-label="Lab presentation stops" hidden></nav>
 
       <div class="rail-footer">
         <span>Co-authored by Antigravity, Opus 5.5 &amp; Astra 6.3</span>
@@ -53,6 +61,7 @@
     </aside>
 
     <main class="workspace" id="workspace">
+      <div id="view-learn">
       <header class="lesson-header">
         <h2 class="lesson-title" id="lesson-title">Loading classroom...</h2>
         <div class="lesson-meta">
@@ -143,6 +152,134 @@
         <button type="button" class="btn btn-outline" id="btn-prev">Previous module</button>
         <button type="button" class="btn btn-primary" id="btn-next">Next module</button>
       </footer>
+      </div><!-- /#view-learn -->
+
+      <!-- ==================== LAB PRESENTATION MODE ==================== -->
+      <section id="view-present" class="mode-view" hidden aria-label="Lab presentation guide">
+        <header class="lesson-header">
+          <div>
+            <p class="eyebrow" id="present-tag">Opening · 30s</p>
+            <h2 class="lesson-title" id="present-title">The 30-Second Elevator Pitch</h2>
+          </div>
+          <div class="lesson-meta">
+            <button type="button" class="btn btn-outline btn-sm" id="btn-solo-toggle" aria-pressed="false">
+              Hide script (Practice solo)
+            </button>
+            <span class="meta-pill" id="present-step">Stop 1 of 8</span>
+          </div>
+        </header>
+
+        <div class="cue-banner" id="present-visual-cue"></div>
+
+        <div class="present-grid">
+          <div class="present-main">
+            <div class="present-card">
+              <div class="present-card-head">
+                <h3 class="section-heading" style="margin:0">What to say out loud</h3>
+                <span class="solo-badge" id="solo-badge" hidden>Solo recall mode — speak from keywords, then reveal</span>
+              </div>
+              <div class="keyword-strip" id="present-keywords"></div>
+              <ul class="say-list" id="present-say"></ul>
+              <button type="button" class="btn btn-outline btn-sm" id="btn-reveal-stop" hidden>Reveal full script</button>
+            </div>
+
+            <div class="cern-box">
+              <h3 class="section-heading">If your supervisor asks…</h3>
+              <p id="present-followup" style="margin:0"></p>
+            </div>
+          </div>
+
+          <aside class="present-side">
+            <div class="info-panel">
+              <h3 class="section-heading">Numbers to drop</h3>
+              <div class="number-pills" id="present-numbers"></div>
+            </div>
+            <div class="info-panel">
+              <h3 class="section-heading">How to make it stick</h3>
+              <ol class="stick-list">
+                <li>Read the 3 bullets once out loud while looking at the bench.</li>
+                <li>Click <strong>Hide script (Practice solo)</strong> and explain using only the keyword chips.</li>
+                <li>Switch to <strong>Recall Drill</strong> to test yourself on supervisor questions.</li>
+              </ol>
+            </div>
+          </aside>
+        </div>
+
+        <footer class="lesson-footer">
+          <button type="button" class="btn btn-outline" id="btn-present-prev">Previous stop</button>
+          <button type="button" class="btn btn-primary" id="btn-present-next">Next stop</button>
+        </footer>
+      </section>
+
+      <!-- ==================== ACTIVE RECALL DRILL ==================== -->
+      <section id="view-drill" class="mode-view" hidden aria-label="Active recall and supervisor Q&A drill">
+        <header class="lesson-header">
+          <div>
+            <p class="eyebrow">Active Recall · Spaced Practice</p>
+            <h2 class="lesson-title">Explain It Without Notes &amp; Supervisor Q&amp;A</h2>
+          </div>
+          <div class="lesson-meta">
+            <span class="meta-pill" id="drill-counter">Card 1 of 16</span>
+            <button type="button" class="btn btn-outline btn-sm" id="btn-drill-reset">Reset ratings</button>
+          </div>
+        </header>
+
+        <div class="drill-filters" id="drill-filters"></div>
+
+        <div class="flashcard" id="drill-card">
+          <div class="flashcard-meta">
+            <span class="meta-pill" id="drill-category">Control Theory</span>
+            <span class="drill-status-pill" id="drill-status">Unseen</span>
+          </div>
+          <h3 class="flashcard-prompt" id="drill-prompt"></h3>
+          <p class="flashcard-hint" id="drill-hint">Say your answer out loud first — even 15 seconds — before flipping.</p>
+
+          <div class="flashcard-answer" id="drill-answer-box" hidden>
+            <p class="flashcard-answer-text" id="drill-answer"></p>
+            <div class="flashcard-numbers" id="drill-numbers"></div>
+          </div>
+
+          <div class="flashcard-actions">
+            <button type="button" class="btn btn-primary" id="btn-drill-flip">Show answer</button>
+            <div class="rate-row" id="drill-rate-row" hidden>
+              <button type="button" class="btn btn-rate-miss" data-rate="miss">Missed · Review again</button>
+              <button type="button" class="btn btn-rate-shaky" data-rate="shaky">Shaky · Soon</button>
+              <button type="button" class="btn btn-rate-nailed" data-rate="nailed">Nailed it</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SIM VS REAL SCORECARD ==================== -->
+      <section id="view-scorecard" class="mode-view" hidden aria-label="Simulation versus real lab scorecard">
+        <header class="lesson-header">
+          <div>
+            <p class="eyebrow">Presentation Evidence · Auto-Saved Locally</p>
+            <h2 class="lesson-title">Simulation vs Real-Life Lab Scorecard</h2>
+          </div>
+          <div class="lesson-meta">
+            <button type="button" class="btn btn-primary btn-sm" id="btn-copy-md">Copy Markdown for slides</button>
+            <span class="copy-toast" id="copy-toast" hidden>Copied!</span>
+          </div>
+        </header>
+        <p class="lesson-lead">Every simulation column is pre-filled with our verified MuJoCo Dynamixel results. Fill in the Real Lab Result column as you run <code>--step-by-step</code> on the physical UR5 + ORCA Hand — your entries auto-save in your browser.</p>
+
+        <div class="scorecard-wrap">
+          <table class="scorecard-table">
+            <thead>
+              <tr>
+                <th>Station / Test</th>
+                <th>Preset</th>
+                <th>Verified Simulation Result</th>
+                <th>Real Lab Result</th>
+                <th>Status</th>
+                <th>Lab Notes</th>
+              </tr>
+            </thead>
+            <tbody id="scorecard-body"></tbody>
+          </table>
+        </div>
+      </section>
     </main>
   </div>
 
